@@ -314,8 +314,8 @@
     if (m && key) heroSay(m, TK(m).length && key === TK(m)[TK(m).length - 1] ? 'last' : m.kind === 'kb' && (key === 'k2' || key === 'k3') ? (key === 'k2' && kbPath(m).letters ? '' : 'read') : key, key);
     climb(m, key);
     const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay')); if (wm) wm.classList.toggle('advt2', key === 't2');
-    { const wm1 = document.querySelector('.wzmain'); if (wm1) { wm1.classList.toggle('advone', !!(m && (key === 'fin' || key === 'ln' || key === 'lp' || key === 'k1' || key === 'k2' || key === 'k3' || key === 'k4' || (key === 'lw' && m.lt && m.lt.rev)))); wm1.dataset.k = key; } }
-    if (m && (key === 'fin' || key === 'ln' || key === 'lp' || key === 'k1' || key === 'k2' || key === 'k3' || key === 'k4' || (key === 'lw' && m.lt && m.lt.rev)) && deckOn()) {
+    { const wm1 = document.querySelector('.wzmain'); if (wm1) { wm1.classList.toggle('advone', !!(m && (key === 'fin' || key === 'ln' || key === 'lp' || key === 'k1' || key === 'k2' || key === 'k4' || (key === 'lw' && m.lt && m.lt.rev)))); wm1.dataset.k = key; } }
+    if (m && (key === 'fin' || key === 'ln' || key === 'lp' || key === 'k1' || key === 'k2' || key === 'k4' || (key === 'lw' && m.lt && m.lt.rev)) && deckOn()) {
       deckReset(); DK.key = ''; DK.sp = null; document.body.classList.add('deck'); document.body.classList.remove('deckpaged');
       if (budOn) budPlace(); return;
     }
