@@ -196,7 +196,9 @@ const G = Object.fromEntries(D.games.map(g => [g.n, g]));
 const del = store.get('hen-studio-del', {});
 const isDel = it => !!(del[it.id] && !(sent[it.id] > del[it.id]) && !(HEN[it.k] > del[it.id]));
 /*__RESET (חן, 18.11.26): reset.json מחזיר כרטיסים להקלטה מחדש, גם אם בדפדפן שלה כתוב שהם כבר נשמרו*/try { const rs = await fetch('reset.json?v=' + Date.now()).then(r => r.ok ? r.json() : null); if (rs) { let ch = 0; rs.ids.forEach(id => { if (sent[id] && sent[id] < rs.ts) { delete sent[id]; ch = 1; } }); if (ch) store.set(SENT, sent); } } catch (e) {}
-function status(it) { if (isDel(it)) return ''; return HEN[it.k] && HEN[it.k] > (it.redo || 0) && (!sent[it.id] || HEN[it.k] >= sent[it.id]) ? 'done' : sent[it.id] ? 'sent' : ''; }
+const FAILED = {};
+/*__FAILED (29.11.26)*/try { const fl = await fetch('failed.json?v=' + Date.now()).then(r => r.ok ? r.json() : null); if (fl) { let ch = 0; Object.keys(fl).forEach(id => { if (!sent[id] || sent[id] <= fl[id]) { FAILED[id] = fl[id]; if (sent[id]) { delete sent[id]; ch = 1; } } }); if (ch) store.set(SENT, sent); } } catch (e) {}
+function status(it) { if (FAILED[it.id] && !(HEN[it.k] > FAILED[it.id])) return ''; if (isDel(it)) return ''; return HEN[it.k] && HEN[it.k] > (it.redo || 0) && (!sent[it.id] || HEN[it.k] >= sent[it.id]) ? 'done' : sent[it.id] ? 'sent' : ''; }
 function progress() { const n = D.items.filter(i => status(i)).length; $('bar').style.width = (100 * n / D.items.length) + '%'; $('cnt').textContent = 'הוקלטו ' + n + ' מתוך ' + D.items.length + ' · נותרו להקליט ' + (D.items.length - n); }
 /* 8.11.26 (חן): עדיפות הקלטה. קודם ההנחיות עצמן במשחקים לתוכנית, אחר כך התשובות והמילים, ובסוף חבילות התוכן. לשוניות שהושלמו (ירוקות) יורדות לסוף */
 const PRIO = ['noisy', 'cont', 'kb', 'qs', 'more', 'new', 'all', 'names', 'syl', 'words', 'pics', 'answers', 'packgen', 'packs'];
@@ -294,14 +296,48 @@ render();
 var rec = null, chunks = [], recItem = null, takes = {}, stream = null, player = new Audio(), t0 = 0, tmr = 0;
 const MIME = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 function dropMic() { try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; }
+/* 29.11.26 (חן, אייפון: "מבקש הרשאה למרות שיש", "נשמרה הקלטה של חצי שנייה בלי קול").
+   הסיבה: אחרי "שמעי" מצב השמע נשאר "השמעה", המיקרופון נפתח לפני שהוחזר למצב הקלטה, והמיקרופון הישן (המושתק) שימש שוב.
+   לכן: קודם מחזירים את מצב ההקלטה, משתמשים רק במיקרופון חי, משחררים אותו לפני השמעה וביציאה מהדף, ובודקים שיש קול לפני ששומרים */
+var micBad = false;
+const sess = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
+async function openMic() {
+  sess('play-and-record');
+  const tr = stream && stream.getAudioTracks()[0];
+  if (!micBad && stream && stream.active && tr && tr.readyState === 'live' && !tr.muted && tr.enabled) return stream;
+  dropMic();
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
+  catch (e) { sess('auto'); await new Promise(r => setTimeout(r, 400)); sess('play-and-record'); stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  const t = stream.getAudioTracks()[0]; if (t) { t.onmute = t.onended = () => { micBad = true; }; }
+  micBad = false; return stream;
+}
+const micMsg = e => (e && e.name === 'NotAllowedError')
+  ? 'המיקרופון לא נפתח. אם כבר יש הרשאה, סגרי את הלשונית ופתחי את האולפן מחדש. אם אין: לחצי על aA בשורת הכתובת, הגדרות אתר, מיקרופון, אפשר.'
+  : 'המיקרופון תפוס כרגע (שיחה או אפליקציה אחרת). סגרי אותה ולחצי שוב. (' + (e && e.name || '') + ')';
+/* יש קול בהקלטה? אורך, עוצמה מרבית וזמן שבו נשמע דיבור */
+async function heardVoice(blob, text) {
+  /* משפט ארוך לא יכול להיאמר בפחות משנייה: הקלטה כזו נקטעה */
+  const letters = String(text || '').replace(/[^א-ת]/g, '').length, minDur = letters > 6 ? 0.85 : 0.35;
+  if (!blob || blob.size < 1500) return false;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; actx = actx || new AC();
+    const bytes = await blob.arrayBuffer();
+    const buf = await Promise.race([new Promise((ok, no) => { const p = actx.decodeAudioData(bytes, ok, no); if (p && p.then) p.then(ok, no); }), new Promise((ok, no) => setTimeout(() => no(new Error('timeout')), 5000))]);
+    const d = buf.getChannelData(0), w = Math.max(1, Math.round(buf.sampleRate * 0.02)); let peak = 0, voiced = 0;
+    for (let i = 0; i + w <= d.length; i += w) { let sum = 0; for (let j = i; j < i + w; j++) { sum += d[j] * d[j]; const a = Math.abs(d[j]); if (a > peak) peak = a; } if (Math.sqrt(sum / w) > 0.012) voiced += 0.02; }
+    return buf.duration >= minDur && peak > 0.05 && voiced >= 0.14;
+  } catch (e) { console.error(e); return blob.size > 9000; }
+}
 function setSt(id, msg, cls) { const e = document.querySelector('#' + id + ' .st'); if (e) { e.className = 'st ' + (cls || ''); e.textContent = msg; } }
 const auto = {};
 async function startRec(id) {
   if (rec) { stopRec(); if (recItem === id) return; }
   if (auto[id]) { clearInterval(auto[id]); delete auto[id]; }
-  try { stream = stream && stream.active ? stream : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
-  catch (e) { stream = null; setSt(id, 'המיקרופון לא נפתח. באייפון: לחצי על aA בשורת הכתובת, הגדרות אתר, מיקרופון, אפשר, ורענני. (' + (e && e.name || '') + ')', 'err'); return; }
-  try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {} player.pause(); chunks = []; recItem = id;
+  try { const AC = window.AudioContext || window.webkitAudioContext; actx = actx || new AC(); actx.resume && actx.resume(); } catch (e) {}
+  player.pause(); setSt(id, 'פותחת מיקרופון...');
+  try { await openMic(); }
+  catch (e) { stream = null; setSt(id, micMsg(e), 'err'); return; }
+  chunks = []; recItem = id;
   rec = new MediaRecorder(stream, MIME ? { mimeType: MIME, audioBitsPerSecond: 128000 } : undefined);
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   rec.onstop = () => { const b = new Blob(chunks, { type: rec.mimeType || MIME || 'audio/mp4' }); takes[id] = b; const s = document.getElementById(id); const pb = s && s.querySelector('[data-a=play]'); if (pb) pb.disabled = false; if (CONT.on && CONT.id === id) { rec = null; contStopped(id); return; } let left = 3; const msg = n => 'נשמר בעוד ' + n + '... או "מחדש"'; setSt(id, msg(left)); auto[id] = setInterval(() => { left--; if (left > 0) setSt(id, msg(left)); else { clearInterval(auto[id]); delete auto[id]; save(id); } }, 1000); rec = null; };
@@ -321,14 +357,15 @@ async function save(id) {
   const it = D.items.find(i => i.id === id), blob = takes[id]; if (!blob) return; delete takes[id];
   const el0 = () => document.getElementById(id);
   /* 29.11.26: הטלפון החזיר לפעמים הקלטה ריקה והיא "נשמרה" בלי קול. לא שומרים, פותחים את המיקרופון מחדש ומבקשים להקליט שוב */
-  if (blob.size < 1500) { dropMic(); setSt(id, 'ההקלטה יצאה ריקה ולא נשמרה. לחצי "מחדש"', 'err'); return; }
+  if (!(await heardVoice(blob, it && (it.nik0 || it.nik)))) { micBad = true; dropMic(); setSt(id, 'לא שמעתי אותך בהקלטה, ולכן לא שמרתי. לחצי "מחדש", וכשמופיע "מקליטה" דברי', 'err'); return false; }
   setSt(id, 'שומרת...');
   try {
     const audio = await b64(blob); if (audio.length > 480000) throw new Error('long');
     const c = await client();
     for (let tr = 0; ; tr++) { try { await c.items.insert(COL, { title: secret, itemId: id, k: it.k, text: it.nik0 || it.nik, mime: blob.type, audio, synced: false }); break; } catch (er) { if (tr >= 2) throw er; setSt(id, 'מנסה לשמור שוב...'); await new Promise(r => setTimeout(r, 1500)); } }
-    sent[id] = Date.now(); store.set(SENT, sent); saved[id] = blob;
+    sent[id] = Date.now(); store.set(SENT, sent); saved[id] = blob; delete FAILED[id];
     tabs(); progress(); const s = el0(); if (s) { const bEl = s.closest('.batch'); s.outerHTML = tile(it); if (bEl) { delete openedB[bEl.id]; setTimeout(syncBatches, 900); } }
+    return true;
   } catch (e) { takes[id] = blob; setSt(id, e.message === 'long' ? 'ההקלטה ארוכה מדי. נסי שוב קצת יותר קצר' : 'השמירה לא הצליחה. בדקי שיש אינטרנט ולחצי שוב על שמירה', 'err'); console.error(e); }
 }
 /* ===== הקלטה רציפה (חן, 18.11.26): לחיצה אחת בראש הקבוצה, והמילים נקראות אחת אחרי השנייה. עצירה אוטומטית כשהיא מסיימת לדבר (הנחיה ארוכה מקבלת יותר זמן), שמירה אוטומטית ומעבר למילה הבאה ===== */
@@ -341,8 +378,9 @@ async function contStart(bid) {
   const B = BATCH[bid]; if (!B) return;
   const pend = B.ids.filter(id => !status(D.items.find(i => i.id === id))); const ids = pend.length ? pend : B.ids.slice();
   try { const AC = window.AudioContext || window.webkitAudioContext; actx = actx || new AC(); actx.resume && actx.resume(); } catch (e) {}
-  try { stream = stream && stream.active ? stream : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); }
-  catch (e) { stream = null; cbShow('המיקרופון לא נפתח. באייפון: aA בשורת הכתובת, הגדרות אתר, מיקרופון, אפשר, ורענני. (' + (e && e.name || '') + ')', 0); setTimeout(() => { if (!CONT.on) document.getElementById('contbar').classList.remove('on'); }, 7000); return; }
+  player.pause();
+  try { await openMic(); }
+  catch (e) { stream = null; cbShow(micMsg(e), 0); setTimeout(() => { if (!CONT.on) document.getElementById('contbar').classList.remove('on'); }, 9000); return; }
   CONT = { on: true, bid, ids, i: 0, id: null, heard: false, timer: 0, saved: 0, skipped: [], gen: 0 };
   contBegin();
 }
@@ -364,7 +402,7 @@ async function contBegin() {
     const now = Date.now(), el = now - t0; document.getElementById('cbP').style.width = Math.min(100, 100 * el / hard) + '%';
     if (an) {
       an.getFloatTimeDomainData(buf); let s2 = 0; for (const v of buf) s2 += v * v; const r = Math.sqrt(s2 / buf.length);
-      if (el < 350) mins.push(r); else { if (base === null) base = Math.min(...mins) || 0.003; if (r > Math.max(0.02, base * 3)) { if (!speechAt) speechAt = now; last = now; CONT.heard = true; } }
+      if (el < 350) mins.push(r); else { if (base === null) base = Math.min(...mins) || 0.003; if (r > Math.max(0.02, Math.min(base * 3, 0.05))) { if (!speechAt) speechAt = now; last = now; CONT.heard = true; } }
     }
     const done = (speechAt && now - last > tail && now - speechAt > 300) || el > hard || (!speechAt && el > noSp);
     if (done) { clearInterval(CONT.timer); try { src && src.disconnect(); } catch (e) {} stopRec(); }
@@ -372,7 +410,9 @@ async function contBegin() {
 }
 function contStopped(id) {
   const blob = takes[id]; clearInterval(CONT.timer);
-  if (CONT.heard && blob && blob.size >= 1500) { CONT.saved++; save(id); } else { if (blob && blob.size < 1500) { dropMic(); delete takes[id]; contEnd('stop'); setSt(id, 'ההקלטה יצאה ריקה ולא נשמרה. לחצי שוב על "הקלטה רציפה"', 'err'); return; } delete takes[id]; CONT.skipped.push(id); setSt(id, 'לא נשמע קול, דילגתי', 'err'); }
+  const c = CONT;
+  if (blob && blob.size >= 1500) { c.saved++; save(id).then(ok => { if (ok === false) { c.saved--; c.skipped.push(id); } }); }
+  else { micBad = true; dropMic(); delete takes[id]; c.skipped.push(id); setSt(id, 'לא נשמע קול, ולכן לא שמרתי', 'err'); }
   CONT.i++; setTimeout(contBegin, 700);
 }
 function contDropRec() {
@@ -401,12 +441,14 @@ async function delRec(id) {
     tabs(); progress(); const s = document.getElementById(id); if (s) { const bEl = s.closest('.batch'); s.outerHTML = tile(it); if (bEl) { delete openedB[bEl.id]; } }
   } catch (e) { setSt(id, 'המחיקה לא הצליחה. בדקי שיש אינטרנט ונסי שוב', 'err'); console.error(e); }
 }
-function play(src) { player.pause(); player.src = src; player.currentTime = 0; player.play().catch(() => {}); }
+function play(src) { if (!rec && !CONT.on) { releaseMic(); sess('playback'); } player.pause(); player.src = src; player.currentTime = 0; player.play().catch(() => {}); }
 /* 8.11.26 (חן, iPhone): הקלטה שנשמרה זה עתה לא התנגנה. הסיבות באייפון: המיקרופון עדיין פתוח (האודיו יוצא חלש או בכלל לא), וקובץ ההקלטה הגולמי לפעמים לא מתנגן באלמנט רגיל. לכן: משחררים את המיקרופון, מנגנים באלמנט חדש, ואם נכשל מפענחים ומשמיעים דרך AudioContext */
 function releaseMic() { try { if (stream) { stream.getTracks().forEach(t => t.stop()); } } catch (e) {} stream = null; }
 let actx = null;
+/* יציאה מהדף, שיחה נכנסת או נעילת מסך: משחררים את המיקרופון, כדי לא להקליט שקט בחזרה */
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (CONT.on) contEnd('stop'); else if (rec) stopRec(); micBad = true; setTimeout(() => { if (!rec) dropMic(); }, 300); });
 function playBlob(bl) {
-  if (rec) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} player.pause();
+  if (rec || CONT.on) return; releaseMic(); sess('playback'); player.pause();
   const AC = window.AudioContext || window.webkitAudioContext; let ctx = null; try { actx = actx || new AC(); ctx = actx; ctx.resume && ctx.resume(); } catch (e) {}
   const viaCtx = async () => { if (!ctx) return; try { const buf = await ctx.decodeAudioData(await bl.arrayBuffer()); const s = ctx.createBufferSource(); s.buffer = buf; s.connect(ctx.destination); s.start(0); } catch (e) { console.error(e); } };
   const a = new Audio(); player = a; let fell = false; const fb = () => { if (!fell) { fell = true; viaCtx(); } };
