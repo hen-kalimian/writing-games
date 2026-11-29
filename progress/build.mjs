@@ -12,6 +12,8 @@ if (!src.includes(modeOld)) throw new Error('שורת מצב המעקב לא נ�
 let out = src.replace(modeOld, 'PROGRESS = true;');
 // תמונות: הנתיב היחסי מצביע לתיקיית המיפוי
 out = out.split('img/').join('../mapping/img/').split('../mapping/../mapping/img/').join('../mapping/img/');
+/* מעקב ההתקדמות נשאר כלי של משתתפות ההכשרה; המיפוי נמכר לכל מי שרוכשת (חן, 29.11.26) */
+out = out.replace('הכלי מיועד לרוכשות המיפוי בלבד', 'הכלי מיועד למשתתפות תוכנית ההכשרה בלבד');
 out = out.replace(new RegExp('<title>[^<]*<' + '/title>'), '<title>מעקב התקדמות ילדים</title>');
 fs.writeFileSync(path.join(here, 'index.html'), out);
 console.log('נבנה progress/index.html', out.length, 'תווים');
