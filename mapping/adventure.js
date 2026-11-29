@@ -1,0 +1,134 @@
+/* 29.11.26: המיפוי כהרפתקה. מסך הפתיחה, אריזת התיק בזמן מילוי הפרטים, חבר ביער בזמן שהבוחנת כותבת, ותעודה בסוף.
+   לא נוגע בסימונים, בהנחיות לבוחנת ובדוח. */
+(function () {
+  if (typeof PROGRESS !== 'undefined' && PROGRESS) return;
+  const HEROES = [['girl', 'ילדה'], ['boy', 'ילד'], ['rabbit', 'ארנב'], ['dog', 'כלב']];
+  const ITEMS = [['st_name', 'sign', 'שלט עם השם'], ['st_age', 'medal', 'מדליית הגיל'], ['st_date', 'fire', 'מדורה'], ['st_school', 'house', 'הבית שלנו'], ['st_exam', 'jar', 'פנס גחליליות'], ['st_gender', 'bag', 'תיק']];
+  let HERO = '';
+  const hero = () => HERO || 'girl';
+  const art = k => 'img/adv-' + k + '.png';
+  const quiet = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== מסך הפתיחה ===== */
+  renderHome = function () {
+    $('main').innerHTML = `<div class="card advhome"><div class="advsky"><h2>הרפתקה ביער הקסום</h2><div class="advfriends">${HEROES.map(h => `<img src="img/hero-${h[0]}.png" alt="">`).join('')}<img class="advchest" src="img/chest-closed.png" alt=""></div></div>
+      <div class="startbtns"><button type="button" class="bigbtn mint" data-tab="new"><b>יוצאים להרפתקה חדשה</b><span>מיפוי חדש: אורזים תיק, בוחרים שביל ומתחילים</span></button>
+      <button type="button" class="bigbtn sky" data-tab="prev"><b>ההרפתקאות הקודמות</b><span>מיפויים קודמים: להמשיך, לערוך או להדפיס שוב</span></button></div></div>`;
+  };
+
+  /* ===== מיפוי חדש: אריזת התיק ===== */
+  const baseNew = renderNew, baseStart = startMap;
+  renderNew = function () {
+    baseNew();
+    const main = $('main'), card = main.querySelector('.card:not(.noprint) , .card.noprint + .card') || main.lastElementChild;
+    if (!card || card.querySelector('.advpack')) return;
+    HERO = '';
+    const meta = card.querySelector('.meta'), h3 = card.querySelector('h3'), btns = card.querySelector('.startbtns');
+    card.classList.add('advnew');
+    card.querySelector('h2').textContent = 'אורזים תיק להרפתקה';
+    card.querySelector('p.note').textContent = 'כל פרט שממלאים מכניס חפץ לתיק. כשהתיק ארוז, בוחרים שביל ויוצאים.';
+    const wrap = document.createElement('div'); wrap.className = 'advpack';
+    wrap.innerHTML = `<div class="advscene noprint">
+      <div class="advpick" role="group" aria-label="בחירת דמות">${HEROES.map(h => `<button type="button" data-hero="${h[0]}" aria-pressed="false"><img src="img/hero-${h[0]}.png" alt="">${h[1]}</button>`).join('')}</div>
+      <div class="advstage"><div class="advitems">${ITEMS.filter(i => i[1] !== 'bag').map(i => `<figure data-for="${i[0]}"><img src="${art(i[1])}" alt="${i[2]}"><figcaption></figcaption></figure>`).join('')}</div>
+      <div class="advme"><img class="advhero" src="img/hero-${hero()}.png" alt=""><img class="advbag" src="${art('bag')}" alt="התיק"></div></div>
+      <div class="advcount" aria-live="polite"></div></div>`;
+    const form = document.createElement('div'); form.className = 'advform';
+    meta.parentNode.insertBefore(wrap, meta); wrap.appendChild(form); form.appendChild(meta);
+    if (h3) { h3.textContent = 'בחרי שביל ויוצאים'; form.appendChild(h3); } if (btns) form.appendChild(btns);
+    wrap.addEventListener('click', e => { const b = e.target.closest('[data-hero]'); if (!b) return; HERO = b.dataset.hero; wrap.querySelectorAll('[data-hero]').forEach(x => x.setAttribute('aria-pressed', x === b)); const im = wrap.querySelector('.advhero'); im.src = 'img/hero-' + HERO + '.png'; jump(im); packUpdate(wrap, false); });
+    wrap.addEventListener('input', () => packUpdate(wrap, true));
+    wrap.addEventListener('change', () => packUpdate(wrap, true));
+    packUpdate(wrap, false);
+  };
+  function jump(el) { el.classList.remove('advjump'); void el.offsetWidth; el.classList.add('advjump'); }
+  function packUpdate(wrap, anim) {
+    let n = 0, total = 0;
+    wrap.querySelectorAll('.advitems figure').forEach(f => {
+      const el = $(f.dataset.for); if (!el) return; total++;
+      const v = el.value.trim(), was = f.classList.contains('in'); f.classList.toggle('in', !!v); if (v) n++;
+      const cap = f.dataset.for === 'st_date' ? (v ? v.split('-').reverse().slice(0, 2).join('.') : '') : v;
+      f.querySelector('figcaption').textContent = cap;
+      if (anim && v && !was) { jump(wrap.querySelector('.advhero')); jump(wrap.querySelector('.advbag')); sparkle(f); }
+    });
+    const g = $('st_gender'); if (!HERO && g && g.value) wrap.querySelector('.advhero').src = 'img/hero-' + (g.value === 'ילד' ? 'boy' : 'girl') + '.png';
+    wrap.querySelector('.advcount').textContent = n >= total ? 'התיק ארוז! יוצאים לדרך' : 'בתיק ' + n + ' מתוך ' + total + ' חפצים';
+    wrap.classList.toggle('full', n >= total);
+  }
+  function sparkle(host) {
+    if (quiet()) return;
+    for (let i = 0; i < 7; i++) { const s = document.createElement('i'); s.className = 'advspark'; s.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px'); s.style.setProperty('--dy', (Math.random() * -70 - 10) + 'px'); host.appendChild(s); setTimeout(() => s.remove(), 900); }
+  }
+  startMap = function (kind) {
+    const picked = HERO, before = S.maps.length;
+    baseStart(kind);
+    if (picked && S.maps.length > before) { const m = S.maps[S.maps.length - 1]; m.hero = picked; touch(m, 'map:' + m.id); render(); }
+  };
+
+  /* ===== חבר ביער: בזמן שהבוחנת ממלאת, גחליליות נאספות בצנצנת ===== */
+  let BUD = null, flies = 0, budMap = '';
+  function buddy(m) {
+    if (budMap !== m.id) { budMap = m.id; flies = 0; }
+    if (!BUD) {
+      BUD = document.createElement('div'); BUD.className = 'advbud noprint';
+      BUD.innerHTML = '<div class="advbt"></div><div class="advbr"><img class="advbh" alt=""><img class="advbf" alt="" src="' + art('fire') + '"><span class="advbj"><img alt="" src="' + art('jar') + '"><b>0</b></span></div>';
+      BUD.addEventListener('click', () => firefly(BUD.querySelector('.advbh')));
+      document.body.appendChild(BUD);
+    }
+    BUD.querySelector('.advbh').src = heroImg(m);
+    BUD.querySelector('.advbt').textContent = (m.name ? m.name + ', ' : '') + 'אוספים גחליליות';
+    BUD.querySelector('b').textContent = flies;
+    BUD.hidden = false;
+  }
+  function firefly(from) {
+    if (!BUD || BUD.hidden) return;
+    const a = from.getBoundingClientRect(), jar = BUD.querySelector('.advbj'), b = jar.getBoundingClientRect();
+    const done = () => { flies++; BUD.querySelector('b').textContent = flies; jump(jar); jump(BUD.querySelector('.advbh')); };
+    if (quiet() || !document.body.animate) { done(); return; }
+    const f = document.createElement('i'); f.className = 'advfly'; document.body.appendChild(f);
+    const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+    f.animate([{ transform: `translate(${x0}px,${y0}px) scale(.4)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 90}px) scale(1.4)`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) scale(.7)` }], { duration: 950, easing: 'ease-in-out' }).onfinish = () => { f.remove(); done(); };
+  }
+  let lastKey = 0;
+  const onFill = e => {
+    if (!BUD || BUD.hidden) return; const el = e.target.closest && e.target.closest('.wzmain input,.wzmain textarea,.wzmain select,.wzmain button.trk,.wzmain button.wc'); if (!el) return;
+    if (e.type === 'input') { if (Date.now() - lastKey < 700) return; lastKey = Date.now(); }
+    firefly(el);
+  };
+  document.addEventListener('input', onFill, true);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button.trk,button.wc,.wzmain input[type=checkbox]')) onFill(e); }, true);
+
+  /* ===== תעודת הרפתקה אחרי פתיחת הכספת ===== */
+  function certButton(m) {
+    const bar = document.querySelector('.vscene.chestscene.opened .vbtns');
+    if (!bar || bar.querySelector('.advcertbtn')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn solid advcertbtn'; b.textContent = 'התעודה שלי';
+    b.addEventListener('click', () => {
+      const o = document.createElement('div'); o.className = 'advcert noprint';
+      const girl = m.gender === 'ילדה', boy = m.gender === 'ילד';
+      o.innerHTML = `<div class="advpaper"><img class="advmedal" src="${art('medal')}" alt=""><h2>תעודת ${girl ? 'הרפתקנית' : boy ? 'הרפתקן' : 'הרפתקה'}</h2><p class="advname">${esc(m.name || '')}</p><p>עברת את היער הקסום ופתחת את תיבת האוצר!</p><img class="advch" src="${heroImg(m)}" alt=""><button type="button" class="btn">סגירה</button></div>`;
+      o.querySelector('button').addEventListener('click', () => o.remove()); document.body.appendChild(o);
+    });
+    bar.appendChild(b);
+  }
+
+  const baseDeck = deck;
+  deck = function () {
+    /* מסך אריזת התיק הוא שקף אחד: לא מחלקים אותו לעמודים, אלא מתאימים את הגובה למסך */
+    const pk = S.tab === 'new' && document.querySelector('.advpack');
+    if (pk && deckOn()) {
+      deckReset(); DK.key = ''; DK.sp = null; document.body.classList.add('deck'); document.body.classList.remove('deckpaged', 'advbudon'); if (BUD) BUD.hidden = true;
+      const bk = document.querySelector('#main>.card.noprint'); if (bk && !bk.querySelector('.advpack')) bk.classList.add('advback');
+      pk.style.height = Math.max(300, innerHeight - pk.getBoundingClientRect().top - scrollY - 24) + 'px';
+      return;
+    }
+    let m = null; try { m = (S.tab === 'map' || S.tab === 'kb') ? curMap() : null; } catch (e) {}
+    const wz = document.querySelector('.wzlayout'); let key = '';
+    if (m && wz && m.wz && m.wz.on && !m.wz.phase && !m.wz.ov) key = (ST(m)[m.wz.step] || [''])[0];
+    if (m && (key === 'parents' || key === 'fin')) buddy(m); else if (BUD) BUD.hidden = true;
+    document.body.classList.toggle('advbudon', !!(BUD && !BUD.hidden));
+    if (m) certButton(m);
+    return baseDeck.apply(this, arguments);
+  };
+  render();
+})();

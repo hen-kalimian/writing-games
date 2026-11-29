@@ -1,0 +1,79 @@
+/* 29.11.26: הרפתקה ביער הקסום. נטען אחרי העיצוב של המיפוי. */
+.advhome{overflow:hidden}
+.advsky{position:relative;border-radius:22px;background:url(img/forest.jpg) center bottom/cover;height:clamp(230px,46vh,380px);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px 10px 4px}
+.advsky h2{margin:0;font:800 clamp(1.5rem,4vw,2.4rem) Rubik,Arial,sans-serif;color:#B8236B;background:rgba(255,255,255,.86);border-radius:999px;padding:6px 26px;text-align:center}
+.advfriends{display:flex;align-items:flex-end;justify-content:center;gap:2%;width:100%;height:58%;direction:ltr}
+.advfriends img{height:100%;max-width:17%;object-fit:contain;object-position:bottom;animation:advbob 2.4s ease-in-out infinite}
+.advfriends img:nth-child(2){animation-delay:.3s}.advfriends img:nth-child(3){animation-delay:.6s;height:78%}.advfriends img:nth-child(4){animation-delay:.9s;height:72%}
+.advfriends img.advchest{height:66%;animation:none;margin-inline-start:3%}
+
+.advpack{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.advscene{display:flex;flex-direction:column;justify-content:space-between;gap:6px;border-radius:22px;background:url(img/forest.jpg) center bottom/cover;padding:8px;min-height:360px;position:relative;overflow:hidden}
+.advpick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.advpick button{display:flex;align-items:center;gap:6px;border:3px solid #fbc5d6;background:rgba(255,255,255,.92);border-radius:999px;padding:3px 12px;font:800 .95rem Rubik,Arial,sans-serif;color:#B8236B;cursor:pointer}
+.advpick button img{height:40px;width:30px;object-fit:contain}
+.advpick button[aria-pressed=true]{border-color:#EF406E;background:#FDE1EA}
+.advstage{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;flex:1}
+.advitems{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.advitems figure{margin:0;position:relative;text-align:center;border:2px dashed rgba(255,255,255,.9);border-radius:16px;background:rgba(255,255,255,.3);padding:4px;min-width:0}
+.advitems figure img{width:100%;max-width:96px;aspect-ratio:1;object-fit:contain;opacity:0;transform:translateY(-120px) scale(.3) rotate(-25deg);transition:transform .7s cubic-bezier(.2,1.5,.4,1),opacity .3s}
+.advitems figure.in{border-style:solid;background:rgba(255,255,255,.82);border-color:#fbc5d6}
+.advitems figure.in img{opacity:1;transform:none}
+.advitems figcaption{min-height:1.3em;font:800 .82rem Rubik,Arial,sans-serif;color:#B8236B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.advitems figure[data-for=st_name] figcaption{position:absolute;inset:23% 12% auto;font-size:.8rem;color:#5a3414}
+.advme{display:flex;align-items:flex-end;justify-content:center;gap:10px;direction:ltr;height:clamp(120px,24vh,200px)}
+.advme .advhero{height:100%;object-fit:contain;animation:advbob 2.4s ease-in-out infinite}
+.advme .advbag{height:68%;object-fit:contain}
+.advcount{align-self:center;font:800 1.05rem Rubik,Arial,sans-serif;color:#B8236B;background:#fff;border-radius:999px;padding:4px 18px}
+.advpack.full .advcount{background:#EF406E;color:#fff;animation:advpulse 1.2s ease-in-out infinite}
+.advform{display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
+.advform h3{margin:4px 0 0;text-align:center;color:#B8236B}
+.advform .startbtns .bigbtn span{font-size:.8rem}
+.advspark{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:#ffe46b;box-shadow:0 0 10px 4px rgba(255,214,70,.8);animation:advspk .85s ease-out forwards;pointer-events:none}
+body.deck #main .advnew{padding:10px 14px;gap:6px}
+body.deck #main .advnew>h2{font-size:1.25rem;margin:0}body.deck #main .advnew>p.note{margin:0;font-size:.82rem}
+body.deck .advpack{height:calc(100vh - 235px);min-height:290px}
+body.deck .advscene{min-height:0}
+body.deck .advpick button img{height:30px;width:24px}
+body.deck .advitems figure img{max-height:11vh}
+body.deck .advme{height:clamp(80px,20vh,190px)}
+body.deck .advform .meta{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+body.deck .advform input,body.deck .advform select{height:36px;min-height:0;padding-block:2px}
+body.deck .advform label{font-size:.82rem}
+body.deck #main .advform .bigbtn{padding:6px 8px}
+@media(max-width:760px){.advpack{grid-template-columns:1fr}.advitems figure img{max-width:62px}.advscene{min-height:330px}}
+
+.advbud{position:fixed;left:10px;bottom:70px;z-index:55;width:196px;border:3px solid #fbc5d6;border-radius:22px;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)),url(img/forest.jpg) center bottom/cover;padding:6px;cursor:pointer}
+.advbud[hidden]{display:none}
+.advbt{font:800 .8rem Rubik,Arial,sans-serif;color:#B8236B;background:rgba(255,255,255,.92);border-radius:12px;padding:2px 6px;text-align:center}
+.advbr{display:flex;align-items:flex-end;justify-content:space-between;direction:ltr;height:104px}
+.advbh{height:100%;max-width:72px;object-fit:contain}.advbf{height:46px;animation:advflick .5s ease-in-out infinite alternate;transform-origin:bottom}
+.advbj{position:relative;height:74px}.advbj img{height:100%}
+.advbj b{position:absolute;top:-6px;right:-4px;min-width:24px;border-radius:999px;background:#EF406E;color:#fff;font:800 .85rem Rubik,Arial,sans-serif;text-align:center;padding:1px 6px}
+.advfly{position:fixed;left:-7px;top:-7px;z-index:200;width:14px;height:14px;border-radius:50%;background:#ffe46b;box-shadow:0 0 16px 8px rgba(255,214,70,.75);pointer-events:none}
+@media screen{body.advbudon .wzbody{padding-left:212px!important}}
+@media(max-width:760px){.advbud{width:128px;bottom:8px;left:6px}.advbr{height:60px}.advbf{height:26px}.advbj{height:44px}.advbt{display:none}@media screen{body.advbudon .wzbody{padding-left:12px!important;padding-bottom:110px!important}}}
+
+.advcert{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:url(img/forest.jpg) center/cover;padding:12px;direction:rtl}
+.advpaper{background:#fff;border:8px double #EF406E;border-radius:28px;text-align:center;padding:14px 30px;max-width:min(560px,94vw);max-height:96vh;display:flex;flex-direction:column;align-items:center;gap:4px;animation:advpop .6s cubic-bezier(.2,1.5,.4,1)}
+.advpaper h2{margin:0;font:800 clamp(1.5rem,5vh,2.2rem) Rubik,Arial,sans-serif;color:#B8236B}
+.advpaper p{margin:0;font-size:1.1rem}.advpaper .advname{font:800 clamp(1.6rem,6vh,2.6rem) Rubik,Arial,sans-serif;color:#EF406E;min-height:1.2em}
+.advmedal{height:min(15vh,120px)}.advch{height:min(22vh,180px)}
+.advjump{animation:advjmp .6s ease-out!important}
+@keyframes advbob{50%{transform:translateY(-8px)}}
+@keyframes advjmp{35%{transform:translateY(-26px) scale(1.08)}70%{transform:translateY(0) scale(.96)}}
+@keyframes advpulse{50%{transform:scale(1.06)}}
+@keyframes advflick{to{transform:scale(1.07,.93)}}
+@keyframes advspk{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes advpop{from{transform:scale(.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.advfriends img,.advme .advhero,.advbf,.advpack.full .advcount,.advpaper,.advjump{animation:none!important}.advitems figure img{transition:none}}
+@media print{.advbud,.advcert{display:none!important}}
+body.deck #main>.card.advback{padding:4px 12px}
+body.deck #main .advnew>p.note{display:none}
+body.deck .advitems figure img{max-height:9vh}
+body.deck .advform{overflow:auto;justify-content:flex-start;gap:5px}
+body.deck #main .advform .meta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px 8px;align-items:end}
+body.deck #main .advform .meta .field{min-width:0;width:auto;margin:0;flex:none}
+body.deck #main .advform .meta input,body.deck #main .advform .meta select{width:100%!important;min-width:0}
+body.deck #main .advform .startbtns .bigbtn b{font-size:.95rem}
+body.deck #main .advform .startbtns .bigbtn span{font-size:.72rem;line-height:1.3}
