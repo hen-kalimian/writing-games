@@ -36,6 +36,14 @@
     const form = document.createElement('div'); form.className = 'advform';
     meta.parentNode.insertBefore(wrap, meta); wrap.appendChild(form); form.appendChild(meta);
     if (h3) { h3.textContent = 'בחרי שביל ויוצאים'; form.appendChild(h3); } if (btns) form.appendChild(btns);
+    const lg = document.createElement('div'); lg.className = 'advlogo';
+    const drawLogo = () => { const l = (S.defaults || {}).logo; lg.innerHTML = '<label class="btn sm">' + (l ? 'החלפת הלוגו שלי' : 'הוספת הלוגו שלי (לא חובה)') + '<input type="file" accept="image/*" hidden></label>' + (l ? '<img src="' + l + '" alt="הלוגו שלי">' : '');
+      lg.querySelector('input').addEventListener('change', e => { e.stopPropagation(); const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { loadImg(rd.result).then(im => { if (!im) return; const k = Math.min(1, 420 / im.width), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); (S.defaults = S.defaults || {}).logo = c.toDataURL('image/png'); persist(); drawLogo(); }); }; rd.readAsDataURL(f); }); };
+    drawLogo(); form.appendChild(lg);
+    const rem = document.createElement('div'); rem.className = 'advwait'; rem.textContent = 'לבודקת: לא לשכוח להכין מראש הפתעה קטנה לילד/ה, לרגע שבו הכספת נפתחת.'; form.prepend(rem);
+    const ask = document.createElement('div'); ask.className = 'advask';
+    const askText = () => { const g = ($('st_gender') || {}).value; ask.textContent = 'איך קוראים לך? מה שם המשפחה שלך? ' + (g === 'ילד' ? 'בן כמה אתה? איפה אתה גר?' : g === 'ילדה' ? 'בת כמה את? איפה את גרה?' : 'בת/בן כמה את/ה? איפה את/ה גר/ה?'); };
+    askText(); form.insertBefore(ask, meta); wrap.addEventListener('change', askText);
     wrap.addEventListener('click', e => { const b = e.target.closest('[data-hero]'); if (!b) return; HERO = b.dataset.hero; wrap.querySelectorAll('[data-hero]').forEach(x => x.setAttribute('aria-pressed', x === b)); const im = wrap.querySelector('.advhero'); im.src = 'img/hero-' + HERO + '.png'; jump(im); packUpdate(wrap, false); });
     wrap.addEventListener('input', () => packUpdate(wrap, true));
     wrap.addEventListener('change', () => packUpdate(wrap, true));
@@ -106,8 +114,18 @@
     b.addEventListener('click', () => {
       const o = document.createElement('div'); o.className = 'advcert noprint';
       const girl = m.gender === 'ילדה', boy = m.gender === 'ילד';
-      o.innerHTML = `<div class="advpaper"><img class="advmedal" src="${art('medal')}" alt=""><h2>תעודת ${girl ? 'הרפתקנית' : boy ? 'הרפתקן' : 'הרפתקה'}</h2><p class="advname">${esc(m.name || '')}</p><p>עברת את היער הקסום ופתחת את תיבת האוצר!</p><img class="advch" src="${heroImg(m)}" alt=""><button type="button" class="btn">סגירה</button></div>`;
-      o.querySelector('button').addEventListener('click', () => o.remove()); document.body.appendChild(o);
+      const logo = (S.defaults || {}).logo || '', ex = m.examiner || (S.defaults || {}).examiner || '';
+      const title = 'תעודת ' + (girl ? 'הרפתקנית' : boy ? 'הרפתקן' : 'הרפתקה'), line = 'עברת את היער הקסום ופתחת את תיבת האוצר!';
+      o.innerHTML = `<div class="advpaper"><img class="advmedal" src="${art('medal')}" alt=""><h2>${title}</h2><p class="advname">${esc(m.name || '')}</p><p>${line}</p><img class="advch" src="${heroImg(m)}" alt=""><div class="advsign">${logo ? `<img src="${logo}" alt="">` : ''}${ex ? `<span>הבודקת: ${esc(ex)}</span>` : ''}</div><div class="advcbtns"><button type="button" class="btn solid" data-c="print">הדפסה</button><button type="button" class="btn" data-c="png">הורדה כתמונה</button><button type="button" class="btn" data-c="close">סגירה</button></div></div>`;
+      o.querySelector('[data-c="close"]').addEventListener('click', () => o.remove());
+      const make = () => certImage({ title, line, name: m.name || '', ex, logo, medal: art('medal'), hero: heroImg(m) });
+      o.querySelector('[data-c="png"]').addEventListener('click', () => make().then(url => { const a = document.createElement('a'); a.href = url; a.download = 'תעודה - ' + (m.name || 'ילדים') + '.png'; document.body.appendChild(a); a.click(); a.remove(); }).catch(() => toast('לא הצלחתי ליצור את התמונה, נסי שוב')));
+      o.querySelector('[data-c="print"]').addEventListener('click', () => make().then(url => {
+        let im = document.getElementById('certprint'); if (!im) { im = document.createElement('img'); im.id = 'certprint'; document.body.appendChild(im); }
+        im.onload = () => { document.body.classList.add('printcert'); const done = () => { document.body.classList.remove('printcert'); removeEventListener('afterprint', done); }; addEventListener('afterprint', done); window.print(); };
+        im.src = url + '';
+      }));
+      document.body.appendChild(o);
     });
     bar.appendChild(b);
   }
@@ -129,6 +147,8 @@
     t1: { text: 'המשימה הראשונה היא לכתוב את השם', fb: 'audio/t1.mp3' },
     t2: { text: 'בואו נראה אם תצליחו לכתוב את המילים ולעזור לי להשיג את הספרה הבאה לכספת', fb: 'audio/t2.mp3', stage: true },
     t3: { text: 'אתם לא תאמינו מה מצאתי ביער! הקשיבו טוב לחידה ונראה אם תצליחו לפתור אותה', fb: 'audio/t3.mp3', stage: true }
+,
+    last: { text: 'אתם אלופים, כמעט סיימתם, מוכנים למשימה האחרונה?', fb: 'audio/last.mp3', stage: true }
   };
   const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
   let PLAYER = null;
@@ -166,6 +186,18 @@
       root.prepend(b);
     }
   }
+  /* הדמות מטפסת שלב אחד בסולם, ואז נפתח הלוח */
+  let CL = { id: '', n: -1 };
+  function climb(m, key) {
+    const h = document.querySelector('.lwfull .lwhero'); if (!h || !m) return;
+    const n = +h.dataset.n, pos = i => (i < 0 ? 0 : (8.2 + i * 12.1) * .8) + '%', same = CL.id === m.id && CL.n === n, from = CL.id === m.id ? CL.n : -1;
+    CL = { id: m.id, n };
+    const board = document.querySelector('.lwfull .pwboard');
+    if (same || quiet()) { h.style.bottom = pos(n); return; }
+    h.style.transition = 'none'; h.style.bottom = pos(from); void h.offsetWidth;
+    h.style.transition = 'bottom 1.1s steps(4, end)'; h.style.bottom = pos(n); h.classList.add('climbing'); if (board) board.classList.add('wait');
+    setTimeout(() => { h.classList.remove('climbing'); if (board) board.classList.remove('wait'); }, 1150);
+  }
   /* חצי מסך ימני לבוחנת, חצי שמאלי לילד: מתאימים את גובה החלון של הילד לאזור התוכן */
   function budPlace() {
     const b = document.querySelector('.wzbody'); if (!BUD) return;
@@ -174,6 +206,21 @@
     BUD.style.top = top + 'px'; BUD.style.height = Math.max(220, bottom - top) + 'px';
   }
   addEventListener('resize', () => setTimeout(() => { if (BUD && !BUD.hidden) budPlace(); }, 300));
+  function loadImg(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+  function certImage(c) {
+    return Promise.all([loadImg('img/forest.jpg'), loadImg(c.medal), loadImg(c.hero), loadImg(c.logo), document.fonts && document.fonts.load ? document.fonts.load('800 60px Rubik') : null]).then(([bg, medal, hero, logo]) => {
+      const W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      if (bg) { const s = Math.max(W / bg.width, H / bg.height); g.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s); } else { g.fillStyle = '#FDE1EA'; g.fillRect(0, 0, W, H); }
+      const box = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+      g.fillStyle = '#fff'; box(80, 90, W - 160, H - 180, 60); g.fill(); g.strokeStyle = '#EF406E'; g.lineWidth = 12; g.stroke(); box(108, 118, W - 216, H - 236, 44); g.lineWidth = 4; g.stroke();
+      const pic = (im, cy, maxH, maxW) => { if (!im) return; const s = Math.min(maxH / im.height, (maxW || 800) / im.width), w = im.width * s, h = im.height * s; g.drawImage(im, (W - w) / 2, cy, w, h); };
+      const text = (t, y, size, color, weight) => { g.fillStyle = color; g.textAlign = 'center'; g.direction = 'rtl'; let s = size; do { g.font = (weight || 800) + ' ' + s + 'px Rubik, Arial, sans-serif'; s -= 2; } while (g.measureText(t).width > W - 280 && s > 24); g.fillText(t, W / 2, y); };
+      pic(medal, 170, 260); text(c.title, 540, 96, '#B8236B'); text(c.name, 700, 130, '#EF406E'); text(c.line, 800, 46, '#2b3138', 600);
+      pic(hero, 860, 500);
+      pic(logo, 1400, 150, 420); if (c.ex) text('הבודקת: ' + c.ex, 1610, 44, '#2b3138', 600);
+      return cv.toDataURL('image/png');
+    });
+  }
   const baseDeck = deck;
   deck = function () {
     /* מסך אריזת התיק הוא שקף אחד: לא מחלקים אותו לעמודים, אלא מתאימים את הגובה למסך */
@@ -192,9 +239,15 @@
     document.body.classList.toggle('advbudon', budOn); document.body.classList.remove('advnewon');
     if (m) certButton(m);
     if (m) sayMarks();
-    document.querySelectorAll('.advstage2').forEach(o => { if (!m || o.dataset.k !== m.id + key) o.remove(); });
-    if (m && key) heroSay(m, key);
+    document.querySelectorAll('.advstage2').forEach(o => { if (!m || o.dataset.k.indexOf(m.id) !== 0) o.remove(); });
+    if (m && key) heroSay(m, TK(m).length && key === TK(m)[TK(m).length - 1] ? 'last' : key);
+    climb(m, key);
     const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay')); if (wm) wm.classList.toggle('advt2', key === 't2');
+    { const wm1 = document.querySelector('.wzmain'); if (wm1) { wm1.classList.toggle('advone', !!(m && (key === 'fin' || key === 'ln' || key === 'lp' || (key === 'lw' && m.lt && m.lt.rev)))); wm1.dataset.k = key; } }
+    if (m && (key === 'fin' || key === 'ln' || key === 'lp' || (key === 'lw' && m.lt && m.lt.rev)) && deckOn()) {
+      deckReset(); DK.key = ''; DK.sp = null; document.body.classList.add('deck'); document.body.classList.remove('deckpaged');
+      if (budOn) budPlace(); return;
+    }
     const out = baseDeck.apply(this, arguments);
     if (budOn) budPlace();
     return out;

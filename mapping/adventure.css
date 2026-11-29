@@ -232,3 +232,93 @@ body.deck .wzmain .pad:not(.fs)>canvas.dc[data-d^="t3.ex"]{width:min(430px,100%,
  .ltnote{display:flex;flex-direction:column;gap:2px;width:min(620px,100%);font:700 .8rem Rubik,Arial,sans-serif;color:#B8236B;margin-inline:auto}
  .ltnote input{width:100%;min-height:34px;border:2px solid #fbc5d6;border-radius:12px;padding:3px 10px;font:400 1rem Rubik,Arial,sans-serif;color:#2b3138;background:#fff}
 }
+
+/* 29.11.26 (חן): אותיות: סולם, שיום גדול, זיהוי בלי צביעה, סיכום בעמוד אחד */
+@media screen{
+ .pwfull.lwfull{display:grid!important;grid-template-columns:clamp(120px,19vw,230px) minmax(0,1fr) clamp(96px,13vw,170px);grid-template-rows:auto minmax(0,1fr);gap:8px;overflow:auto;direction:rtl}
+ .lwfull .lwtop{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:4px}
+ .lwtitle{font:800 clamp(1.15rem,2.6vw,1.8rem) Rubik,Arial,sans-serif;color:#B8236B;background:#fff;border:3px solid #fbc5d6;border-radius:999px;padding:2px 24px;text-align:center}
+ .lwdots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+ .lwdots i{width:34px;height:34px;border-radius:50%;border:3px solid #fbc5d6;background:#fff;display:flex;align-items:center;justify-content:center;font:800 .95rem Rubik,Arial,sans-serif;font-style:normal;color:#B8236B}
+ .lwdots i.done{background:#D4EFE2;border-color:#59b98e;color:#1e6b4b}.lwdots i.cur{background:#EF406E;border-color:#B8236B;color:#fff;transform:scale(1.15)}
+ .lwladder{grid-column:1;grid-row:2;position:relative;min-height:240px;direction:ltr}
+ .lwlad{position:absolute;left:50%;bottom:0;height:80%;max-width:100%;transform:translateX(-50%);object-fit:contain}
+ .lwhero{position:absolute;left:50%;height:22%;transform:translateX(-50%);object-fit:contain;z-index:2}
+ .lwhero.climbing{animation:advclimb .28s ease-in-out infinite}
+ .lwfull .pwboard{grid-column:2;grid-row:2;min-height:0;transition:opacity .45s,transform .45s}
+ .lwfull .pwboard.wait{opacity:0;transform:scale(.9);pointer-events:none}
+ .lwfull .pwside.lwside{grid-column:3;grid-row:2;width:auto}
+ .lpgrid .tile{background:#fff!important;border-color:#fbc5d6!important;color:#2b3138!important}
+ .lpgrid .tile:active{border-color:#EF406E!important;transform:scale(.96)}
+ .lpretry{justify-content:center;align-items:center}
+ .lngrid.lnbig{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .lngrid.lnbig.n7,.lngrid.lnbig.n8{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ body.deck .wzmain .lnbig .lbig2,.lnbig .lbig2{font-size:clamp(3.2rem,11vh,6rem)!important;line-height:1.1}
+ .lnbig .mk{padding:3px 6px;font-size:.78rem}
+ .lrgrid.lrall{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+ .lrall .lrc{padding:5px;gap:3px}.lrall .lrh{display:flex;justify-content:space-between;align-items:center;width:100%}.lrall .lrh b{font-size:1.7rem;color:#B8236B}
+ .lrall .sPad,.lrall .pimg{height:52px;overflow:hidden;display:flex;align-items:center;justify-content:center}.lrall .sPad img,.lrall .sPad svg{height:100%!important;width:auto!important}
+ .lrall .mkrow{gap:3px;flex-wrap:nowrap}.lrall .mk{padding:2px 4px;font-size:.7rem;line-height:1.2}
+ .lrall .ltnote span{display:none}.lrall .ltnote input{min-height:26px;font-size:.8rem}
+ .lrall .btn.sm{padding:1px 8px;font-size:.7rem;min-height:0}
+ .ltxbox{width:min(760px,96vw);max-height:92vh;overflow:auto}
+ .teachb img{object-fit:contain}
+}
+@media screen and (max-width:760px){
+ .pwfull.lwfull{grid-template-columns:84px minmax(0,1fr)}
+ .lwfull .pwside.lwside{grid-column:1/-1;grid-row:3}
+ .lrgrid.lrall,.lngrid.lnbig,.lngrid.lnbig.n8{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@keyframes advclimb{50%{transform:translateX(-50%) rotate(7deg) translateY(-4px)}}
+
+/* 29.11.26 (חן): התעודה עם שם הבודקת והלוגו, הדפסה והורדה */
+.advsign{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600}.advsign img{max-height:8vh;max-width:220px;object-fit:contain}
+.advcbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}.advcbtns .btn{width:auto}
+.advpaper{overflow:auto}.advpaper .advch{height:min(17vh,160px)}.advpaper .advmedal{height:min(11vh,100px)}
+.advlogo{display:flex;gap:8px;align-items:center;justify-content:center}.advlogo label{cursor:pointer}.advlogo img{max-height:34px;max-width:140px;object-fit:contain}
+body.deck .advform .advwait{font-size:.75rem;padding:2px 10px}
+#certprint{display:none}
+@media print{body.printcert>*{display:none!important}body.printcert>#certprint{display:block!important;width:100%;max-height:99vh;object-fit:contain}body.printcert{background:#fff}}
+
+/* 29.11.26 (חן): סיכום בסימון, בעמוד אחד; פרטי הילד/ה */
+.picks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
+.pick{border:2px solid #fbc5d6;background:#fff;border-radius:14px;padding:6px 12px;font:600 .9rem Rubik,Arial,sans-serif;color:#2b3138;cursor:pointer;text-align:center}
+.pick.on{background:#D4EFE2;border-color:#59b98e;color:#173d2e}.pick.on::before{content:'✓ '}
+.finp h3{margin:4px 0}
+body.deck .wzbody{overflow-y:auto}
+.advask{background:#D4EFE2;border:2px solid #8fd1b3;border-radius:12px;padding:4px 10px;text-align:center;font:700 .92rem Rubik,Arial,sans-serif;color:#173d2e}
+body.deck .advask{font-size:.82rem}
+body.deck .advform .meta{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+body.deck #main .advform .meta{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+
+/* מסכים של עמוד אחד: הכפתורים בסוף ולא מכסים את התוכן */
+@media screen{
+ .wzmain.advone .wzctl{position:static!important}
+ .wzmain.advone[data-k=lw] .exbox,.wzmain.advone[data-k=lw] .panel>.note,.wzmain.advone[data-k=lw] .panel>h3{display:none!important}
+ .wzmain.advone[data-k=lw] .lrall .sPad,.wzmain.advone[data-k=lw] .lrall .pimg{height:38px;min-height:0;padding:0}
+ body.deck .wzmain.advone .exbox{display:flex;flex-wrap:wrap;gap:3px 10px;justify-content:center;padding:0!important}
+ body.deck .wzmain.advone .exbox .exh,body.deck .wzmain.advone .exbox .exq{width:auto!important}
+ body.deck .wzmain.advone .exbox .exq{padding:3px 12px;font-size:.95rem}
+}
+
+/* כפתורי ההמשך לא צפים מעל התוכן במסכי עמוד אחד, והכרטיסים קומפקטיים */
+@media screen and (min-width:861px){
+ body.deck .wzmain.advone .wzctl,body.deck .wzlayout .wzmain.advone>.wzctl{position:static!important;box-shadow:none}
+ body.deck .wzmain.advone .lnc{padding:4px;gap:3px}
+ body.deck .wzmain.advone .lnbig .lbig2{font-size:clamp(2.8rem,9.5vh,5.5rem)!important;line-height:1}
+ body.deck .wzmain.advone[data-k=ln] .ltnote span{display:none}
+ body.deck .wzmain.advone[data-k=ln] .panel>.row .btn{padding:3px 12px}
+ body.deck .wzmain.advone[data-k=ln] .exbox .exn{display:none}
+}
+/* נייד: מסך הסולם בטור אחד, אותיות בזיהוי בארבע עמודות, בלי החלון הקטן שמסתיר */
+@media screen and (max-width:760px){
+ .pwfull.lwfull{display:flex!important;flex-direction:column;align-items:stretch;overflow-y:auto;gap:6px}
+ .lwfull>*{flex:none!important}
+ .lwfull .lwladder{height:150px;min-height:150px;width:100%;order:0}
+ .lwfull .pwboard{width:100%;justify-content:flex-start}
+ .lwfull .pwside.lwside{width:100%!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center}
+ .lwfull .pwboard canvas.dc{width:min(100%,calc(38vh * 1000 / var(--h)))!important;min-width:220px;height:auto!important;max-height:none!important}
+ .lngrid.lpgrid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+ .advbud{display:none!important}
+ body.advbudon .wzbody{padding-bottom:12px!important}
+}
