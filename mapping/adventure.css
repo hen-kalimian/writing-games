@@ -141,3 +141,15 @@ body.deck .wzmain.advhassay .advbub button{width:46px;height:46px}
 body.deck .wzmain.advhassay .panel>.note:first-of-type{display:none}
 body.deck .wzmain.advhassay .card,body.deck .wzmain.advhassay .panel{padding-block:4px!important;gap:3px!important}
 body.deck .wzmain.advhassay .pad:not(.fs)>canvas.dc{width:min(100%,calc((100vh - 440px) * 1000 / var(--h)))!important;min-width:340px;height:auto;max-height:max(120px,calc(100vh - 440px))}
+/* 29.11.26 (חן): השאלה והתשובות במסגרת אחת בולטת, התשובות מתחת לשאלה */
+@media screen{
+ .tri,body.deck .wzmain .tri{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;text-align:center;border:3px solid #f59bbb!important;border-radius:18px!important;gap:6px!important;padding:8px 10px!important}
+ .tri .trl{flex:none!important;min-width:0!important;font-weight:700}
+ .tri .trb{justify-content:center;flex-wrap:wrap}
+ .qboxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px;width:100%}
+ .qbox{display:flex;flex-direction:column;align-items:center;gap:6px;border:4px solid #EF406E;border-radius:22px;background:#fff;padding:10px;text-align:center}
+ .qbox .say,.wzlayout .qbox .say{display:block;width:100%;font:800 1.2rem Rubik,Arial,sans-serif}
+ .wzlayout .wzmain .qbox .note{width:100%;font-size:.85rem}
+ .wzlayout .wzmain .qbox .tri{border:0!important;padding:0!important;width:100%}
+ body.deck .wzmain.advhassay .panel>.qboxes .note{display:block}
+}
