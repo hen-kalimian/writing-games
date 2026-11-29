@@ -40,7 +40,7 @@
     W = stage.clientWidth; H = stage.clientHeight; if (!ch) return;
     hh = Math.max(150, Math.min(H * .52, 330, W * .62 / ch.r)) / 2; hw = hh * ch.r; /* חן 29.11.26: הדמות קטנה פי שתיים */
     fs = Math.round(Math.max(74, Math.min(W * .24, H * .21, 128)));
-    hero.style.width = hw + 'px'; hero.style.height = hh + 'px';
+    hero.style.width = hw + 'px'; hero.style.height = hh + 'px'; $('al').style.bottom = $('ar').style.bottom = (hh + 14) + 'px'; /* החצים מעל הדמות, שלא יסתירו אותה */
     /* עננים בראש המסך: הפרחים יוצאים מתוכם */
     var nc = W < 560 ? 3 : 4, cw = Math.min(W / nc * .8, 150);
     if (clouds.length !== nc) { clouds.forEach(function (c) { c.el.remove() }); clouds = []; for (var k = 0; k < nc; k++) { var ce = document.createElement('img'); ce.className = 'cloud'; ce.src = 'img/cloud.png'; ce.alt = ''; ce.style.animationDelay = -k * 2.3 + 's'; stage.appendChild(ce); clouds.push({ el: ce }) } }
