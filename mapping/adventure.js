@@ -76,7 +76,7 @@
       document.body.appendChild(BUD);
     }
     BUD.querySelector('.advbh').src = heroImg(m);
-    BUD.querySelector('.advbt').textContent = (m.name ? m.name + ', ' : '') + 'אוספים גחליליות';
+    BUD.querySelector('.advbt').textContent = (m.name ? m.name + ', ' : '') + 'תראו, הגחליליות מגיעות!';
     BUD.querySelector('b').textContent = flies;
     BUD.hidden = false;
   }
@@ -112,12 +112,49 @@
     bar.appendChild(b);
   }
 
+  /* משפט שהבודקת שואלת, בתוך הנחיה: על רקע מנטה */
+  function sayMarks() {
+    document.querySelectorAll('.wzmain .note').forEach(n => {
+      if (n.querySelector('.say') || !/שואלים|אומרים/.test(n.textContent)) return;
+      Array.from(n.childNodes).forEach(t => {
+        if (t.nodeType !== 3 || !/"[^"]{4,}"/.test(t.textContent)) return;
+        const parts = t.textContent.split(/"([^"]{4,})"/), frag = document.createDocumentFragment();
+        parts.forEach((x, i) => { if (i % 2) { const sp = document.createElement('span'); sp.className = 'say'; sp.textContent = x; frag.appendChild(sp); } else frag.appendChild(document.createTextNode(x)); });
+        t.replaceWith(frag);
+      });
+    });
+  }
+  /* בועת דיבור של הדמות שנבחרה. הקול נשמע רק בלחיצה על הרמקול: ההקלטה של חן מהאולפן, ועד שתוקלט קול ג׳ */
+  const SAY = { t1: { text: 'המשימה הראשונה היא לכתוב את השם', fb: 'audio/t1.mp3' } };
+  const HNAME = { girl: 'ילדה', boy: 'ילד', rabbit: 'ארנב', dog: 'כלב' };
+  let PLAYER = null;
+  function heroSay(m, key) {
+    const s = SAY[key], root = document.querySelector('.wzmain'); if (!s || !root || root.querySelector('.advsay')) return;
+    const h = heroOf(m), d = document.createElement('div'); d.className = 'advsay noprint';
+    d.innerHTML = '<img src="img/face-' + h + '.png" alt=""><div class="advbub"><span>' + s.text + '</span><button type="button" aria-label="השמעה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button></div>';
+    d.querySelector('button').addEventListener('click', () => {
+      if (!PLAYER) PLAYER = new Audio();
+      const play = u => { PLAYER.src = u; PLAYER.play().catch(() => toast('לא הצלחתי להשמיע, נסי שוב')); };
+      PLAYER.src = s.fb; PLAYER.play().catch(() => {});   /* פתיחת הנגן בנגיעה עצמה, בשביל אייפון */
+      PLAYER.pause();
+      if (window.HenVoice) HenVoice.url(s.text + ' - קול ' + HNAME[h], s.fb, play); else play(s.fb);
+    });
+    const ex = root.querySelector('.exbox'); if (ex) ex.after(d); else root.prepend(d);
+  }
+  /* חצי מסך ימני לבוחנת, חצי שמאלי לילד: מתאימים את גובה החלון של הילד לאזור התוכן */
+  function budPlace() {
+    const b = document.querySelector('.wzbody'); if (!BUD) return;
+    if (!b || !matchMedia('(min-width:761px)').matches) { BUD.style.top = BUD.style.height = ''; return; }
+    const r = b.getBoundingClientRect(), top = Math.max(0, r.top) + 8, bottom = Math.min(innerHeight, r.bottom) - 8;
+    BUD.style.top = top + 'px'; BUD.style.height = Math.max(220, bottom - top) + 'px';
+  }
+  addEventListener('resize', () => setTimeout(() => { if (BUD && !BUD.hidden) budPlace(); }, 300));
   const baseDeck = deck;
   deck = function () {
     /* מסך אריזת התיק הוא שקף אחד: לא מחלקים אותו לעמודים, אלא מתאימים את הגובה למסך */
     const pk = S.tab === 'new' && document.querySelector('.advpack');
     if (pk && deckOn()) {
-      deckReset(); DK.key = ''; DK.sp = null; document.body.classList.add('deck'); document.body.classList.remove('deckpaged', 'advbudon'); if (BUD) BUD.hidden = true;
+      deckReset(); DK.key = ''; DK.sp = null; document.body.classList.add('deck', 'advnewon'); document.body.classList.remove('deckpaged', 'advbudon'); if (BUD) BUD.hidden = true;
       const bk = document.querySelector('#main>.card.noprint'); if (bk && !bk.querySelector('.advpack')) bk.classList.add('advback');
       pk.style.height = Math.max(300, innerHeight - pk.getBoundingClientRect().top - scrollY - 24) + 'px';
       return;
@@ -126,9 +163,15 @@
     const wz = document.querySelector('.wzlayout'); let key = '';
     if (m && wz && m.wz && m.wz.on && !m.wz.phase && !m.wz.ov) key = (ST(m)[m.wz.step] || [''])[0];
     if (m && (key === 'parents' || key === 'fin')) buddy(m); else if (BUD) BUD.hidden = true;
-    document.body.classList.toggle('advbudon', !!(BUD && !BUD.hidden));
+    const budOn = !!(BUD && !BUD.hidden);
+    document.body.classList.toggle('advbudon', budOn); document.body.classList.remove('advnewon');
     if (m) certButton(m);
-    return baseDeck.apply(this, arguments);
+    if (m) sayMarks();
+    if (m && key) heroSay(m, key);
+    const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay'));
+    const out = baseDeck.apply(this, arguments);
+    if (budOn) budPlace();
+    return out;
   };
   render();
 })();

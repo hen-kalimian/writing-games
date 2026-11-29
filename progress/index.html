@@ -860,6 +860,11 @@ const cb = (p, t, m) => `<label class="cb"><input type="checkbox" data-p="${p}"$
 const tx = (p, m, ph) => `<input type="text" data-p="${p}" value="${esc(getP(m, p))}"${ph ? ` placeholder="${esc(ph)}"` : ''}>`;
 const ta = (p, m, ruled, ph) => `<textarea data-p="${p}" class="${ruled ? 'ruled' : ''}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(getP(m, p))}</textarea>`;
 const PM = [['draw', 'כתיבה על המסך'], ['photo', 'צילום או העלאת תמונה'], ['note', 'הערה בלבד']];
+/* 29.11.26 (חן): "תיאור ההורים" ואז "דיווח הגננת". בדוח כל סעיף מתחיל ב"לדברי...", ואפשר לבטל סעיף כשלא יודעים */
+const BG = [{ k: 'parents', t: 'תיאור ההורים', pre: 'לדברי ההורים', off: 'parentsOff' }, { k: 'teacher', t: 'דיווח הגננת', pre: 'לדברי הגננת', off: 'teacherOff' }];
+const bgText = (m, b) => { const t = String(m[b.k] || '').trim().replace(/^לדברי (ההורים|הגננת)\s*[,:]?\s*/, ''); return t && !m[b.off] ? b.pre + ', ' + t : ''; };
+const bgForm = m => BG.map(b => `<div class="panel bgp"><div class="bghead"><h3>${b.t}</h3><button type="button" class="btn sm quiet noprint" data-act="bgOff" data-k="${b.off}">${m[b.off] ? 'החזרת הסעיף' : 'לא ידוע, ביטול הסעיף'}</button></div>${m[b.off] ? '<div class="bgpre">הסעיף בוטל ולא יופיע בדוח.</div>' : `<div class="bgpre"><b>${b.pre},</b></div>${ta(b.k, m, true)}`}</div>`).join('');
+const bgOut = m => BG.map(b => bgText(m, b) ? `<div class="panel"><h3>${b.t}</h3><div class="sNote">${esc(bgText(m, b))}</div></div>` : '').join('');
 const WRHINT = '<div class="wrhint noprint noexp">מומלץ לכתוב בכלי כתיבה לטאבלט (עט מגע). אם אין, אפשר לכתוב בדף עם עיפרון ולצלם או להעלות את התמונה.</div>';
 function pwH(extra) { const portrait = innerWidth < 620 && innerHeight > innerWidth, w = innerWidth - (portrait ? 120 : 210), hh = innerHeight - (portrait ? 295 : 185) - (extra || 0); return Math.max(320, Math.min(1700, Math.round(1000 * hh / Math.max(200, w)))); }
 const ERASE = {};
@@ -963,7 +968,7 @@ function lp(m) {
     <div class="field"><label>תאריך</label><input type="date" data-p="date" value="${esc(m.date)}"></div>
     <div class="field"><label>מסגרת חינוכית</label>${tx('school', m)}</div>
   </div>`,
-    parents: `<div class="panel"><h3>תובנות משיחת ההורים</h3>${ta('parents', m, true)}</div>`,
+    parents: bgForm(m),
     t1: `<div class="panel"><h3><span class="num n1">1</span>משימה 1 – כתיבת שם</h3>
       <div class="note">הוראה: כתוב/כתבי לי את השם שלך. הילד/ה כותב/ת כאן באצבע או בעט מגע.</div>
       ${pad('t1.draw', 380, 'כאן הילד/ה כותב/ת את השם')}
@@ -1285,7 +1290,7 @@ document.addEventListener('click', e => {
   else if (a === 'padrm') { const d = b.dataset.d; if (m.pm && m.pm[d]) { m.pm[d].img = ''; touch(m, 'map:' + m.id); const y = scrollY; renderMap(); scrollTo(0, y); } }
   else if (a === 'startMap') { startMap(b.dataset.kind); }
   else if (a === 'openMap') { openMap(b.dataset.id); }
-  else if (a.indexOf('wz') === 0 || a.indexOf('pw') === 0) { wzAct(a, b, m); }
+  else if (a.indexOf('wz') === 0 || a.indexOf('pw') === 0 || a === 'bgOff') { wzAct(a, b, m); }
   else if (a === 'print') { window.print(); }
   else if (a === 'png') { exportPng(); }
   else if (a === 'erase') { const d = b.dataset.d; ERASE[d] = !ERASE[d]; document.querySelectorAll('button[data-act="erase"]').forEach(x => { if (x.dataset.d === d) x.classList.toggle('on', !!ERASE[d]); }); document.querySelectorAll('canvas.dc').forEach(c => { if (c.dataset.d === d) c.style.cursor = ERASE[d] ? 'cell' : ''; }); toast(ERASE[d] ? 'מחק פועל: עברי עם האצבע על מה שרוצים למחוק. לחצי שוב על מחק כדי לחזור לכתיבה' : 'חזרנו לכתיבה'); }
@@ -1560,22 +1565,50 @@ function wizControls(m, opts) {
 function mkRow(cur, act, attrs, set) {
   return `<div class="mkrow">${(set || MKS).map(x => `<button type="button" class="mk${cur === x[0] ? ' on v' + x[0] : ''}" data-act="${act}" data-v="${x[0]}" ${attrs}>${x[1]} <small>${x[2]}</small></button>`).join('')}</div>`;
 }
-let WZ_NAV = false, WZ_HINT = false;
+let WZ_NAV = false, WZ_HINT = true;   /* 29.11.26 (חן): הטקסט להקראה וההנחיות לבודקת גלויים לאורך כל האבחון */
 const EXT = 'כתיבה בטאבלט עם עט ייעודי בלבד, או כתיבה עם עיפרון על דף ולאחר מכן לצלם.';
+/* 29.11.26 (חן): [לילד, לילדה, הנחיה לבודקת]. רקע מנטה = להקריא, רקע ורוד = לבודקת בלבד */
 const EXS = {
-  intro: ['מחכה לך כאן הפתעה בתוך כספת! כדי לפתוח אותה צריך קוד. בכל משימה שנעשה ביחד תקבל/י ספרה אחת.'],
-  t1: ['שמעתי שאת/ה יודע/ת לכתוב את השם שלך. זה נכון? אני רוצה לראות!', EXT],
-  t2: ['עכשיו אגיד לך מילה, ואת/ה תכתוב/י אותה כמו שאת/ה שומע/ת. נתחיל מהצליל הראשון.', EXT],
-  t3: ['בוא/י נראה מה את/ה כבר יודע/ת במספרים. נספור יחד, ואז יהיו לי כמה משימות בשבילך.'],
-  lw: ['אגיד לך אות, ואת/ה תכתוב/י אותה. אם אין לך זיכרון ממנה, זה בסדר גמור, פשוט נמשיך.', EXT],
-  ln: ['עכשיו אראה לך אותיות, ואת/ה תגיד/י לי איך קוראים לכל אחת.'],
-  lp: ['אגיד שם של אות, ואת/ה תצביע/י על האות הנכונה.'],
-  t4: ['עכשיו נלמד יחד משהו חדש. אסביר לך, ואז תנסה/י בעצמך.'],
-  vault: ['הגיע הרגע! תקיש/י את הקוד על הכספת, ונראה מה מחכה בפנים.']
+  t1: ['שמעתי שאתה יודע לכתוב את השם שלך. זה נכון? אני רוצה לראות!', 'שמעתי שאת יודעת לכתוב את השם שלך. זה נכון? אני רוצה לראות!', EXT],
+  t2: ['עכשיו אגיד לך מילה, ואתה תכתוב אותה כמו שאתה שומע. נתחיל מהצליל הראשון.', 'עכשיו אגיד לך מילה, ואת תכתבי אותה כמו שאת שומעת. נתחיל מהצליל הראשון.', EXT],
+  t3: ['בוא נראה מה אתה כבר יודע במספרים. נספור יחד, ואז יהיו לי כמה משימות בשבילך.', 'בואי נראה מה את כבר יודעת במספרים. נספור יחד, ואז יהיו לי כמה משימות בשבילך.'],
+  lw: ['אגיד לך אות, ואתה תכתוב אותה. אם אין לך זיכרון ממנה, זה בסדר גמור, פשוט נמשיך.', 'אגיד לך אות, ואת תכתבי אותה. אם אין לך זיכרון ממנה, זה בסדר גמור, פשוט נמשיך.', EXT],
+  ln: ['עכשיו אראה לך אותיות, ואתה תגיד לי איך קוראים לכל אחת.', 'עכשיו אראה לך אותיות, ואת תגידי לי איך קוראים לכל אחת.'],
+  lp: ['אגיד שם של אות, ואתה תצביע על האות הנכונה.', 'אגיד שם של אות, ואת תצביעי על האות הנכונה.'],
+  t4: ['עכשיו נלמד יחד משהו חדש. אסביר לך, ואז תנסה בעצמך.', 'עכשיו נלמד יחד משהו חדש. אסביר לך, ואז תנסי בעצמך.'],
+  vault: ['הגיע הרגע! תקיש את הקוד על הכספת, ונראה מה מחכה בפנים.', 'הגיע הרגע! תקישי את הקוד על הכספת, ונראה מה מחכה בפנים.']
+};
+/* בלי מין ידוע: צורה כפולה */
+const SAYBOTH = { 'אתה': 'את/ה', 'שאתה': 'שאת/ה', 'ואתה': 'ואת/ה' };
+const sayG = (m, a, b) => {
+  if (m.gender === 'ילדה') return b; if (m.gender === 'ילד') return a;
+  const B = b.split(' ');
+  return a.split(' ').map((w, i) => {
+    const x = B[i]; if (!x || x === w) return w; if (SAYBOTH[w]) return SAYBOTH[w];
+    const tail = (/[.,!?]+$/.exec(w) || [''])[0], wc = w.slice(0, w.length - tail.length), xc = x.replace(/[.,!?]+$/, '');
+    return wc + '/' + xc + tail;
+  }).join(' ');
 };
 function examBox(m, key) {
   const t = EXS[key]; if (!t) return '';
-  return `<div class="exbox noprint"><div class="exh">הנחיית הבודקת</div><div class="exq">"${esc(t[0])}"</div>${t[1] ? `<div class="exn"><b>הנחיה לבודקת:</b> ${esc(t[1])}</div>` : ''}</div>`;
+  return `<div class="exbox noprint"><div class="exh">להקריא לילד/ה</div><div class="exq">${esc(sayG(m, t[0], t[1]))}</div>${t[2] ? `<div class="exn"><b>לבודקת, לא להקריא:</b> ${esc(t[2])}</div>` : ''}</div>`;
+}
+/* סיפור הפתיחה, בשני חלקים */
+let STORY = {};
+const HERO_TO = { girl: 'לילדה', boy: 'לילד', rabbit: 'לארנב', dog: 'לכלב' };
+function storySlide(m) {
+  ensureVault(m);
+  const n = TK(m).length, part = STORY[m.id] || 1;
+  const chest = `<div class="chestzoom"><img src="../mapping/img/chest-closed.png" alt="תיבת האוצר"><div class="czcode" dir="ltr">${TK(m).map(() => '<span>?</span>').join('')}</div><div class="czlbl">הקוד הסודי</div></div>`;
+  const ready = sayG(m, 'אתה מוכן להרפתקה?', 'את מוכנה להרפתקה?');
+  const text = part === 1
+    ? `<b>${esc(ready)}</b> במשחק הזה אנחנו נעזור ${HERO_TO[heroOf(m)]} להגיע לכספת. הכספת נראית כמו תיבת אוצר, וצריך קוד כדי לפתוח אותה.`
+    : `כדי לפתוח את הכספת נצטרך לבצע ${n} משימות ולהשיג ${n} ספרות, ובסוף הכספת תיפתח ותחכה לך הפתעה. <b>נתחיל?</b>`;
+  const heroes = [['girl', 'ילדה'], ['boy', 'ילד'], ['rabbit', 'ארנב'], ['dog', 'כלב']].map(x => `<button type="button" class="herob${heroOf(m) === x[0] ? ' on' : ''}" data-act="wzHero" data-v="${x[0]}" aria-pressed="${heroOf(m) === x[0]}"><img src="../mapping/img/hero-${x[0]}.png" alt="">${x[1]}</button>`).join('');
+  const extra = part === 1
+    ? `<div class="note noexp noprint">לבודקת: לפני ההקראה הילד/ה בוחר/ת דמות להרפתקה.</div><div class="herorow noprint">${heroes}</div>`
+    : '<div class="note noexp noprint">לבודקת: הקוד נקבע אוטומטית ומופיע בתפריט הצד. כל משימה נותנת ספרה אחת, ובסוף הילד/ה מקיש/ה את הקוד על תיבת האוצר.</div>';
+  return `<div class="card vaultintro story"><div class="stxt"><div class="exbox noprint"><div class="exh">להקריא לילד/ה</div><div class="exq">${text}</div></div>${extra}</div><div class="spic">${chest}<img class="shero" src="${heroImg(m)}" alt=""></div></div>`;
 }
 function kidBar(m) {
   const tk = TK(m), done = m.wz.done || {}, got = tk.filter(k => done[k]).length, pct = Math.round(got / tk.length * 100);
@@ -1665,7 +1698,7 @@ function vaultScene(m, v, mode) {
   const N = TK(m).length, near = mode === 'near';
   const slots = Array.from({ length: N }, (_, i) => `<span class="vslot${i < v.input.length ? ' on' : ''}">${i < v.input.length ? v.input[i] : ''}</span>`).join('');
   const tk = TK(m), done = m.wz.done || {};
-  const hud = `<div class="vhud noprint"><div class="vhq"><b>הנחיית הבודקת:</b> "${esc(EXS.vault[0])}"</div><div class="vdisp vdg" dir="ltr">${tk.map((k, i) => `<span class="vbox">${done[k] ? v.code[i] : ''}</span>`).join('')}</div></div>`;
+  const hud = `<div class="vhud noprint"><div class="vhq">${esc(sayG(m, EXS.vault[0], EXS.vault[1]))}</div><div class="vdisp vdg" dir="ltr">${tk.map((k, i) => `<span class="vbox">${done[k] ? v.code[i] : ''}</span>`).join('')}</div></div>`;
   const win = '<div class="vwinbox"><h2 class="vwin">זכית בהפתעה! כל הכבוד!</h2></div>';
   return `<div class="vscene chestscene${near ? '' : ' opened'}${v.bad ? ' bad' : ''}">${near ? hud : win}<div class="vbtns noprint"><button type="button" class="btn sm" data-act="wzBack">חזרה</button>${near ? '' : '<button type="button" class="btn solid vnext" data-act="wzNext">סיימנו, לסיכום</button>'}</div>
     <div class="chrow"><div class="chbox"><img class="chhero" src="${heroImg(m)}" alt=""><img class="chimg" src="../mapping/img/chest-${near ? 'closed' : 'open'}.png" alt="תיבת האוצר"></div>
@@ -1855,15 +1888,9 @@ function wizScreen(m) {
   const i = w.step, key = ST(m)[i][0], P = m.kind === 'kb' ? (ensureKb(m), lp(m)) : lp(m);
   let body = '', ctl = wizControls(m);
   if (key === 'intro') {
-    const v = ensureVault(m);
-    body = `<div class="card vaultintro"><h2>בכספת מחכה הפתעה</h2>
-      <p class="vq">מה יש בכספת? כדי לפתוח אותה צריך קוד של ${TK(m).length} ספרות. בכל משימה שנעשה ביחד תקבל/י ספרה אחת. בסוף תקיש/י את הקוד ותפתח/י את הכספת.</p>
-      <h3>מי יוצא להרפתקה ביער הקסום?</h3>
-      <div class="herorow noprint">${[['girl', 'ילדה'], ['boy', 'ילד'], ['rabbit', 'ארנב'], ['dog', 'כלב']].map(x => `<button type="button" class="herob${m.hero === x[0] ? ' on' : ''}" data-act="wzHero" data-v="${x[0]}" aria-pressed="${m.hero === x[0]}"><img src="../mapping/img/hero-${x[0]}.png" alt="">${x[1]}</button>`).join('')}</div>
-      ${trailHtml(m, -1)}
-      <div class="note noexp noprint">לבוחנת: הקוד נקבע אוטומטית ומופיע בתפריט הצד לפי מה שהילד/ה צבר/ה. כל משימה נותנת ספרה אחת (בסך הכול ${TK(m).length}). אחרי כל משימה הדמות מתקדמת בשביל, ובסוף הילד/ה מקיש/ה את הקוד על תיבת האוצר.</div></div>`;
-    ctl = wizControls(m, { nextLabel: 'מתחילים' });
-  } else if (key === 'parents') body = `<div class="card"><h2>פרטי הילד/ה</h2>${P.meta}</div><div class="card">${m.kind === 'kb' ? `<div class="panel"><h3>תובנות משיחת ההורים</h3>${ta('parents', m, true)}</div>` : P.parents}</div>`;
+    body = storySlide(m);
+    ctl = (STORY[m.id] || 1) === 1 ? wizControls(m, { next: 'wzStory2', nextLabel: 'להמשך הסיפור' }) : wizControls(m, { back: 'wzStory1', nextLabel: 'מתחילים' });
+  } else if (key === 'parents') body = `<div class="card"><h2>פרטי הילד/ה</h2>${P.meta}</div><div class="card">${bgForm(m)}</div>`;
   else if (key === 't4') body = `<div class="card learncard"><h2>פעילות 4</h2><p class="vq">לומדים יחד משהו חדש</p><img class="vpic learnpic" src="${heroImg(m)}" alt=""><div class="lhint"><b>לבוחנת:</b> אם הכול היה קל לילד/ה, למדי אותו/ה לקרוא סימן ניקוד חדש לפי שיטת קוראים בקלות. אם היה מאתגר, בחרי מספר, אות או סימן ניקוד ראשוני ולמדי אותו/ה לפי שיטת אותיות בקלות.</div></div>${teachCard(m)}<div class="card t4card"><div class="note noexp noprint">בשלב הזה הבוחנת מלמדת חומר חדש לפי הצורך של הילד/ה, ורק רושמת מה לימדה ואיך הילד/ה הגיב/ה. זה נכנס לסיכום.</div>${P.t4}</div>`;
   else if (key === 't2') body = pwSlide(m) + stCard('היגדים לסימון: כתיבה פונטית', T2X, 't2.x', m);
   else if (key === 't1' || key === 't3') body = `<div class="card">${P[key]}</div>`;
@@ -2052,7 +2079,7 @@ function reportHtml(m) {
   const other = Object.keys(m.wn || {}).filter(k => !/^lw\d+$/.test(k) && (m.wn[k] || '').trim()).map(k => ((ST(m)[IDX(m, k)] || [k, k])[1]) + ': ' + m.wn[k].trim());
   const secs = [];
   secs.push(openParaHtml(m));
-  if (m.parents) secs.push(sec('רקע ותובנות משיחת ההורים', [m.parents.trim()]));
+  BG.forEach(b => { if (bgText(m, b)) secs.push(sec(b.t, [bgText(m, b)])); });
   if (m.kind !== 'kb') {
     const [a1, b1] = checks(T1, 't1.c', m), [a3] = checks(T3, 't3.c', m), [a4] = checks(T4, 't4.c', m);
     secs.push(sec('כתיבת שם', sl(T1, 't1.c')));
@@ -2097,7 +2124,7 @@ function summaryHtml(m) {
   <div class="sdet"><div><b>שם:</b> ${esc(m.name)}</div><div><b>גיל:</b> ${esc(m.age)}</div><div><b>תאריך:</b> ${fmt(m.date)}</div><div><b>מסגרת:</b> ${esc(m.school)}</div><div><b>הבוחנת:</b> ${esc(m.examiner)}</div><div><b>משימות שהושלמו:</b> ${doneN} מתוך ${TASKKEYS.length}${m.vault && m.vault.opened ? ' · הכספת נפתחה' : ''}</div></div>
   ${openParaHtml(m)}${(stmtOut(m, T2X, 't2.x') || stmtOut(m, LTX, 'lt.x')) ? `<div class="panel"><h3>היגדים נוספים</h3>${stmtOut(m, T2X, 't2.x')}${stmtOut(m, LTX, 'lt.x')}</div>` : ''}
   ${w.stopped ? `<div class="stopnote">המיפוי הופסק בשקופית "${esc((ST(m)[IDX(m, w.stopped)] || ['', w.stopped])[1])}" כי הילד/ה התקשה. הנתונים כוללים את מה שבוצע עד אז.</div>` : ''}
-  ${m.parents ? `<div class="panel"><h3>תובנות משיחת ההורים</h3><div class="sNote">${esc(m.parents)}</div></div>` : ''}
+  ${bgOut(m)}
   <div class="grid2">
     <div class="panel"><h3><span class="num n4">1</span>חומר חדש בזמן אמת</h3>${txt('מה לימדנו', m.t4 && m.t4.q)}${two(T4, 't4.c')}${txt('איך הגיב/ה', m.t4 && m.t4.how)}</div>
     <div class="panel"><h3><span class="num n1">2</span>כתיבת שם</h3>${padOut(m, 't1.draw', 380)}${two(T1, 't1.c')}${txt('אותיות בשם', m.t1 && m.t1.ask)}${txt('בחירת צורת האותיות באופן עצמאי', m.t1 && m.t1.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', m.t1 && m.t1.note)}</div>
@@ -2134,7 +2161,7 @@ function summaryKb(m) {
   <div class="sub">בשיטת קוראים בקלות · חן קלימיאן, לדבר עם ילדים</div>
   <div class="sdet"><div><b>שם:</b> ${esc(m.name)}</div><div><b>גיל:</b> ${esc(m.age)}</div><div><b>תאריך:</b> ${fmt(m.date)}</div><div><b>מסגרת:</b> ${esc(m.school)}</div><div><b>הבוחנת:</b> ${esc(m.examiner)}</div><div><b>משימות שהושלמו:</b> ${doneN} מתוך ${KTASKS.length}${m.vault && m.vault.opened ? ' · הכספת נפתחה' : ''}</div></div>
   ${w.stopped ? `<div class="stopnote">המיפוי הופסק בשקופית "${esc((ST(m)[IDX(m, w.stopped)] || ['', w.stopped])[1])}" כי הילד/ה התקשה. הנתונים כוללים את מה שבוצע עד אז.</div>` : ''}
-  ${m.parents ? `<div class="panel"><h3>תובנות משיחת ההורים</h3><div class="sNote">${esc(m.parents)}</div></div>` : ''}
+  ${bgOut(m)}
   <div class="panel conc"><h3>מסלול המיפוי</h3><div class="sline">${esc(route)}</div></div>
   <div class="grid2">${panels.join('')}</div>
   ${notes ? `<div class="panel"><h3>הערות שנכתבו תוך כדי</h3>${notes}</div>` : ''}
@@ -2162,7 +2189,7 @@ function summaryKbOld(m) {
   <div class="sub">בשיטת קוראים בקלות · חן קלימיאן, לדבר עם ילדים</div>
   <div class="sdet"><div><b>שם:</b> ${esc(m.name)}</div><div><b>גיל:</b> ${esc(m.age)}</div><div><b>תאריך:</b> ${fmt(m.date)}</div><div><b>מסגרת:</b> ${esc(m.school)}</div><div><b>הבוחנת:</b> ${esc(m.examiner)}</div></div>
   ${w.stopped ? `<div class="stopnote">המיפוי הופסק בשקופית "${esc((ST(m)[IDX(m, w.stopped)] || ['', w.stopped])[1])}" כי הילד/ה התקשה. הנתונים כוללים את מה שבוצע עד אז.</div>` : ''}
-  ${m.parents ? `<div class="panel"><h3>תובנות משיחת ההורים</h3><div class="sNote">${esc(m.parents)}</div></div>` : ''}
+  ${bgOut(m)}
   <div class="panel conc"><h3>מסקנות: זיהוי סימני ניקוד</h3><div class="sline">${esc(an.text)}</div>${smat}</div>
   <div class="grid2">
     <div class="panel"><h3><span class="num n2">1</span>כתיב פונטי${t2.lv ? ' · ' + LVL[t2.lv].t : ''}</h3>${(t2.order && t2.order.length ? t2.order : [0, 1, 2]).map(i => t2.w[i] ? `<div class="sline">${t2.lv ? picImg(LVL[t2.lv].w[i][1], "pic sm", "") : ""}</div>${padOut(m, 't2.d.' + i, 230)}` : '').join('')}${txt('בחירת צורת האותיות באופן עצמאי', t2.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', t2.note)}</div>
@@ -2308,6 +2335,8 @@ function wzAct(a, b, m) {
   else if (a === 'wzBdOk') { const r = m.bd.rows[+b.dataset.i]; keep(() => { r.ok = r.ok ? 0 : 1; }); }
   else if (a === 'wzBdRm') { const i = +b.dataset.i; keep(() => { m.bd.rows.splice(i, 1); m.bd.d.splice(i, 1); m.bd.d.push([]); }); }
   else if (a === 'wzTri') { const pp = b.dataset.p, vv = +b.dataset.v; keep(() => { setDeep(m, pp, stv(m, pp) === vv ? 0 : vv); }); }
+  else if (a === 'bgOff') keep(() => { m[b.dataset.k] = !m[b.dataset.k]; });
+  else if (a === 'wzStory2' || a === 'wzStory1') { STORY[m.id] = a === 'wzStory2' ? 2 : 1; renderMap(); scrollTo(0, 0); }
   else if (a === 'wzBeh') { const i = +b.dataset.i; keep(() => { m.beh = m.beh || {}; m.beh[i] = !m.beh[i]; }); }
   else if (a === 'wzCopyParents') { const txt = parentMsg(m); const done = () => toast('ההודעה הועתקה. אפשר להדביק בוואטסאפ או במייל'); try { navigator.clipboard.writeText(txt).then(done, () => { const t = document.getElementById('pmsg'); t.select(); document.execCommand('copy'); done(); }); } catch (e) { const t = document.getElementById('pmsg'); t.select(); document.execCommand('copy'); done(); } }
   else if (a === 'wzSigDone') { touch(m, 'map:' + m.id); renderMap(); toast('החתימה נוספה לדוח'); }
