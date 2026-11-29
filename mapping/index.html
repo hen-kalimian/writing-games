@@ -968,7 +968,7 @@ function kbp(m) {
   if (!m.nw) m.nw = ['', '', '', '', '', ''];
   return {
     meta: `<div class="meta">
-    <div class="field"><label>שם פרטי</label>${tx('name', m)}</div><div class="field"><label>שם משפחה</label>${tx('last', m)}</div><div class="field"><label>עיר מגורים</label>${tx('city', m)}</div>
+    <div class="field"><label>שם פרטי</label>${tx('name', m)}</div><div class="field"><label>שם משפחה</label>${tx('last', m)}</div><div class="field"><label>עיר מגורים</label>${tx('city', m)}</div><div class="field"><label>טלפון ההורים (לא חובה)</label>${tx('phone', m)}</div>
     <div class="field"><label>גיל</label>${tx('age', m)}</div>
     <div class="field"><label>תאריך</label><input type="date" data-p="date" value="${esc(m.date)}"></div>
     <div class="field"><label>מסגרת חינוכית</label>${tx('school', m)}</div>
@@ -1014,7 +1014,7 @@ function kbSheetHtml(m) {
 function lp(m) {
   return {
     meta: `<div class="meta">
-    <div class="field"><label>שם פרטי</label>${tx('name', m)}</div><div class="field"><label>שם משפחה</label>${tx('last', m)}</div><div class="field"><label>עיר מגורים</label>${tx('city', m)}</div>
+    <div class="field"><label>שם פרטי</label>${tx('name', m)}</div><div class="field"><label>שם משפחה</label>${tx('last', m)}</div><div class="field"><label>עיר מגורים</label>${tx('city', m)}</div><div class="field"><label>טלפון ההורים (לא חובה)</label>${tx('phone', m)}</div>
     <div class="field"><label>גיל</label>${tx('age', m)}</div>
     <div class="field"><label>תאריך</label><input type="date" data-p="date" value="${esc(m.date)}"></div>
     <div class="field"><label>מסגרת חינוכית</label>${tx('school', m)}</div>
@@ -1953,12 +1953,8 @@ function wizScreen(m) {
   if (w.phase === 'think' && !window.__thinkT) { w.phase = 'sum'; m.completed = true; }
   if (w.phase === 'think') return wrapLayout(m, `<div class="card think"><div class="thinkface">🤔</div><h2>מכינה את דף הסיכום...</h2><div class="dots"><i></i><i></i><i></i></div></div>`);
   if (w.phase === 'sum') {
-    if (w.view === 'report') return wrapLayout(m, parentCard(m) + sigCard(m) + reportHtml(m) + `<div class="card noprint"><h2>הדפסת דו״ח סיכום מיפוי</h2><div class="actions"><button class="btn solid" type="button" data-act="print">הדפסה או שמירה כ-PDF</button><button class="btn" type="button" data-act="png">שמירה כקובץ תמונה A4</button></div>
-      <p class="note">הדו״ח כתוב לפי מה שסומן והוקלד במיפוי, ומתעדכן לבד אם משנים משהו בשקופיות.</p>
-      <div class="row"><button class="btn quiet" type="button" data-act="wzRepBack">חזרה לדף המיפוי</button><button class="btn quiet" type="button" data-act="wzEdit">חזרה לעריכה</button></div></div>`);
-    return wrapLayout(m, parentCard(m) + summaryHtml(m) + `<div class="card noprint"><h2>הדפסה ושמירה</h2><div class="actions"><button class="btn solid" type="button" data-act="wzRep">לדו״ח סיכום מיפוי בכתב (דף נפרד להדפסה)</button><button class="btn solid" type="button" data-act="png">שמירת הנספח כתמונה A4 (כל המשימות, עמוד אחד)</button><button class="btn" type="button" data-act="print">הדפסת הנספח (עמוד אחד) או שמירה כ-PDF</button></div>
-      <p class="note">אם משנים משהו בשקופיות אחרי ההדפסה, דף הסיכום מתעדכן לבד. פותחים אותו שוב ומדפיסים.</p>
-      <div class="row"><button class="btn quiet" type="button" data-act="wzEdit">חזרה לעריכה</button><button class="btn quiet" type="button" data-act="wzDone">סיום ויציאה לדף המיפוי</button></div></div>`);
+    const acts = `<div class="card noprint sumacts"><div class="actions"><button class="btn solid" type="button" data-act="print">הדפסה או הורדה כ-PDF</button><button class="btn quiet" type="button" data-act="wzEdit">חזרה לעריכה</button><button class="btn quiet" type="button" data-act="wzDone">סיום ויציאה</button></div></div>`;
+    return wrapLayout(m, sigCard(m) + acts + `<div class="pvhead noprint"><h2>תצוגה מקדימה של הדו״ח והנספחים</h2><p id="pvcount"></p></div><div class="pvsrc noprint" aria-hidden="true">${reportHtml(m)}${summaryHtml(m)}</div><div class="a4pages" id="a4pages"></div>` + parentCard(m));
   }
   const i = w.step, key = ST(m)[i][0], P = m.kind === 'kb' ? (ensureKb(m), lp(m)) : lp(m);
   let body = '', ctl = wizControls(m);
@@ -2148,7 +2144,10 @@ function parentMsg(m) {
   if (m.examiner) L.push(m.examiner);
   return L.join('\n');
 }
-const parentCard = m => `<div class="card noprint pcard"><h2>הודעה מסכמת להורים</h2><p class="note">לוחצים על "העתקה" ומדביקים בוואטסאפ או במייל. אפשר לערוך את הנוסח אחרי ההדבקה.</p><textarea id="pmsg" readonly rows="8">${esc(parentMsg(m))}</textarea><div class="row"><button class="btn solid" type="button" data-act="wzCopyParents">העתקת ההודעה</button></div></div>`;
+/* 29.11.26 (חן): שליחה ישירה להורים */
+const waPhone = m => { let d = String(m.phone || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '972' + d.slice(1); return d.length >= 11 ? d : ''; };
+const waLink = m => 'https://wa.me/' + waPhone(m) + '?text=' + encodeURIComponent(parentMsg(m));
+const parentCard = m => `<div class="card noprint pcard"><h2>הודעה מסכמת להורים</h2><p class="note">אפשר לשלוח בוואטסאפ או להעתיק. את הנוסח אפשר לערוך לפני השליחה.</p><textarea id="pmsg" readonly rows="8">${esc(parentMsg(m))}</textarea><div class="row"><a class="btn solid wabtn" href="${waLink(m)}" target="_blank" rel="noopener">שליחה בוואטסאפ להורים</a><button class="btn" type="button" data-act="wzCopyParents">העתקת ההודעה</button></div>${waPhone(m) ? '' : '<p class="note">לא הוזן מספר טלפון, ולכן בוואטסאפ בוחרים את איש הקשר.</p>'}</div>`;
 function reportHtml(m) {
   const GN = (a, b) => { if (m.gender === 'ילדה') return b; if (m.gender === 'ילד') return a; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return a + '/' + b.slice(i); };
   const jn = arr => arr.length < 2 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' ו' + arr[arr.length - 1];
@@ -2333,6 +2332,7 @@ function renderNew() {
     <div class="meta"><div class="field"><label for="st_name">שם פרטי</label><input type="text" id="st_name" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="st_last">שם משפחה</label><input type="text" id="st_last" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="st_city">עיר מגורים</label><input type="text" id="st_city" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="st_phone">טלפון ההורים (לא חובה)</label><input type="tel" id="st_phone" maxlength="20" autocomplete="off" inputmode="tel"></div>
     <div class="field"><label for="st_age">גיל</label><input type="text" id="st_age" maxlength="8" autocomplete="off"></div>
     <div class="field"><label for="st_date">תאריך</label><input type="date" id="st_date" value="${today()}"></div>
     <div class="field"><label for="st_school">מסגרת חינוכית</label><input type="text" id="st_school" maxlength="60" value="${esc(d.school || '')}"></div>
@@ -2355,7 +2355,7 @@ function startMap(kind) {
   const v = id => ($(id) ? $(id).value.trim() : '');
   const name = v('st_name'); if (!name) { toast('כתבי את שם הילד/ה'); $('st_name').focus(); return; }
   const m = newMap({ name, age: v('st_age') }, kind);
-  m.date = v('st_date') || today(); m.school = v('st_school'); m.examiner = v('st_exam'); m.gender = v('st_gender'); m.last = v('st_last'); m.city = v('st_city');
+  m.date = v('st_date') || today(); m.school = v('st_school'); m.examiner = v('st_exam'); m.gender = v('st_gender'); m.last = v('st_last'); m.city = v('st_city'); m.phone = v('st_phone');
   m.wz = { step: 0, on: true, done: {} };
   if (kind === 'kb') ensureKb(m); ensureVault(m);
   S.defaults = Object.assign(S.defaults || {}, { school: m.school, examiner: m.examiner });
@@ -2586,7 +2586,7 @@ load();
 render();
 if (localStorage.getItem(TOK)) { $('acct').firstElementChild && ($('acct').firstElementChild.textContent = 'מתחברת...'); cloudLoad(); }
 </script>
-<link rel="stylesheet" href="adventure.css?v=25">
-<script src="adventure.js?v=23"></script>
+<link rel="stylesheet" href="adventure.css?v=30">
+<script src="adventure.js?v=29"></script>
 </body>
 </html>

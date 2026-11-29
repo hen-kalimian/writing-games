@@ -322,3 +322,31 @@ body.deck #main .advform .meta{grid-template-columns:repeat(3,minmax(0,1fr))!imp
  .advbud{display:none!important}
  body.advbudon .wzbody{padding-bottom:12px!important}
 }
+
+/* 29.11.26 (חן): תצוגה מקדימה של דפי הדו״ח, והודעה להורים בסוף */
+.pvhead{text-align:center}.pvhead h2{margin:6px 0 0}.pvhead p{margin:0;font-weight:700;color:#B8236B}
+.pvsrc{position:absolute;left:-10000px;top:0;width:720px;visibility:hidden}
+.a4pages{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.a4{position:relative;width:740px;height:1062px;flex:none;background:#fff;border:1px solid #e6c9d4;box-shadow:0 6px 20px rgba(90,42,60,.18);padding:6px 10px;overflow:hidden;zoom:var(--pz,1)}
+.a4>.sheet{border:0!important;border-radius:0;padding:0!important;box-shadow:none;width:100%;font-size:11.5px;gap:7px}
+.a4 .sImg,.a4 .sPad img{max-height:150px;width:auto;max-width:100%}
+.a4 .noexp,.a4 .tools{display:none!important}
+.a4n{position:absolute;bottom:2px;left:10px;font-size:10px;color:#a07a88}
+.wabtn{text-decoration:none;display:inline-block;text-align:center}
+.sumacts .actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media print{
+ body.printpages .wzmain>*:not(.a4pages){display:none!important}
+ body.printpages .wztop,body.printpages .kidbar,body.printpages .wznav,body.printpages .rights{display:none!important}
+ body.printpages .a4pages{display:block!important}
+ body.printpages .a4{zoom:1;box-shadow:none;border:0;width:100%;height:281mm;padding:0;break-after:page;page-break-after:always}
+ body.printpages .a4:last-child{break-after:auto;page-break-after:auto}
+}
+@media print{
+ body.printpages .wrap,body.printpages #main,body.printpages .wzlayout,body.printpages .wzbody,body.printpages .wzmain{display:block!important;position:static!important;height:auto!important;min-height:0!important;overflow:visible!important;margin:0!important;padding:0!important;max-width:none!important}
+ body.printpages .wrap .wzlayout:not(#zz),body.printpages .wrap #main:not(#zz){display:block!important}
+ body.printpages>*:not(.wrap){display:none!important}
+ body.printpages,html{height:auto!important}
+}
+
+input[type=tel]{font:inherit;padding:10px 12px;border:2px solid #cfe6f5;border-radius:14px;background:#fff;color:#2b3138;width:100%;text-align:right}
+body.deck .advform input[type=tel]{height:36px;min-height:0;padding-block:2px}

@@ -221,8 +221,52 @@
       return cv.toDataURL('image/png');
     });
   }
+  /* דפי A4 לתצוגה מקדימה: מה שרואים הוא מה שמודפס */
+  const PH = 1040;
+  function paginate() {
+    const host = document.getElementById('a4pages'), src = document.querySelector('.pvsrc'); if (!host || !src || host.dataset.done) return;
+    host.dataset.done = '1';
+    const imgs = Array.from(src.querySelectorAll('img')).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; }));
+    Promise.all(imgs).then(() => {
+      host.innerHTML = '';
+      src.querySelectorAll(':scope>.sheet').forEach(sheet => {
+        let inner = null;
+        const page = () => { const pg = document.createElement('div'); pg.className = 'a4'; inner = sheet.cloneNode(false); inner.removeAttribute('id'); pg.appendChild(inner); host.appendChild(pg); };
+        page();
+        const tooTall = () => inner.offsetHeight > PH;
+        const place = (node, chain) => {
+          /* chain: העוטפים של הצומת, כדי לפתוח אותם מחדש בעמוד הבא */
+          let box = inner; chain.forEach(w => { let c = box.lastElementChild; if (!c || c._w !== w) { c = w.cloneNode(false); c._w = w; box.appendChild(c); } box = c; });
+          const c = node.cloneNode(true); box.appendChild(c);
+          if (!tooTall()) return;
+          c.remove();
+          if (node.children.length > 1 && node.offsetHeight > PH * .35 && !node.matches('table,.sline,li,img')) { Array.from(node.childNodes).forEach(k => k.nodeType === 1 ? place(k, chain.concat(node)) : null); return; }
+          if (!inner.textContent.trim() && !inner.querySelector('img')) { box.appendChild(c); return; }
+          /* כותרת לא נשארת לבד בתחתית העמוד */
+          const orphan = box.children.length === 1 && box.firstElementChild.matches('h3') ? box : null;
+          page(); let b2 = inner; chain.forEach(w => { const x = w.cloneNode(false); x._w = w; b2.appendChild(x); b2 = x; }); if (orphan) { b2.appendChild(orphan.firstElementChild); orphan.remove(); } b2.appendChild(c);
+        };
+        Array.from(sheet.children).forEach(k => place(k, []));
+        host.querySelectorAll('.a4').forEach(pg => { if (!pg.textContent.trim() && !pg.querySelector('img')) pg.remove(); });
+      });
+      const pages = host.querySelectorAll('.a4');
+      pages.forEach((pg, i) => { const n = document.createElement('div'); n.className = 'a4n'; n.textContent = 'עמוד ' + (i + 1) + ' מתוך ' + pages.length; pg.appendChild(n); });
+      pages.forEach(pg => { const el = pg.firstElementChild, h = el.offsetHeight; if (h > 1048) el.style.zoom = (1044 / h).toFixed(3); });
+      const c = document.getElementById('pvcount'); if (c) c.textContent = pages.length + ' עמודים';
+      fitPages();
+    });
+  }
+  function fitPages() { const host = document.getElementById('a4pages'); if (!host) return; host.style.setProperty('--pz', Math.min(1, (host.clientWidth - 8) / 740).toFixed(3)); }
+  addEventListener('resize', fitPages);
+  addEventListener('beforeprint', () => { const h = document.getElementById('a4pages'); if (h && h.children.length) document.body.classList.add('printpages'); });
+  addEventListener('afterprint', () => document.body.classList.remove('printpages'));
   const baseDeck = deck;
   deck = function () {
+    /* מסך הסיכום: בלי דפדוף, עם תצוגה מקדימה של כל הדפים */
+    if ((S.tab === 'map' || S.tab === 'kb') && document.getElementById('a4pages')) {
+      deckReset(); DK.key = ''; DK.sp = null; document.body.classList.remove('deck', 'deckpaged', 'advbudon', 'advnewon'); if (BUD) BUD.hidden = true;
+      document.querySelectorAll('.advstage2').forEach(o => o.remove()); paginate(); return;
+    }
     /* מסך אריזת התיק הוא שקף אחד: לא מחלקים אותו לעמודים, אלא מתאימים את הגובה למסך */
     const pk = S.tab === 'new' && document.querySelector('.advpack');
     if (pk && deckOn()) {
