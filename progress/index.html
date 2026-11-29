@@ -259,7 +259,7 @@ canvas.dc{width:100%;display:block;border:1.5px dashed var(--pink-strong);border
 .vaultcard{position:relative;overflow:hidden}
 .nwgrid.wide{grid-template-columns:1fr}.nwgrid.wide .nww{font-size:1.7rem}
 .nwgrid.story .nww{text-align:center;max-width:100%;overflow-wrap:break-word;font-size:1.15rem}body.deck .wzmain .nwgrid.story .nww{font-size:1.15rem!important}
-.storyx{direction:rtl;text-align:right;max-width:760px;margin:0 auto;padding:6px 4px}.storyx p{font-family:'Noto Sans Hebrew',Arial,sans-serif;font-weight:600;font-size:clamp(1.25rem,min(4.6vh,5.8vw),2.3rem);line-height:1.75;margin:0;color:#2a2f3a}.nwgrid.quest .nww{font-size:1.15rem}
+.storyx{direction:rtl;text-align:right;max-width:760px;margin:0 auto;padding:6px 4px}.storyx p{font-family:'Noto Sans Hebrew',Arial,sans-serif;font-weight:600;font-size:clamp(1.25rem,min(4.6vh,5.8vw),2.3rem);line-height:1.75;margin:0;color:#2a2f3a}.storyx.free p{font-size:clamp(1rem,min(2.9vh,4.6vw),1.6rem);line-height:1.55;margin:0}.nwgrid.quest .nww{font-size:1.15rem}
 body.deck .wzmain .nwgrid.wide{grid-template-columns:1fr}body.deck .wzmain .nwgrid.quest .nww{font-size:1.15rem!important}
 .ratecard .row{justify-content:center}
 .vpic{width:min(240px,70%);height:auto;font-size:5rem;line-height:1;display:block}
@@ -976,36 +976,41 @@ const SENT = ['אַבָּא רָץ לַגָּן.', 'אִמָּא שָׁרָה ש
 /* 29.11.26 (חן): טקסט קצר של חמש שורות בשתי רמות (קמץ-פתח ושווא, וכל סימני הניקוד). הצליח, עולים רמה. התקשה, יורדים */
 const TEXTE = ["סַבָּא בָּא לַגַּן.", "סַבָּא נָתַן לְטַל סַל.", "בַּסַּל הָיְתָה חַלָּה חַמָּה.", "טַל טָעַם וְשָׂמַח.", "סַבָּא צָחַק וְאָכַל גַּם."];
 const TEXTH = ["בְּיוֹם שִׁשִּׁי אוֹרִי עָזַר לְאַבָּא בַּמִּטְבָּח.", "הֵם הֵכִינוּ יַחַד עוּגַת שׁוֹקוֹלָד.", "אוֹרִי שָׁבַר בֵּיצִים וְעִרְבֵּב אֶת הַקֶּמַח.", "הָעוּגָה נִכְנְסָה לַתַּנּוּר, וְהָרֵיחַ הָיָה מָתוֹק.", "בָּעֶרֶב כֻּלָּם אָכְלוּ וְחִיְּכוּ."];
+/* 29.11.26 (חן): הילד מצליח בקלות? עולים רמה עד לטקסט חופשי, בלי ניקוד */
+const TEXTF = ["בחופשה האחרונה נסעה משפחתו של יואב אל הצפון.", "בדרך הם עצרו ליד נחל קטן והקשיבו לזרימת המים.", "יואב מצא על אחת האבנים צב שניסה להתהפך.", "הוא קרא לאחותו, ויחד הם עזרו לצב לחזור ולעמוד על רגליו.", "הצב הציץ אליהם לרגע, ואז זחל בשקט אל בין השיחים.", "בערב סיפר יואב להוריו שזה היה הרגע הכי טוב בטיול."];
+const QF = ["איפה המשפחה עצרה?", "מה יואב מצא?", "למה לדעתך זה היה הרגע הכי טוב בטיול?"];
 const QE = ["מי בא לגן?", "מה היה בסל?", "מי צחק?"];
 const QH = ["מי עזר לאבא?", "מה הם הכינו?", "לאן נכנסה העוגה?"];
 const KBQ = [[2, '✓ ענה/תה נכון', 'v1'], [1, '◐ בעזרה', 'v2'], [3, '◇ לא הצליח/ה', 'v3'], [5, 'לא נבדק', 'v5']];
-const TXL = { e: { t: 'טקסט: קמץ, פתח ושווא', L: 'te', Q: 'qe', f: 'txe' }, h: { t: 'טקסט: כל סימני הניקוד', L: 'th', Q: 'qh', f: 'txh' } };
+const TXL = { e: { t: 'טקסט: קמץ, פתח ושווא', L: 'te', Q: 'qe', f: 'txe' }, h: { t: 'טקסט: כל סימני הניקוד', L: 'th', Q: 'qh', f: 'txh' }, f: { t: 'טקסט חופשי, בלי ניקוד', L: 'tf', Q: 'qf', f: 'txf' } };
 /* אילו טקסטים ומשפטים מוצגים עכשיו, לפי המסלול והסימון */
 function txPlan(m) {
   const low = kbPath(m).low;
-  if (!low) return { texts: ['h'].concat(m.txh === 'hard' ? ['e'] : []), sent: m.txh === 'hard' && m.txe === 'hard' };
+  const free = m.txh === 'easy' ? ['f'] : [];
+  if (!low) return { texts: ['h'].concat(m.txh === 'hard' ? ['e'] : [], free), sent: m.txh === 'hard' && m.txe === 'hard' };
   const e = m.wr3 === 'easy' || !!m.txe, h = e && (m.txe === 'easy' || !!m.txh);
-  return { texts: (e ? ['e'] : []).concat(h ? ['h'] : []), sent: false };
+  return { texts: (e ? ['e'] : []).concat(h ? ['h'] : [], free), sent: false };
 }
 const rsUsed = m => SENT.some((_, i) => mk(m, 'rs' + i) || ((m.rs || [])[i] || '').trim());
 const txUsed = (m, x) => [x.L, x.Q].some(k => RLISTS[k][0].some((_, i) => mk(m, k + i) || ((m[k] || [])[i] || '').trim())) || !!m[x.f];
 function txCard(m, id) {
   const x = TXL[id];
   /* הילד/ה רואה את כל חמש השורות יחד, והסימון לפי שורות בא אחריהן */
-  const story = `<div class="card storycard"><div class="qbox storyx">${RLISTS[x.L][0].map(l => `<p>${l}</p>`).join('')}</div></div>`;
-  return story + readSlide(m, x.L, 'סימון: ' + x.t, 'אנחנו מסמנות ליד כל שורה. תיקון עצמי נחשב "בעזרה". אנחנו לא קוראות לפני הילד/ה.') + kbSay('עכשיו אשאל אתכם כמה שאלות על מה שקראתם.', 'אחרי הקריאה אנחנו מסתירות את הטקסט, שואלות ומסמנות.') + readSlide(m, x.Q, 'שאלות הבנה', 'השאלות לבודקת, להקראה בעל פה.') + rateCard(m, x.f, 'איך היה לילד/ה לקרוא את הטקסט הזה?', ['easy', 'קרא/ה בשטף והבין/ה'], ['hard', 'היה קשה']);
+  const story = `<div class="card storycard"><div class="qbox storyx${id === 'f' ? ' free' : ''}">${RLISTS[x.L][0].map(l => `<p>${l}</p>`).join('')}</div></div>`;
+  const up = id === 'f' ? '<div class="card noprint"><p class="note">לבודקת: הילד/ה הצליח/ה בטקסט המנוקד, ולכן אנחנו עולות רמה לטקסט חופשי, בלי ניקוד. אפשר לבקש גם לקרוא עמוד מספר לבחירתך, ולכתוב בהערות.</p></div>' : '';
+  return up + story + readSlide(m, x.L, 'סימון: ' + x.t, 'אנחנו מסמנות ליד כל שורה. תיקון עצמי נחשב "בעזרה". אנחנו לא קוראות לפני הילד/ה.') + kbSay('עכשיו אשאל אתכם כמה שאלות על מה שקראתם.', 'אחרי הקריאה אנחנו מסתירות את הטקסט, שואלות ומסמנות.') + readSlide(m, x.Q, 'שאלות הבנה', 'השאלות לבודקת, להקראה בעל פה.') + rateCard(m, x.f, 'איך היה לילד/ה לקרוא את הטקסט הזה?', ['easy', 'קרא/ה בשטף והבין/ה'], ['hard', 'היה קשה']);
 }
 function k3Body(m) {
   const low = kbPath(m).low, pl = txPlan(m), st = kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m);
   const note = t => `<div class="card noprint"><p class="note">לבודקת: ${t}</p></div>`;
-  const done = m.txh === 'easy' ? note(low ? 'הילד/ה קרא/ה גם את הטקסט הקשה בלי קושי. אנחנו ממשיכות למשימה הבאה.' : 'קרא/ה בשטף טקסט עם כל סימני הניקוד. אם גם מילות התפל נקראו במדויק ובמהירות, כנראה שאין על מה לעבוד בקריאה.') : '';
+  const done = m.txf === 'easy' ? note('הילד/ה קרא/ה בשטף גם טקסט חופשי. אם גם מילות התפל נקראו במדויק ובמהירות, כנראה שאין על מה לעבוד בקריאה.') : m.txf === 'hard' ? note('הטקסט החופשי עדיין קשה. הטקסט המנוקד נקרא היטב, ואנחנו ממשיכות למשימה הבאה.') : '';
   if (!low) return kbSay('קראו לי בקול את הסיפור.', 'אנחנו מתחילות מהטקסט הקשה. הילד/ה התקשה/תה? יופיע מתחת טקסט קל יותר.') + pl.texts.map(i => txCard(m, i)).join('') + (pl.sent ? kbSay('קראו לי בקול את המשפטים.', 'משפטים אמיתיים.') + readSlide(m, 'rs', 'קריאת משפט', 'תיקון עצמי נחשב "בעזרה".') : '') + done + st;
   return kbSay('קראו לי בקול את המילים.', 'מילים אמיתיות וקצרות.') + readSlide(m, 'rw', 'קריאת מילה קצרה', 'אנחנו מסמנות מתחת לכל מילה.') + rateCard(m, 'wr3', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה']) + (pl.texts.length ? kbSay('קראו לי בקול את הסיפור.', 'אנחנו עולות רמה בהדרגה.') + pl.texts.map(i => txCard(m, i)).join('') : '') + done + st;
 }
-const RLISTS = { nw: [NONSENSE, 'מילת תפל'], rw: [REALW, 'מילה'], rs: [SENT, 'משפט'], te: [TEXTE, 'שורה'], th: [TEXTH, 'שורה'], qe: [QE, 'שאלה'], qh: [QH, 'שאלה'] };
+const RLISTS = { nw: [NONSENSE, 'מילת תפל'], rw: [REALW, 'מילה'], rs: [SENT, 'משפט'], te: [TEXTE, 'שורה'], th: [TEXTH, 'שורה'], qe: [QE, 'שאלה'], qh: [QH, 'שאלה'], tf: [TEXTF, 'שורה'], qf: [QF, 'שאלה'] };
 function nwHtml(m, key) {
   key = key || 'nw'; const L = RLISTS[key][0]; if (!m[key]) m[key] = L.map(() => '');
-  return `<div class="nwgrid kbread${/^(rs|te|th|qe|qh)$/.test(key) ? ' wide' : ''}${key[0] === 't' ? ' story' : key[0] === 'q' ? ' quest' : ''}">${L.map((w, i) => { const v = mk(m, key + i); return `<div class="nwc"><div class="nww">${w}</div><div class="kbopts">${(key[0] === 'q' ? KBQ : KBR).map(o => `<button type="button" class="trk${v === o[0] ? ' on ' + o[2] : ''}" data-act="wzRd" data-k="${key}${i}" data-v="${o[0]}" aria-pressed="${v === o[0]}">${o[1]}</button>`).join('')}</div><input type="text" data-p="${key}.${i}" value="${esc(m[key][i])}" placeholder="הערות"></div>`; }).join('')}</div>`;
+  return `<div class="nwgrid kbread${/^(rs|te|th|tf|qe|qh|qf)$/.test(key) ? ' wide' : ''}${key[0] === 't' ? ' story' : key[0] === 'q' ? ' quest' : ''}">${L.map((w, i) => { const v = mk(m, key + i); return `<div class="nwc"><div class="nww">${w}</div><div class="kbopts">${(key[0] === 'q' ? KBQ : KBR).map(o => `<button type="button" class="trk${v === o[0] ? ' on ' + o[2] : ''}" data-act="wzRd" data-k="${key}${i}" data-v="${o[0]}" aria-pressed="${v === o[0]}">${o[1]}</button>`).join('')}</div><input type="text" data-p="${key}.${i}" value="${esc(m[key][i])}" placeholder="הערות"></div>`; }).join('')}</div>`;
 }
 function kbp(m) {
   if (!m.nw) m.nw = ['', '', '', '', '', ''];
@@ -1553,7 +1558,7 @@ const downSlides = m => (m.t2 && m.t2.lv === 'easy' ? [] : [['kdp', 'ירידה 
 const downUsed = m => !!(m.kr1 && !kbPath(m).letters && ((m.t2e && (m.t2e.order || []).length) || (m.lt && Object.keys(m.lt.wr || {}).length)));
 const downNote = (m, k) => kbDown(m) === k ? `<div class="card noprint downnote"><p class="note">לבודקת: סימנת טעויות בקריאה עם קמץ ופתח. אחרי המשימה הזו אנחנו יורדות ברמה: ${downSlides(m).length > 3 ? 'כתיב פונטי במילים קלות, ואז ' : ''}כתיבת אותיות, שיום וזיהוי. הספרות לכספת נשארות כרגיל.</p></div>` : '';
 function kbSlides(m) {
-  const p = kbPath(m), s = [['parents', 'שיחת הורים'], ['intro', 'הכספת'], ['k1', 'משימה 1: כתיב פונטי']], tail = [['vault', 'פתיחת הכספת'], ['fin', 'סיכום ומסקנות']];
+  const p = kbPath(m), s = [['parents', 'שיחת הורים'], ['intro', 'הכספת'], ['knm', 'כתיבת שם'], ['k1', 'משימה 1: כתיב פונטי']], tail = [['vault', 'פתיחת הכספת'], ['fin', 'סיכום ומסקנות']];
   if (!m.kr1) return s.concat(tail);
   if (p.letters) s.push(['lw', 'אותיות שלב 1: כתיבה'], ['ln', 'אותיות שלב 2: שיום'], ['lp', 'אותיות שלב 3: זיהוי'], ['k2', 'משימה 2: סיום האותיות']);
   else { s.push(['k2', 'משימה 2: קריאת מילות תפל']); if (!m.kr2) return s.concat(tail); }
@@ -2064,6 +2069,7 @@ function wizScreen(m) {
       ${lt.pi > 0 ? (() => { const q = lt.order[lt.pi - 1], ok = lt.pt[q] === 1; return `<div class="row noprint lpretry"><span class="note">סימון אחרון: האות ${q} ${ok ? '✓' : '◇ (הצביעו על ' + (lt.pc[q] || '?') + ')'}</span><button type="button" class="btn sm" data-act="wzLpRetry">לנסות שוב את האות ${q}</button></div>`; })() : ''}
       ${done ? `<div class="presult">${lt.order.map(l => `<span class="pr ${lt.pt[l] === 1 ? 'good' : 'bad'}">${l} ${lt.pt[l] === 1 ? '✓' : '◇ (הצביעו על ' + (lt.pc[l] || '?') + ')'}</span>`).join('')}</div><div class="row"><button class="btn quiet" type="button" data-act="wzPreset">לחזור על הזיהוי מההתחלה</button></div>` : ''}</div></div>` + wnField(m, 'lp');
   } else if (key === 'vault') { body = vaultSlide(m); ctl = wizControls(m, { nextLabel: 'סיימנו, לסיכום' }); }
+  else if (key === 'knm') body = kbSay(EXS.t1[0], EXT) + `<div class="card">${P.t1.replace('<span class="num n1">1</span>משימה 1 – כתיבת שם', 'כתיבת שם')}</div>`;
   else if (key === 'k1') body = kbSay(EXS.t2[0], EXT) + pwSlide(m) + (m.t2.lv ? kbStm('היגדים לסימון: כתיבה פונטית', T2X, 't2.x', m) : '') + rateCard(m, 'kr1', 'איך היה לילד/ה לכתוב לפי הצלילים?', ['easy', 'הצליח/ה'], ['hard', 'התקשה']);
   else if (key === 'k2') body = kbPath(m).letters ? `<div class="card"><h2>סיימנו את כתיבת האותיות</h2><p class="note">אפשר לקבל ספרה לכספת ולהמשיך למשימה הבאה.</p></div>` : kbSay('כתבתי כאן כמה מילים מצחיקות. אלה מילים קשות, אז לא בטוח שתצליחו לקרוא, אבל בואו ננסה, ואם תנסו תקבלו את הספרה הבאה.', 'מילים שאינן קיימות בשפה. אנחנו מסמנות מתחת לכל מילה איך נקראה.') + readSlide(m, 'nw', 'קריאת מילות תפל', 'תיקון עצמי נחשב "בעזרה".') + kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m) + rateCard(m, 'kr2', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה מדי']);
   else if (key === 'k3') body = k3Body(m) + downNote(m, 'k3');
@@ -2261,6 +2267,7 @@ function reportHtml(m) {
     secs.push(sec('אותיות: כתיבה בהכתבה, שיום והצבעה', letters()));
     secs.push(sec('למידה חדשה בזמן אמת' + (m.t4 && m.t4.q ? ' (' + m.t4.q + ')' : ''), sl(T4, 't4.c')));
   } else {
+    secs.push(sec('כתיבת שם', sl(T1, 't1.c')));
     secs.push(sec('קריאה: חיבור צלילים', sl(KRX, 'kread.x')));
     ensureKb(m); const p = kbPath(m), g = k => mk(m, k), an = sylAnalysis(m);
     const rd = (key, L, noun) => { const ok = L.filter((_, i) => g(key + i) === 2), hp = L.filter((_, i) => g(key + i) === 1), no = L.filter((_, i) => g(key + i) === 3), nt5 = L.filter((_, i) => !g(key + i) || g(key + i) === 5), nts = L.map((w, i) => ((m[key] || [])[i] || '').trim() ? 'הערה: ' + w + ': ' + m[key][i].trim() : ''); return [ok.length ? GN('קרא', 'קראה') + ' נכון ' + noun + ': ' + ok.join(', ') : '', hp.length ? GN('קרא', 'קראה') + ' בעזרה או בתיקון עצמי ' + noun + ': ' + hp.join(', ') : '', no.length ? 'לא ' + GN('הצליח', 'הצליחה') + ' לקרוא ' + noun + ': ' + no.join(', ') : '', nt5.length ? 'לא נבדקו ' + noun + ': ' + nt5.join(', ') : ''].concat(nts); };
@@ -2268,7 +2275,7 @@ function reportHtml(m) {
     if (p.letters) secs.push(sec('אותיות: כתיבה, שיום והצבעה', letters()));
     else secs.push(sec('קריאת מילות תפל', rd('nw', NONSENSE, 'מילות תפל').concat([nt('הערות', (m.wn || {}).knw)])));
     const downSecs = () => { if (!downUsed(m)) return; if (m.t2e && (m.t2e.order || []).length) secs.push(sec('ירידה ברמה: כתיב פונטי, מילים קלות', m.t2e.order.map(i => pwRes(m, i, 't2e').replace(/<[^>]+>/g, '')))); if (m.lt && Object.keys(m.lt.wr || {}).length) secs.push(sec('ירידה ברמה: אותיות, כתיבה, שיום והצבעה', letters())); };
-    const txSecs = () => ['h', 'e'].forEach(id => { const x = TXL[id]; if (!txUsed(m, x)) return; const L = RLISTS[x.L][0], Q = RLISTS[x.Q][0], nums = (k, v) => RLISTS[k][0].map((_, i) => g(k + i) === v ? i + 1 : 0).filter(Boolean).join(', '), notes = (k, noun) => RLISTS[k][0].map((_, i) => ((m[k] || [])[i] || '').trim() ? 'הערה ל' + noun + ' ' + (i + 1) + ': ' + m[k][i].trim() : ''); const line = (k, v, t) => nums(k, v) ? t + ': ' + nums(k, v) : ''; secs.push(sec('קריאת ' + x.t, [m[x.f] === 'easy' ? GN('קרא', 'קראה') + ' בשטף ' + GN('והבין', 'והבינה') : m[x.f] === 'hard' ? 'הטקסט היה קשה ' + GN('לו', 'לה') : '', line(x.L, 2, 'שורות שנקראו נכון'), line(x.L, 1, 'שורות שנקראו בעזרה או בתיקון עצמי'), line(x.L, 3, 'שורות ש' + GN('לא הצליח', 'לא הצליחה') + ' לקרוא'), line(x.Q, 2, 'שאלות הבנה ' + GN('שענה', 'שענתה') + ' עליהן נכון'), line(x.Q, 1, 'שאלות הבנה בעזרה'), line(x.Q, 3, 'שאלות הבנה ש' + GN('לא ענה', 'לא ענתה') + ' עליהן')].concat(notes(x.L, 'שורה'), notes(x.Q, 'שאלה')))); });
+    const txSecs = () => ['h', 'e', 'f'].forEach(id => { const x = TXL[id]; if (!txUsed(m, x)) return; const L = RLISTS[x.L][0], Q = RLISTS[x.Q][0], nums = (k, v) => RLISTS[k][0].map((_, i) => g(k + i) === v ? i + 1 : 0).filter(Boolean).join(', '), notes = (k, noun) => RLISTS[k][0].map((_, i) => ((m[k] || [])[i] || '').trim() ? 'הערה ל' + noun + ' ' + (i + 1) + ': ' + m[k][i].trim() : ''); const line = (k, v, t) => nums(k, v) ? t + ': ' + nums(k, v) : ''; secs.push(sec('קריאת ' + x.t, [m[x.f] === 'easy' ? GN('קרא', 'קראה') + ' בשטף ' + GN('והבין', 'והבינה') : m[x.f] === 'hard' ? 'הטקסט היה קשה ' + GN('לו', 'לה') : '', line(x.L, 2, 'שורות שנקראו נכון'), line(x.L, 1, 'שורות שנקראו בעזרה או בתיקון עצמי'), line(x.L, 3, 'שורות ש' + GN('לא הצליח', 'לא הצליחה') + ' לקרוא'), line(x.Q, 2, 'שאלות הבנה ' + GN('שענה', 'שענתה') + ' עליהן נכון'), line(x.Q, 1, 'שאלות הבנה בעזרה'), line(x.Q, 3, 'שאלות הבנה ש' + GN('לא ענה', 'לא ענתה') + ' עליהן')].concat(notes(x.L, 'שורה'), notes(x.Q, 'שאלה')))); });
     if (p.low) { secs.push(sec('קריאת מילה קצרה', rd('rw', REALW, 'מילים').concat([nt('הערות', (m.wn || {}).krw)]))); txSecs(); secs.push(sec('קריאת הברות', [an.text, nt('הערות', (m.wn || {}).ksy)].concat(sylSeq(m).map((x, i) => ((m.syn || {})[i] || '').trim() ? 'הערה להברה ' + x.t + ': ' + m.syn[i].trim() : '')))); }
     else {
       txSecs(); if (rsUsed(m)) secs.push(sec('קריאת משפט', rd('rs', SENT, 'משפטים').concat([nt('הערות', (m.wn || {}).krs)])));
@@ -2328,13 +2335,14 @@ function summaryKb(m) {
   const recs = (m.s && m.s.r ? SR.filter((x, i) => m.s.r[i]) : []);
   const route = !m.kr1 ? 'כתיב פונטי עוד לא הושלם.' : p.letters ? 'התקשה בכתיב הפונטי, ולכן נבדקו אותיות, קריאת מילה קצרה והברות.' : !m.kr2 ? 'הצליח/ה בכתיב הפונטי ועבר/ה לקריאת מילות תפל.' : p.low ? 'הצליח/ה בכתיב הפונטי אך מילות התפל היו קשות, ולכן נבדקו מילה קצרה והברות.' : 'הצליח/ה בכתיב הפונטי ובקריאת מילות תפל, ולכן נבדקו קריאת טקסט וכתיבה עם ניקוד.';
   const downApp = !downUsed(m) ? [] : [(m.t2e && (m.t2e.order || []).length) ? `<div class="panel"><h3>ירידה ברמה: כתיב פונטי, מילים קלות</h3>${m.t2e.order.map(i => `<div class="sline">${picImg(LVL.easy.w[i][1], 'pic sm', '')} ${pwRes(m, i, 't2e')}</div>${padOut(m, 't2e.d.' + i, 230)}`).join('')}</div>` : '', (m.lt && Object.keys(m.lt.wr || {}).length) ? `<div class="panel"><h3>ירידה ברמה: אותיות</h3>${lres}</div>` : ''];
-  const txApp = ['h', 'e'].filter(id => txUsed(m, TXL[id])).map(id => { const x = TXL[id]; return `<div class="panel"><h3><span class="num n3">3</span>${x.t}</h3>${list(x.L, RLISTS[x.L][0])}<div class="sline"><b>שאלות הבנה</b></div>${list(x.Q, RLISTS[x.Q][0])}</div>`; }).join('');
+  const txApp = ['h', 'e', 'f'].filter(id => txUsed(m, TXL[id])).map(id => { const x = TXL[id]; return `<div class="panel"><h3><span class="num n3">3</span>${x.t}</h3>${list(x.L, RLISTS[x.L][0])}<div class="sline"><b>שאלות הבנה</b></div>${list(x.Q, RLISTS[x.Q][0])}</div>`; }).join('');
   const panels = [
     `<div class="panel"><h3><span class="num n2">1</span>כתיב פונטי${t2.lv ? ' · ' + LVL[t2.lv].t : ''}</h3>${(t2.order && t2.order.length ? t2.order : [0, 1, 2]).map(i => t2.w[i] ? `<div class="sline">${t2.lv ? picImg(LVL[t2.lv].w[i][1], "pic sm", "") : ""} ${pwRes(m, i)}</div>${padOut(m, 't2.d.' + i, 230)}` : '').join('')}${txt('בחירת צורת האותיות באופן עצמאי', t2.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', t2.note)}</div>`,
     p.letters ? `<div class="panel"><h3><span class="num n1">2</span>אותיות: כתיבה, שם האות והצבעה</h3>${lres}</div>` : `<div class="panel"><h3><span class="num n1">2</span>קריאת מילות תפל</h3>${list('nw', NONSENSE)}${txt('הערות', (m.wn || {}).knw)}</div>`,
     p.low ? `<div class="panel"><h3><span class="num n3">3</span>קריאת מילה קצרה</h3>${list('rw', REALW)}${txt('הערות', (m.wn || {}).krw)}</div>${txApp}` : (txApp + (rsUsed(m) || !txApp ? `<div class="panel"><h3><span class="num n3">3</span>קריאת משפט</h3>${list('rs', SENT)}${txt('הערות', (m.wn || {}).krs)}</div>` : '')),
     p.low ? `<div class="panel"><h3><span class="num n4">4</span>קריאת הברות</h3><div class="sline">${esc(an.text)}</div>${sylT}${txt('הערות', (m.wn || {}).ksy)}</div>` : `<div class="panel"><h3><span class="num n4">4</span>כתיבה עם ניקוד</h3>${bd || '<div class="note">לא בוצע</div>'}</div>`
   ];
+  if (((m.t1 || {}).draw || []).length || stmtOut(m, T1, 't1.c')) panels.unshift(`<div class="panel"><h3>כתיבת שם</h3>${padOut(m, 't1.draw', 380)}${stmtOut(m, T1, 't1.c')}${txt('הערות לכתיבה (גודל, אחיזה ועוד)', m.t1 && m.t1.note)}</div>`);
   panels.push(...downApp.filter(Boolean));
   return `<div class="sheet sumsheet" id="sheet">
   <div class="title">סיכום מיפוי: מסוף כיתה א׳ ועד כיתה ג׳</div>
