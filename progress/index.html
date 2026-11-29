@@ -993,14 +993,14 @@ function txCard(m, id) {
   const x = TXL[id];
   /* הילד/ה רואה את כל חמש השורות יחד, והסימון לפי שורות בא אחריהן */
   const story = `<div class="card storycard"><div class="qbox storyx">${RLISTS[x.L][0].map(l => `<p>${l}</p>`).join('')}</div></div>`;
-  return story + readSlide(m, x.L, 'סימון: ' + x.t, 'מסמנים ליד כל שורה. תיקון עצמי נחשב "בעזרה". לא קוראים לפני הילד/ה.') + kbSay('עכשיו אשאל אתכם כמה שאלות על מה שקראתם.', 'אחרי הקריאה מסתירים את הטקסט, שואלים ומסמנים.') + readSlide(m, x.Q, 'שאלות הבנה', 'השאלות לבודקת, להקראה בעל פה.') + rateCard(m, x.f, 'איך היה לילד/ה לקרוא את הטקסט הזה?', ['easy', 'קרא/ה בשטף והבין/ה'], ['hard', 'היה קשה']);
+  return story + readSlide(m, x.L, 'סימון: ' + x.t, 'אנחנו מסמנות ליד כל שורה. תיקון עצמי נחשב "בעזרה". אנחנו לא קוראות לפני הילד/ה.') + kbSay('עכשיו אשאל אתכם כמה שאלות על מה שקראתם.', 'אחרי הקריאה אנחנו מסתירות את הטקסט, שואלות ומסמנות.') + readSlide(m, x.Q, 'שאלות הבנה', 'השאלות לבודקת, להקראה בעל פה.') + rateCard(m, x.f, 'איך היה לילד/ה לקרוא את הטקסט הזה?', ['easy', 'קרא/ה בשטף והבין/ה'], ['hard', 'היה קשה']);
 }
 function k3Body(m) {
   const low = kbPath(m).low, pl = txPlan(m), st = kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m);
   const note = t => `<div class="card noprint"><p class="note">לבודקת: ${t}</p></div>`;
-  const done = m.txh === 'easy' ? note(low ? 'קרא/ה גם את הטקסט הקשה בלי קושי. ממשיכים למשימה הבאה.' : 'קרא/ה בשטף טקסט עם כל סימני הניקוד. אם גם מילות התפל נקראו במדויק ובמהירות, כנראה שאין על מה לעבוד בקריאה.') : '';
-  if (!low) return kbSay('קראו לי בקול את הסיפור.', 'מתחילים מהטקסט הקשה. התקשה? יופיע מתחת טקסט קל יותר.') + pl.texts.map(i => txCard(m, i)).join('') + (pl.sent ? kbSay('קראו לי בקול את המשפטים.', 'משפטים אמיתיים.') + readSlide(m, 'rs', 'קריאת משפט', 'תיקון עצמי נחשב "בעזרה".') : '') + done + st;
-  return kbSay('קראו לי בקול את המילים.', 'מילים אמיתיות וקצרות.') + readSlide(m, 'rw', 'קריאת מילה קצרה', 'מסמנים מתחת לכל מילה.') + rateCard(m, 'wr3', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה']) + (pl.texts.length ? kbSay('קראו לי בקול את הסיפור.', 'עולים רמה בהדרגה.') + pl.texts.map(i => txCard(m, i)).join('') : '') + done + st;
+  const done = m.txh === 'easy' ? note(low ? 'הילד/ה קרא/ה גם את הטקסט הקשה בלי קושי. אנחנו ממשיכות למשימה הבאה.' : 'קרא/ה בשטף טקסט עם כל סימני הניקוד. אם גם מילות התפל נקראו במדויק ובמהירות, כנראה שאין על מה לעבוד בקריאה.') : '';
+  if (!low) return kbSay('קראו לי בקול את הסיפור.', 'אנחנו מתחילות מהטקסט הקשה. הילד/ה התקשה/תה? יופיע מתחת טקסט קל יותר.') + pl.texts.map(i => txCard(m, i)).join('') + (pl.sent ? kbSay('קראו לי בקול את המשפטים.', 'משפטים אמיתיים.') + readSlide(m, 'rs', 'קריאת משפט', 'תיקון עצמי נחשב "בעזרה".') : '') + done + st;
+  return kbSay('קראו לי בקול את המילים.', 'מילים אמיתיות וקצרות.') + readSlide(m, 'rw', 'קריאת מילה קצרה', 'אנחנו מסמנות מתחת לכל מילה.') + rateCard(m, 'wr3', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה']) + (pl.texts.length ? kbSay('קראו לי בקול את הסיפור.', 'אנחנו עולות רמה בהדרגה.') + pl.texts.map(i => txCard(m, i)).join('') : '') + done + st;
 }
 const RLISTS = { nw: [NONSENSE, 'מילת תפל'], rw: [REALW, 'מילה'], rs: [SENT, 'משפט'], te: [TEXTE, 'שורה'], th: [TEXTH, 'שורה'], qe: [QE, 'שאלה'], qh: [QH, 'שאלה'] };
 function nwHtml(m, key) {
@@ -1030,7 +1030,7 @@ function kbp(m) {
       <div class="field"><label>הערות</label>${ta('read.note', m, false)}</div>
     </div>`,
     p5: `<div class="panel"><h3><span class="num n1">5</span>קריאת מילות תפל</h3>
-    <div class="note">הילד/ה קורא/ת בקול מילים שאינן קיימות בשפה. כך בודקים קריאה לפי הצלילים והניקוד, בלי ניחוש. לחצי על המשבצת: ✓ נקראה נכון, ◐ נקראה בעזרה או בתיקון עצמי. ליד כל מילה אפשר לכתוב איך נקראה.</div>
+    <div class="note">הילד/ה קורא/ת בקול מילים שאינן קיימות בשפה. כך אנחנו בודקות קריאה לפי הצלילים והניקוד, בלי ניחוש. לחצי על המשבצת: ✓ נקראה נכון, ◐ נקראה בעזרה או בתיקון עצמי. ליד כל מילה אפשר לכתוב איך נקראה.</div>
     ${nwHtml(m)}
     <div class="field"><label>הערות על קריאת מילות התפל</label>${ta('read.nwnote', m, false)}</div>
   </div>`
@@ -1072,14 +1072,14 @@ function lp(m) {
       <div class="chqs">${[4, 9, 10].map(i => tri('t1.c.' + i, T1[i], m)).join('')}</div>
     </div>`,
     t2: `<div class="panel"><h3><span class="num n2">2</span>משימה 2 – כתיבה פונטית</h3>
-      <div class="note noexp">הוראה: <span class="say">כתבו את המילים לפי האיורים</span>. בוחרים רמה, ואז נפתחים האיורים והמשטחים לכתיבה. הילד/ה רואה רק איורים.</div>
+      <div class="note noexp">הוראה: <span class="say">כתבו את המילים לפי האיורים</span>. אנחנו בוחרות רמה, ואז נפתחים האיורים והמשטחים לכתיבה. הילד/ה רואה רק איורים.</div>
       <div class="lvls noexp noprint">${['easy', 'hard'].map(k => `<button type="button" class="lvl${m.t2.lv === k ? ' on' : ''}" data-act="lvl" data-lv="${k}"><b>${LVL[k].t}</b><span class="pics">${LVL[k].w.map(x => picImg(x[1], 'pic sm', x[0])).join('')}</span></button>`).join('')}</div>
       ${(m.t2.lv || m.t2.w.some(Boolean)) ? [0, 1, 2].map(i => { const lv = m.t2.lv && LVL[m.t2.lv], pk = lv ? lv.w[i][1] : ''; return `<div class="wblock"><div class="wtop">${pk ? picImg(pk, 'pic big', lv.w[i][0]) : ''}<div class="field wbig"><label>מילה ${i + 1}</label>${tx('t2.w.' + i, m)}</div></div>${pad('t2.d.' + i, 230, 'הילד/ה כותב/ת כאן')}<div class="field"><label>הערות למילה</label>${tx('t2.n.' + i, Object.assign(m, { t2: Object.assign({ n: ['', '', ''] }, m.t2) }))}</div></div>`; }).join('') : '<div class="note noexp">עוד לא נבחרה רמה</div>'}
       <div class="sec">היגדים לסימון</div>${triList(T2X, 't2.x', m)}
     </div>`,
     t3: `<div class="panel"><h3><span class="num n3">3</span>משימה 3 – חשבון</h3>
       ${riddleBox(m)}
-      ${getP(m, 't3.no10') ? pad('t3.ex2', 220, 'כאן כותבים את התרגיל') : pad('t3.ex', 220, 'כאן כותבים את התרגיל')}
+      ${getP(m, 't3.no10') ? pad('t3.ex2', 220, 'כאן אתם כותבים את התרגיל') : pad('t3.ex', 220, 'כאן אתם כותבים את התרגיל')}
       <div class="row noprint"><button type="button" class="btn sm no10btn" data-act="wzNo10">${getP(m, 't3.no10') ? 'חזרה לתרגיל חיבור עד 10' : 'אם הילדים לא הצליחו, לחצי כאן לתרגיל חיבור עד 5'}</button></div>
       <div class="sec">היגדים לסימון</div>
       ${ltable(m, (getP(m, 't3.no10') ? [0, 1, 2, 3, 8, 6, 7] : [0, 1, 2, 3, 4, 6, 7]).map(i => tri('t3.c.' + i, T3[i], m)))}
@@ -1125,7 +1125,7 @@ function renderMap() {
       <button class="btn" type="button" data-act="print">הדפסה או שמירה כ-PDF</button>
       <button class="btn solid" type="button" data-act="png">שמירה כקובץ תמונה A4 (הכול בעמוד אחד)</button>
       ${kind === 'kb' ? '' : `<a class="btn mint" style="text-decoration:none" href="${DOC_COPY}" target="_blank" rel="noopener">פתיחת תבנית דוח סיכום להורים</a>`}</div>
-      <p class="note">בחלון ההדפסה בוחרים "שמירה כ-PDF" כיעד. הדף יוצא על עמוד A4 אחד.${kind === 'kb' ? '' : '<br>התבנית של הדוח להורים נפתחת כעותק משלך ב-Google Docs.'}</p>
+      <p class="note">בחלון ההדפסה אנחנו בוחרות "שמירה כ-PDF" כיעד. הדף יוצא על עמוד A4 אחד.${kind === 'kb' ? '' : '<br>התבנית של הדוח להורים נפתחת כעותק משלך ב-Google Docs.'}</p>
       <div class="row"><button class="btn danger sm" type="button" data-act="delMap" id="delMap">מחיקת המיפוי הזה</button></div></div>`;
     }
   }
@@ -1288,7 +1288,7 @@ function renderKidsHome() {
     $('main').innerHTML = back + `<div class="card" id="kidsList"><h2>ילדים קיימים</h2>${list.length ? `<div class="plist">${list.map(x => { const ud = x.u ? new Date(x.u) : null, upd = ud ? 'עודכן ' + fmt(ud.getFullYear() + '-' + ('0' + (ud.getMonth() + 1)).slice(-2) + '-' + ('0' + ud.getDate()).slice(-2)) : ''; return `<button type="button" class="prow" data-act="pickKid" data-id="${x.id}"><b>${esc(x.name || 'ילד/ה')}</b><span>${[x.age ? 'גיל ' + esc(x.age) : '', upd].filter(Boolean).join(' · ') || 'לחצי לפתיחת הכרטיס'}</span></button>`; }).join('')}</div>` : '<p class="note">עוד אין ילדים במעקב. אפשר לפתוח כרטיס חדש, או לשחזר מגיבוי למטה.</p>'}</div>`;
     return;
   }
-  $('main').innerHTML = `<div class="card"><h2>מה עושים עכשיו?</h2><div class="startbtns"><button type="button" class="bigbtn mint" data-act="kv" data-v="new"><b>ילד/ה חדש/ה</b><span>פותחים כרטיס חדש ומתחילים לעקוב</span></button>
+  $('main').innerHTML = `<div class="card"><h2>מה אנחנו עושות עכשיו?</h2><div class="startbtns"><button type="button" class="bigbtn mint" data-act="kv" data-v="new"><b>ילד/ה חדש/ה</b><span>אנחנו פותחות כרטיס חדש ומתחילות לעקוב</span></button>
     <button type="button" class="bigbtn sky" data-act="kv" data-v="list"><b>ילדים קיימים (${list.length})</b><span>להמשיך כרטיס, לגבות או לשחזר מגיבוי</span></button></div></div>`;
 }
 function renderKids() {
@@ -1648,7 +1648,7 @@ const emo = (src, cls, fallback) => `<img class="${cls}" src="${src}" alt="" one
 function wizEntry(m) {
   const w = m.wz, resume = w && (w.step > 0 || Object.keys(w.done || {}).length);
   return `<div class="card noprint wzentry"><h2>מיפוי מודרך, שקופית אחר שקופית</h2>
-    <p class="note">${resume ? 'המיפוי נעצר בשקופית "' + esc(ST(m)[w.step][1]) + '". אפשר להמשיך מהמקום שעצרת, לעבור לכל שקופית אחרת, ולערוך. דף הסיכום מתעדכן לבד.' : 'עוברים עם הילד/ה שקופית אחרי שקופית. בתפריט הצד רואים מה כבר בוצע, ואפשר לעבור לכל שקופית. אפשר לעצור בכל רגע ולהמשיך בפעם הבאה.'}</p>
+    <p class="note">${resume ? 'המיפוי נעצר בשקופית "' + esc(ST(m)[w.step][1]) + '". אפשר להמשיך מהמקום שעצרת, לעבור לכל שקופית אחרת, ולערוך. דף הסיכום מתעדכן לבד.' : 'אנחנו עוברות עם הילד/ה שקופית אחרי שקופית. בתפריט הצד אנחנו רואות מה כבר בוצע, ואפשר לעבור לכל שקופית. אפשר לעצור בכל רגע ולהמשיך בפעם הבאה.'}</p>
     <div class="row"><button class="btn solid" type="button" data-act="wzStart">${resume ? 'המשך מיפוי מודרך' : 'התחלת מיפוי מודרך'}</button></div></div>`;
 }
 /* 29.11.26 (חן): אותם עקרונות במיפוי לגדולים */
@@ -1741,7 +1741,7 @@ const GIFTS = {
 };
 function teachCard(m) {
   const g = (m.t4 && m.t4.game) || '';
-  return `<div class="card teach noprint"><h2>מה לומדים היום?</h2><p class="note">לבודקת: מומלץ לבחור משהו שההורים ראו שהילד/ה לא הצליח/ה בו. אם הכול היה קל, בוחרים ללמד קמץ ופתח. המשחק נפתח כאן, וכשמסיימים לוחצים "חזרה למיפוי".</p>
+  return `<div class="card teach noprint"><h2>מה לומדים היום?</h2><p class="note">לבודקת: מומלץ לבחור משהו שההורים ראו שהילד/ה לא הצליח/ה בו. אם הכול היה קל, אנחנו בוחרות ללמד קמץ ופתח. המשחק נפתח כאן, וכשאנחנו מסיימות, אנחנו לוחצות "חזרה למיפוי".</p>
     <div class="teachrow">${Object.keys(GIFTS).map(k => `<button type="button" class="teachb${g === k ? ' on' : ''}" data-act="wzGift" data-v="${k}"><img src="../mapping/img/teachm-${k}.jpg" alt="">${GIFTS[k].t}</button>`).join('')}</div>
     <button type="button" class="btn teachnone${g === 'none' ? ' on' : ''}" data-act="wzGift" data-v="none">לימוד ללא משחק דיגיטלי</button></div>`;
 }
@@ -1842,7 +1842,7 @@ function showDigit(m, idx, cb) {
     st.insertAdjacentHTML('afterend', trDig(n, idx, v.code[idx], ' new'));
     o.querySelector('.jbox').innerHTML = boxes(-1); title.textContent = 'כל הכבוד! מצאתם את הספרה ' + v.code[idx];
     o.insertAdjacentHTML('afterbegin', `<div class="confetti" aria-hidden="true">${confettiHtml(56)}</div>`); chime();
-    later(() => { const last = idx >= n - 1; title.textContent = last ? 'ממשיכים אל תיבת האוצר!' : 'ממשיכים אל העיגול הבא...'; walkTo(t, trX(n, idx + 1), last ? 1700 : 1900);
+    later(() => { const last = idx >= n - 1; title.textContent = last ? 'אנחנו ממשיכים אל תיבת האוצר!' : 'אנחנו ממשיכים אל העיגול הבא...'; walkTo(t, trX(n, idx + 1), last ? 1700 : 1900);
       later(() => { t.querySelector('.trhero').classList.remove('walk'); title.textContent = last ? 'הגעתם אל תיבת האוצר!' : 'כל הכבוד! מצאתם את הספרה ' + v.code[idx]; go.hidden = false; }, last ? 1730 : 1930); }, 1900);
   };
   if (idx === 0) later(() => { walkTo(t, trX(n, 0), 2200); later(found, 2250); }, 500); else later(found, 700);
@@ -1895,7 +1895,7 @@ const sylSeq = m => (m.kbv ? SYLNEW : SYLSEQ);
 function sylSlide(m) {
   ensureKb(m); const SEQ = sylSeq(m), sy = m.sy, n = SEQ.length, cur = SEQ[sy.i], r = sy.r[sy.i] || 0;
   return `<div class="card sylcard"><h2>קריאת הברות</h2>
-    ${kbSay('קראו בקול את מה שכתוב כאן.', 'מסמנים לכל הברה. אין צליל שגיאה, ואפשר לדפדף קדימה ואחורה.')}
+    ${kbSay('קראו בקול את מה שכתוב כאן.', 'אנחנו מסמנות לכל הברה. אין צליל שגיאה, ואפשר לדפדף קדימה ואחורה.')}
     <div class="sylbig ${r === 1 ? 'ok' : r === 3 ? 'no' : ''}">${cur.t}</div>
     <div class="sylmeta noprint noexp">הברה ${sy.i + 1} מתוך ${n} · סימן: ${cur.sign}</div>
     <div class="kbopts sylopts noprint">${[[1, '✓ קרא/ה נכון', 'v1'], [3, '◇ לא הצליח/ה', 'v3'], [5, 'לא נבדק', 'v5']].map(o => `<button type="button" class="trk${r === o[0] ? ' on ' + o[2] : ''}" data-act="wzSyMark" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
@@ -2008,7 +2008,7 @@ function wizScreen(m) {
   let body = '', ctl = wizControls(m);
   if (key === 'intro') {
     body = storySlide(m);
-    ctl = (STORY[m.id] || 1) === 1 ? wizControls(m, { next: 'wzStory2', nextLabel: 'להמשך הסיפור' }) : wizControls(m, { back: 'wzStory1', nextLabel: 'מתחילים' });
+    ctl = (STORY[m.id] || 1) === 1 ? wizControls(m, { next: 'wzStory2', nextLabel: 'להמשך הסיפור' }) : wizControls(m, { back: 'wzStory1', nextLabel: 'אנחנו מתחילים' });
   } else if (key === 'parents') body = `<div class="card noprint"><div class="note">לבודקת: לא לשכוח להכין מראש הפתעה קטנה לילד/ה, לרגע שבו הכספת נפתחת.</div></div><div class="card"><h2>פרטי הילד/ה</h2>${P.meta}</div><div class="card">${bgForm(m)}</div>`;
   else if (key === 't4') body = `<div class="card learncard"><h2>פעילות 4</h2><p class="vq">לומדים יחד משהו חדש</p><img class="vpic learnpic" src="${heroImg(m)}" alt=""><div class="lhint"><b>לבוחנת:</b> אם הכול היה קל לילד/ה, למדי אותו/ה לקרוא סימן ניקוד חדש לפי שיטת קוראים בקלות. אם היה מאתגר, בחרי מספר, אות או סימן ניקוד ראשוני ולמדי אותו/ה לפי שיטת אותיות בקלות.</div></div>${teachCard(m)}<div class="card t4card"><div class="note noexp noprint">בשלב הזה הבוחנת מלמדת חומר חדש לפי הצורך של הילד/ה, ורק רושמת מה לימדה ואיך הילד/ה הגיב/ה. זה נכנס לסיכום.</div>${P.t4}</div>`;
   else if (key === 't2') body = pwSlide(m) + stCard('היגדים לסימון: כתיבה פונטית', T2X, 't2.x', m);
@@ -2028,7 +2028,7 @@ function wizScreen(m) {
   } else if (key === 'lw') {
     const lt = ensureLt(m), n = lt.i, l = lt.L[n], cur = lt.wr[l] || 0;
     body = `<div class="card"><div class="panel"><h3><span class="num n1">${n + 1}</span>כתיבת אות ${n + 1} מתוך ${lt.L.length}</h3>
-      <div class="note">לחצי על "השמעה" כדי להשמיע לילד/ה "כתבו את האות...". הילד/ה כותב/ת במסגרת למטה, ואחר כך מסמנים. האות שנשמעת: <b>${l}</b> (${esc(stripNik(window.HenVoice ? HenVoice.letterName(l) : l))})</div>
+      <div class="note">לחצי על "השמעה" כדי להשמיע לילד/ה "כתבו את האות...". הילד/ה כותב/ת במסגרת למטה, ואחר כך אנחנו מסמנות. האות שנשמעת: <b>${l}</b> (${esc(stripNik(window.HenVoice ? HenVoice.letterName(l) : l))})</div>
       <div class="row"><button class="btn mint" type="button" data-act="wzSay" data-kind="w" data-l="${l}">השמעה שוב: כתבו את האות</button><button class="btn" type="button" data-act="wzLfs">מסך כתיבה מלא</button></div>
       <div class="frame ${FRAMES[n % 4]}">${pad('lt.d.' + l, 320, '')}</div>${ltNote(m, l)}
       ${mkRow(cur, 'wzMark', 'data-l="' + l + '"')}</div></div>` + wnField(m, 'lw' + n);
@@ -2037,7 +2037,7 @@ function wizScreen(m) {
     const lt = ensureLt(m); let need = lNeedN(lt);
     if (need.length < 6) need = need.concat(lt.L.filter(l => !need.includes(l))).slice(0, 6);
     body = need.length ? `<div class="card"><div class="panel"><h3><span class="num n2">2</span>שיום: איך קוראים לאות?</h3>
-      <div class="note">מראים לילד/ה את האותיות ושואלים: "אילו אותיות אתם רואים כאן?". לכל אות מסמנים אם נקראה בשמה. אם הכול נקרא נכון, אין צורך בשלב הזיהוי.</div>
+      <div class="note">אנחנו מראות לילד/ה את האותיות ושואלות: "אילו אותיות אתם רואים כאן?". לכל אות אנחנו מסמנות אם היא נקראה בשמה. אם הכול נקרא נכון, אין צורך בשלב הזיהוי.</div>
       <div class="row"><button class="btn mint" type="button" data-act="wzSay" data-kind="n" data-l="">השמעת השאלה</button></div>
       <div class="lngrid lnbig n${need.length}">${need.map(l => `<div class="lnc"><div class="lbig2">${l}</div>${mkRow(lt.nm[l] || 0, 'wzNm', 'data-l="' + l + '"', MKN)}${ltNote(m, l)}</div>`).join('')}</div></div></div>` + wnField(m, 'ln')
       : `<div class="card"><div class="panel"><h3><span class="num n2">2</span>שיום</h3><div class="note">הילד/ה כתב/ה את כל האותיות נכון, ולכן אין צורך לבדוק שיום וזיהוי.</div><div class="row"><button class="btn quiet" type="button" data-act="wzLall">בכל זאת לבדוק שיום וזיהוי של כל האותיות</button></div></div></div>`;
@@ -2046,14 +2046,14 @@ function wizScreen(m) {
     const none = !lt.order.length, done = !none && lt.pi >= lt.order.length, target = lt.order[lt.pi];
     body = none ? `<div class="card"><div class="panel"><h3><span class="num n3">3</span>זיהוי</h3><div class="note">אין צורך בזיהוי: הילד/ה כתב/ה או שמ/ה את כל האותיות נכון.</div><div class="row"><button class="btn quiet" type="button" data-act="wzLall">בכל זאת לבדוק שיום וזיהוי של כל האותיות</button></div></div></div>`
     : `<div class="card"><div class="panel"><h3><span class="num n3">3</span>זיהוי: איפה האות?</h3>
-      <div class="note">${done ? 'הילד/ה סיים/ה. אלה התוצאות:' : 'מראים את כל האותיות ושואלים "איפה האות...". הילד/ה לוחץ/ת על האות במסך, והמערכת מסמנת לבד בלי צליל. ' + (lt.warm && lt.pi === 0 ? 'מתחילים באות שהצליח/ה בה. ' : '') + 'האות המבוקשת כעת: <b>' + target + '</b> (' + (lt.pi + 1) + ' מתוך ' + lt.order.length + ')'}</div>
+      <div class="note">${done ? 'הילד/ה סיים/ה. אלה התוצאות:' : 'אנחנו מראות את כל האותיות ושואלות "איפה האות...". הילד/ה לוחץ/ת על האות במסך, והמערכת מסמנת לבד בלי צליל. ' + (lt.warm && lt.pi === 0 ? 'אנחנו מתחילות באות שהילד/ה הצליח/ה בה. ' : '') + 'האות המבוקשת כעת: <b>' + target + '</b> (' + (lt.pi + 1) + ' מתוך ' + lt.order.length + ')'}</div>
       ${done ? '' : `<div class="row"><button class="btn mint" type="button" data-act="wzSay" data-kind="p" data-l="${target}">השמעה שוב: איפה האות</button></div>`}
       <div class="lngrid lpgrid">${lt.grid.map(l => `<button type="button" class="tile" data-act="wzPick" data-l="${l}"${done ? ' disabled' : ''}>${l}</button>`).join('')}</div>
       ${lt.pi > 0 ? (() => { const q = lt.order[lt.pi - 1], ok = lt.pt[q] === 1; return `<div class="row noprint lpretry"><span class="note">סימון אחרון: האות ${q} ${ok ? '✓' : '◇ (הצביעו על ' + (lt.pc[q] || '?') + ')'}</span><button type="button" class="btn sm" data-act="wzLpRetry">לנסות שוב את האות ${q}</button></div>`; })() : ''}
       ${done ? `<div class="presult">${lt.order.map(l => `<span class="pr ${lt.pt[l] === 1 ? 'good' : 'bad'}">${l} ${lt.pt[l] === 1 ? '✓' : '◇ (הצביעו על ' + (lt.pc[l] || '?') + ')'}</span>`).join('')}</div><div class="row"><button class="btn quiet" type="button" data-act="wzPreset">לחזור על הזיהוי מההתחלה</button></div>` : ''}</div></div>` + wnField(m, 'lp');
   } else if (key === 'vault') { body = vaultSlide(m); ctl = wizControls(m, { nextLabel: 'סיימנו, לסיכום' }); }
   else if (key === 'k1') body = kbSay(EXS.t2[0], EXT) + pwSlide(m) + (m.t2.lv ? kbStm('היגדים לסימון: כתיבה פונטית', T2X, 't2.x', m) : '') + rateCard(m, 'kr1', 'איך היה לילד/ה לכתוב לפי הצלילים?', ['easy', 'הצליח/ה'], ['hard', 'התקשה']);
-  else if (key === 'k2') body = kbPath(m).letters ? `<div class="card"><h2>סיימנו את כתיבת האותיות</h2><p class="note">אפשר לקבל ספרה לכספת ולהמשיך למשימה הבאה.</p></div>` : kbSay('כתבתי כאן כמה מילים מצחיקות. אלה מילים קשות, אז לא בטוח שתצליחו לקרוא, אבל בואו ננסה, ואם תנסו תקבלו את הספרה הבאה.', 'מילים שאינן קיימות בשפה. מסמנים מתחת לכל מילה איך נקראה.') + readSlide(m, 'nw', 'קריאת מילות תפל', 'תיקון עצמי נחשב "בעזרה".') + kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m) + rateCard(m, 'kr2', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה מדי']);
+  else if (key === 'k2') body = kbPath(m).letters ? `<div class="card"><h2>סיימנו את כתיבת האותיות</h2><p class="note">אפשר לקבל ספרה לכספת ולהמשיך למשימה הבאה.</p></div>` : kbSay('כתבתי כאן כמה מילים מצחיקות. אלה מילים קשות, אז לא בטוח שתצליחו לקרוא, אבל בואו ננסה, ואם תנסו תקבלו את הספרה הבאה.', 'מילים שאינן קיימות בשפה. אנחנו מסמנות מתחת לכל מילה איך נקראה.') + readSlide(m, 'nw', 'קריאת מילות תפל', 'תיקון עצמי נחשב "בעזרה".') + kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m) + rateCard(m, 'kr2', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה מדי']);
   else if (key === 'k3') body = k3Body(m);
   else if (key === 'k4') body = kbPath(m).low ? sylSlide(m) : bdSlide(m);
   else if (key === 'kp') body = pwSlide(m);
@@ -2102,7 +2102,7 @@ function sigBlock(m) {
 }
 function sigCard(m) {
   ensureSig(m);
-  return `<div class="card noprint sigcard"><h2>חתימת הבודקת</h2><p class="note">כותבות כאן את השם המלא בכתב יד, ומתחתיו חותמות. הם ייכנסו לדוח.</p><div class="sigpads">${pad('sg.n', 220, 'שם מלא בכתב יד')}${pad('sg.s', 220, 'חתימה')}</div><div class="row"><button class="btn solid" type="button" data-act="wzSigDone">הוספה לדוח</button></div></div>`;
+  return `<div class="card noprint sigcard"><h2>חתימת הבודקת</h2><p class="note">כאן את כותבת את השם המלא בכתב יד, ומתחתיו את חותמת. הם ייכנסו לדוח.</p><div class="sigpads">${pad('sg.n', 220, 'שם מלא בכתב יד')}${pad('sg.s', 220, 'חתימה')}</div><div class="row"><button class="btn solid" type="button" data-act="wzSigDone">הוספה לדוח</button></div></div>`;
 }
 function padOut(m, path, h, label) {
   const pm = (m.pm && m.pm[path]) || {}, mode = pm.mode || 'draw';
@@ -2195,7 +2195,7 @@ function parentMsg(m) {
 /* 29.11.26 (חן): שליחה ישירה להורים */
 const waPhone = m => { let d = String(m.phone || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '972' + d.slice(1); return d.length >= 11 ? d : ''; };
 const waLink = m => 'https://wa.me/' + waPhone(m) + '?text=' + encodeURIComponent(parentMsg(m));
-const parentCard = m => `<div class="card noprint pcard"><h2>הודעה מסכמת להורים</h2><p class="note">אפשר לשלוח בוואטסאפ או להעתיק. את הנוסח אפשר לערוך לפני השליחה.</p><textarea id="pmsg" readonly rows="8">${esc(parentMsg(m))}</textarea><div class="row"><a class="btn solid wabtn" href="${waLink(m)}" target="_blank" rel="noopener">שליחה בוואטסאפ להורים</a><button class="btn" type="button" data-act="wzCopyParents">העתקת ההודעה</button></div>${waPhone(m) ? '' : '<p class="note">לא הוזן מספר טלפון, ולכן בוואטסאפ בוחרים את איש הקשר.</p>'}</div>`;
+const parentCard = m => `<div class="card noprint pcard"><h2>הודעה מסכמת להורים</h2><p class="note">אפשר לשלוח בוואטסאפ או להעתיק. את הנוסח אפשר לערוך לפני השליחה.</p><textarea id="pmsg" readonly rows="8">${esc(parentMsg(m))}</textarea><div class="row"><a class="btn solid wabtn" href="${waLink(m)}" target="_blank" rel="noopener">שליחה בוואטסאפ להורים</a><button class="btn" type="button" data-act="wzCopyParents">העתקת ההודעה</button></div>${waPhone(m) ? '' : '<p class="note">לא הוזן מספר טלפון, ולכן בוואטסאפ אנחנו בוחרות את איש הקשר.</p>'}</div>`;
 function reportHtml(m) {
   const GN = (a, b) => { if (m.gender === 'ילדה') return b; if (m.gender === 'ילד') return a; let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++; return a + '/' + b.slice(i); };
   const jn = arr => arr.length < 2 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' ו' + arr[arr.length - 1];
@@ -2372,13 +2372,13 @@ function summaryKbOld(m) {
 let PREV = 'done';
 const isDone = m => !!(m.completed || (m.wz && m.wz.phase === 'sum'));
 function renderHome() {
-  $('main').innerHTML = `<div class="card"><h2>מה עושים עכשיו?</h2><div class="startbtns"><button type="button" class="bigbtn mint" data-tab="new"><b>מיפוי חדש</b><span>ממלאים פרטים, בוחרים רמה ומתחילים</span></button>
+  $('main').innerHTML = `<div class="card"><h2>מה אנחנו עושות עכשיו?</h2><div class="startbtns"><button type="button" class="bigbtn mint" data-tab="new"><b>מיפוי חדש</b><span>אנחנו ממלאות פרטים, בוחרות רמה ומתחילות</span></button>
     <button type="button" class="bigbtn sky" data-tab="prev"><b>מיפויים קודמים</b><span>להמשיך מיפוי, לערוך או להדפיס שוב</span></button></div></div>`;
 }
 function renderNew() {
   const d = S.defaults || {};
   $('main').innerHTML = `<div class="card noprint"><div class="row"><button type="button" class="btn" data-tab="start">חזרה למסך הראשי</button></div></div>
-    <div class="card"><h2>מיפוי חדש</h2><p class="note">ממלאים פעם אחת את הפרטים, בוחרים רמה ומתחילים. הפרטים עוברים אוטומטית לשקופיות ולדף הסיכום.</p>
+    <div class="card"><h2>מיפוי חדש</h2><p class="note">אנחנו ממלאות פעם אחת את הפרטים, בוחרות רמה ומתחילות. הפרטים עוברים אוטומטית לשקופיות ולדף הסיכום.</p>
     <div class="meta"><div class="field"><label for="st_name">שם פרטי</label><input type="text" id="st_name" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="st_last">שם משפחה</label><input type="text" id="st_last" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="st_city">עיר מגורים</label><input type="text" id="st_city" maxlength="40" autocomplete="off"></div>

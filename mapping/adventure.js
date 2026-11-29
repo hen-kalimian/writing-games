@@ -12,7 +12,7 @@
   /* ===== מסך הפתיחה ===== */
   renderHome = function () {
     $('main').innerHTML = `<div class="card advhome"><div class="advsky"><h2>הרפתקה ביער הקסום</h2><div class="advfriends">${HEROES.map(h => `<img src="img/hero-${h[0]}.png" alt="">`).join('')}<img class="advchest" src="img/chest-closed.png" alt=""></div></div>
-      <div class="startbtns"><button type="button" class="bigbtn mint" data-tab="new"><b>יוצאים להרפתקה חדשה</b><span>מיפוי חדש: אורזים תיק, בוחרים שביל ומתחילים</span></button>
+      <div class="startbtns"><button type="button" class="bigbtn mint" data-tab="new"><b>אנחנו יוצאים להרפתקה חדשה</b><span>מיפוי חדש: אנחנו אורזים תיק, בוחרים שביל ומתחילים</span></button>
       <button type="button" class="bigbtn sky" data-tab="prev"><b>ההרפתקאות הקודמות</b><span>מיפויים קודמים: להמשיך, לערוך או להדפיס שוב</span></button></div></div>`;
   };
 
@@ -25,8 +25,8 @@
     HERO = '';
     const meta = card.querySelector('.meta'), h3 = card.querySelector('h3'), btns = card.querySelector('.startbtns');
     card.classList.add('advnew');
-    card.querySelector('h2').textContent = 'אורזים תיק להרפתקה';
-    card.querySelector('p.note').textContent = 'כל פרט שממלאים מכניס חפץ לתיק. כשהתיק ארוז, בוחרים שביל ויוצאים.';
+    card.querySelector('h2').textContent = 'אנחנו אורזים תיק להרפתקה';
+    card.querySelector('p.note').textContent = 'כל פרט שאנחנו ממלאים מכניס חפץ לתיק. כשהתיק ארוז, אנחנו בוחרים שביל ויוצאים.';
     const wrap = document.createElement('div'); wrap.className = 'advpack';
     wrap.innerHTML = `<div class="advscene noprint">
       <div class="advpick" role="group" aria-label="בחירת דמות">${HEROES.map(h => `<button type="button" data-hero="${h[0]}" aria-pressed="false"><img src="img/hero-${h[0]}.png" alt="">${h[1]}</button>`).join('')}</div>
