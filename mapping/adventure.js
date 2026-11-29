@@ -168,7 +168,7 @@
     if (m) certButton(m);
     if (m) sayMarks();
     if (m && key) heroSay(m, key);
-    const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay'));
+    const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay')); if (wm) wm.classList.toggle('advt2', key === 't2');
     const out = baseDeck.apply(this, arguments);
     if (budOn) budPlace();
     return out;

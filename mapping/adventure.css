@@ -106,7 +106,7 @@ body.deck .wzmain .bgp>.bghead>h3{font-size:1.05rem;margin:0}
  .wzlayout .wzmain .exbox .exq{width:100%}
  .wzlayout .wzmain .exn,.wzlayout .wzmain .note,.wzlayout .wzmain .lhint,.wzlayout .wzmain .wrhint,.wzlayout .wzmain .lwchip,.wzlayout .wzmain .hint{background:#FDE1EA;border:1px solid #fbc5d6;border-radius:12px;color:#5a2a3c;padding:5px 12px}
  .wzlayout .vhq{font-size:1rem;font-weight:700}
- body.deck .wzmain .vaultintro.story{display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;align-items:center;column-gap:16px}
+ body.deck .wzmain .vaultintro.story:not(.pg-hide){display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;align-items:center;column-gap:16px}
  body.deck .wzmain .vaultintro.story>*{grid-column:auto}
 }
 .vaultintro.story{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:center}
@@ -153,3 +153,53 @@ body.deck .wzmain.advhassay .pad:not(.fs)>canvas.dc{width:min(100%,calc((100vh -
  .wzlayout .wzmain .qbox .tri{border:0!important;padding:0!important;width:100%}
  body.deck .wzmain.advhassay .panel>.qboxes .note{display:block}
 }
+
+/* 29.11.26 (חן): טבלת ארבע רמות, ושאלות עם תשובות משלהן */
+@media screen{
+ .tris.ltable:not(.pg-hide),body.deck .wzmain .tris.ltable:not(.pg-hide),body.deck #main .tris.ltable:not(.pg-hide){display:flex!important;flex-direction:column;gap:5px}
+ .lhead{display:none}
+ .trk.on.v4{background:#EF406E;border-color:#B8236B;color:#fff}
+ .chqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:8px;width:100%}
+ .chq .trk{font-size:.9rem!important;padding:5px 12px!important}
+}
+@media screen and (min-width:761px){
+ .tri.lrow:not(.pg-hide),body.deck .wzmain .tri.lrow:not(.pg-hide){display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,3fr);align-items:center!important;text-align:right;padding:4px 10px!important;gap:10px!important}
+ .tri.lrow .trl{text-align:right}
+ .tri.lrow .trb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}
+ .tri.lrow .trk{width:100%}
+ .qbox .tri.lrow{grid-template-columns:1fr!important;text-align:center}.qbox .tri.lrow .trl{text-align:center}
+}
+@media screen and (max-width:760px){ .tri.lrow .trb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%} }
+
+/* 29.11.26 (חן): בכתיב פונטי האיור צמוד לשורה מימין, והערות לכל מילה */
+@media screen{
+ .pwfull.pwone{justify-content:center;overflow-y:auto}
+ .pwone .pwboard{flex:0 1 auto;max-width:100%;justify-content:safe center;gap:8px}
+ .pwone .pwline{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;max-width:100%}
+ .pwone .pwline .pwside{flex:none;width:clamp(74px,17vw,190px)}
+ .pwone .pwline .pad{width:auto!important;flex:0 1 auto;min-width:0}
+ .pwone .pwline canvas.dc,body.deck .wzmain .pwone .pwline .pad:not(.fs)>canvas.dc{width:min(640px,calc(100vw - clamp(74px,17vw,190px) - 48px),max(300px,calc((100vh - 330px) * 1000 / var(--h))))!important;height:auto!important;max-height:none!important;min-width:0!important}
+ .pwone .pwnote{display:flex;flex-direction:column;gap:3px;width:min(840px,100%);font:700 .85rem Rubik,Arial,sans-serif;color:#B8236B}
+ .pwone .pwnote input{width:100%;min-height:36px;border:2px solid #fbc5d6;border-radius:12px;padding:4px 12px;font:inherit;font-weight:400;color:#2b3138;background:#fff}
+ .pwone .pwneed{background:#FDE1EA;border:1px solid #fbc5d6;border-radius:12px;padding:3px 12px;font-size:.85rem;color:#5a2a3c}
+}
+
+/* 29.11.26 (חן): חלון הדילוג */
+.skipov{position:fixed;inset:0;z-index:250;background:rgba(90,42,60,.35);display:flex;align-items:center;justify-content:center;padding:14px}
+.skipbox{display:flex;flex-direction:column;gap:10px;width:min(440px,100%);background:#fff;border:4px solid #fbc5d6;border-radius:26px;padding:20px;animation:advpop .35s ease-out}
+.skipbox .btn{width:100%;white-space:normal;line-height:1.35}
+.skipx{border:0;background:none;color:#5a2a3c;font:600 .95rem Rubik,Arial,sans-serif;cursor:pointer;padding:4px}
+.skipend{align-self:center;margin-top:6px;border:0;background:none;color:#a3174a;font:600 .8rem Rubik,Arial,sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+/* כתיב פונטי: המילים וכל ההיגדים באותו מסך */
+body.deck .wzmain.advt2{gap:4px}
+body.deck .wzmain.advt2 .exbox{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:3px 10px;justify-content:center;padding:0!important}
+body.deck .wzmain.advt2 .exbox .exh,body.deck .wzmain.advt2 .exbox .exq{width:auto!important}
+body.deck .wzmain.advt2 .exbox .exq{padding:3px 12px;font-size:.95rem}
+body.deck .wzmain.advt2>.card{padding-block:5px!important;gap:3px!important}
+body.deck .wzmain.advt2>.card>h2{font-size:1.05rem}
+body.deck .wzmain.advt2 .card:not(.pwpick) .pwdone{padding-top:3px;border-top:0}
+body.deck .wzmain.advt2 .card:not(.pwpick) .pwdone .pic.sm{height:42px;width:42px}
+body.deck .wzmain.advt2 .panel{padding-block:3px!important;gap:3px!important}
+body.deck .wzmain.advt2 .panel>h3{font-size:1rem}
+body.deck .wzmain.advt2 .tri.lrow{padding-block:1px!important}
+body.deck .wzmain.advt2 .tris.ltable{gap:3px}
