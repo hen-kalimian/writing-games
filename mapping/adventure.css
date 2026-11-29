@@ -350,3 +350,5 @@ body.deck #main .advform .meta{grid-template-columns:repeat(3,minmax(0,1fr))!imp
 
 input[type=tel]{font:inherit;padding:10px 12px;border:2px solid #cfe6f5;border-radius:14px;background:#fff;color:#2b3138;width:100%;text-align:right}
 body.deck .advform input[type=tel]{height:36px;min-height:0;padding-block:2px}
+
+.trhero.walk.frames img{animation:none!important}

@@ -260,6 +260,17 @@
   addEventListener('resize', fitPages);
   addEventListener('beforeprint', () => { const h = document.getElementById('a4pages'); if (h && h.children.length) document.body.classList.add('printpages'); });
   addEventListener('afterprint', () => document.body.classList.remove('printpages'));
+  /* הליכה אמיתית: בזמן שהדמות מתקדמת בשביל מתחלפים ארבעה ציורי צעדים (לדמויות שיש להן ציורים) */
+  const WALK = { girl: 4 };
+  Object.keys(WALK).forEach(h => { for (let i = 0; i < WALK[h]; i++) new Image().src = 'img/walk-' + h + '-' + i + '.png'; });
+  const baseWalk = walkTo;
+  walkTo = function (t, x, ms) {
+    baseWalk(t, x, ms);
+    const box = t.querySelector('.trhero'), im = box && box.querySelector('img'); if (!im || quiet()) return;
+    const m = (/hero-(\w+)\.png/.exec(im.getAttribute('src')) || /walk-(\w+)-/.exec(im.getAttribute('src')) || [])[1]; if (!WALK[m]) return;
+    box.classList.add('frames'); let i = 0; clearInterval(box._wk);
+    box._wk = setInterval(() => { if (!box.isConnected || !box.classList.contains('walk')) { clearInterval(box._wk); box.classList.remove('frames'); im.src = 'img/hero-' + m + '.png'; return; } im.src = 'img/walk-' + m + '-' + (i++ % WALK[m]) + '.png'; }, 170);
+  };
   const baseDeck = deck;
   deck = function () {
     /* מסך הסיכום: בלי דפדוף, עם תצוגה מקדימה של כל הדפים */
