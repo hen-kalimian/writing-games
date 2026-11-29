@@ -1541,12 +1541,24 @@ const TASKKEYS = ['t1', 't2', 't3', 'lt', 't4'];   /* כל משימה נותנת
 const KTASKS = ['k1', 'k2', 'k3', 'k4'];
 const TK = m => (m && m.kind === 'kb' && m.kbv) ? KTASKS : TASKKEYS;
 const kbPath = m => { const letters = m.kr1 === 'hard'; return { letters, low: letters || m.kr2 === 'hard' }; };
+/* 29.11.26 (חן): טעויות בקריאה עם קמץ ופתח פותחות ירידה ברמה: כתיב פונטי במילים קלות, ואז כתיבת אותיות, שיום וזיהוי. הספרות נשארות לפי ארבע המשימות */
+const kbDown = m => {
+  if (!m || !m.kr1 || kbPath(m).letters) return null;
+  if (['rw', 'te'].some(k => RLISTS[k][0].some((_, i) => mk(m, k + i) === 3)) || m.wr3 === 'hard' || m.txe === 'hard') return 'k3';
+  const r = (m.sy && m.sy.r) || {};
+  if (kbPath(m).low && Object.keys(r).length && sylSeq(m).some((x, i) => r[i] === 3 && /^(קמץ|פתח)/.test(x.sign))) return 'k4';
+  return null;
+};
+const downSlides = m => (m.t2 && m.t2.lv === 'easy' ? [] : [['kdp', 'ירידה ברמה: כתיב פונטי קל']]).concat([['lw', 'ירידה ברמה: כתיבת אותיות'], ['ln', 'ירידה ברמה: שיום אותיות'], ['lp', 'ירידה ברמה: זיהוי אותיות']]);
+const downUsed = m => !!(m.kr1 && !kbPath(m).letters && ((m.t2e && (m.t2e.order || []).length) || (m.lt && Object.keys(m.lt.wr || {}).length)));
+const downNote = (m, k) => kbDown(m) === k ? `<div class="card noprint downnote"><p class="note">לבודקת: סימנת טעויות בקריאה עם קמץ ופתח. אחרי המשימה הזו אנחנו יורדות ברמה: ${downSlides(m).length > 3 ? 'כתיב פונטי במילים קלות, ואז ' : ''}כתיבת אותיות, שיום וזיהוי. הספרות לכספת נשארות כרגיל.</p></div>` : '';
 function kbSlides(m) {
   const p = kbPath(m), s = [['parents', 'שיחת הורים'], ['intro', 'הכספת'], ['k1', 'משימה 1: כתיב פונטי']], tail = [['vault', 'פתיחת הכספת'], ['fin', 'סיכום ומסקנות']];
   if (!m.kr1) return s.concat(tail);
   if (p.letters) s.push(['lw', 'אותיות שלב 1: כתיבה'], ['ln', 'אותיות שלב 2: שיום'], ['lp', 'אותיות שלב 3: זיהוי'], ['k2', 'משימה 2: סיום האותיות']);
   else { s.push(['k2', 'משימה 2: קריאת מילות תפל']); if (!m.kr2) return s.concat(tail); }
   s.push(['k3', p.low ? 'משימה 3: קריאת מילים וטקסט' : 'משימה 3: קריאת טקסט'], ['k4', p.low ? 'משימה 4: קריאת הברות' : 'משימה 4: כתיבה עם ניקוד']);
+  const d = kbDown(m); if (d) s.splice(s.findIndex(x => x[0] === d) + 1, 0, ...downSlides(m));
   return s.concat(tail);
 }
 const ST = m => (m.kind === 'kb' ? (m.kbv ? kbSlides(m) : KSLIDES) : GSLIDES);
@@ -1933,13 +1945,13 @@ function sylAnalysis(m) {
 /* ===== כתיב פונטי: הילד/ה בוחר/ת איור, כותב/ת על לוח מחיק במסך מלא ===== */
 const PWK = [[1, '✓', 'כתב/ה באופן עצמאי'], [2, '◐', 'בתיווך'], [3, '◇', 'לא הצליח/ה']];
 /* תוצאה והערה לכל מילה, לדפי הסיכום */
-function pwRes(m, i) {
-  const t2 = m.t2 || {}, v = (t2.r || {})[i], n = ((t2.n || [])[i] || '').trim(), g = gnf(m), w = t2.lv ? LVL[t2.lv].w[i][0] : t2.w[i];
+function pwRes(m, i, key = 't2') {
+  const t2 = m[key] || {}, v = (t2.r || {})[i], n = ((t2.n || [])[i] || '').trim(), g = gnf(m), w = t2.lv ? LVL[t2.lv].w[i][0] : t2.w[i];
   const o = v === 1 ? g('כתב', 'כתבה') + ' באופן עצמאי' : v === 2 ? g('כתב', 'כתבה') + ' בתיווך' : v === 3 ? 'לא ' + g('הצליח', 'הצליחה') : '';
   return `<b>${esc(w || '')}</b>${o ? ': ' + esc(o) : ''}${n ? ' · הערה: ' + esc(n) : ''}`;
 }
-function pwSlide(m) {
-  const t2 = m.t2; if (!t2.order) t2.order = []; if (t2.cur === undefined) t2.cur = null;
+function pwSlide(m, key = 't2') {
+  const t2 = m[key]; if (!t2.order) t2.order = []; if (t2.cur === undefined) t2.cur = null;
   const lv = t2.lv ? LVL[t2.lv] : null, fin = t2.order.filter(i => i !== t2.cur);
   const pic = (i, cls) => picImg(lv.w[i][1], cls, lv.w[i][0]);
   let h = '';
@@ -1957,8 +1969,8 @@ function pwSlide(m) {
       const i = t2.cur, last = fin.length >= 2;
       if (!t2.n) t2.n = ['', '', ''];
       const mkd = (t2.r || {})[i] || 0;
-      h += `<div class="pwfull pwone noprint"><div class="pwboard"><div class="pwline"><div class="pwside">${pic(i, 'pic big')}</div>${pad('t2.d.' + i, pwH(95), '')}</div>
-        <label class="pwnote"><span>הערות למילה הזו (ייכנסו לדוח)</span>${tx('t2.n.' + i, m)}</label>${mkd ? '' : '<div class="note pwneed">לבודקת: סמני איך הילד/ה כתב/ה את המילה, ואז ייפתח כפתור ההמשך.</div>'}${mkRow(mkd, 'pwMark', 'data-i="' + i + '"', PWK)}<div class="pwbtns"><button type="button" class="btn solid" data-act="pwDone"${mkd ? '' : ' disabled'}>${last ? 'סיימתי' : 'סיימתי, למילה הבאה'}</button><button type="button" class="btn sm quiet" data-act="pwBack">חזרה לבחירת מילה</button></div></div></div>`;
+      h += `<div class="pwfull pwone noprint"><div class="pwboard"><div class="pwline"><div class="pwside">${pic(i, 'pic big')}</div>${pad(key + '.d.' + i, pwH(95), '')}</div>
+        <label class="pwnote"><span>הערות למילה הזו (ייכנסו לדוח)</span>${tx(key + '.n.' + i, m)}</label>${mkd ? '' : '<div class="note pwneed">לבודקת: סמני איך הילד/ה כתב/ה את המילה, ואז ייפתח כפתור ההמשך.</div>'}${mkRow(mkd, 'pwMark', 'data-i="' + i + '"', PWK)}<div class="pwbtns"><button type="button" class="btn solid" data-act="pwDone"${mkd ? '' : ' disabled'}>${last ? 'סיימתי' : 'סיימתי, למילה הבאה'}</button><button type="button" class="btn sm quiet" data-act="pwBack">חזרה לבחירת מילה</button></div></div></div>`;
     }
   }
   return h;
@@ -2054,9 +2066,10 @@ function wizScreen(m) {
   } else if (key === 'vault') { body = vaultSlide(m); ctl = wizControls(m, { nextLabel: 'סיימנו, לסיכום' }); }
   else if (key === 'k1') body = kbSay(EXS.t2[0], EXT) + pwSlide(m) + (m.t2.lv ? kbStm('היגדים לסימון: כתיבה פונטית', T2X, 't2.x', m) : '') + rateCard(m, 'kr1', 'איך היה לילד/ה לכתוב לפי הצלילים?', ['easy', 'הצליח/ה'], ['hard', 'התקשה']);
   else if (key === 'k2') body = kbPath(m).letters ? `<div class="card"><h2>סיימנו את כתיבת האותיות</h2><p class="note">אפשר לקבל ספרה לכספת ולהמשיך למשימה הבאה.</p></div>` : kbSay('כתבתי כאן כמה מילים מצחיקות. אלה מילים קשות, אז לא בטוח שתצליחו לקרוא, אבל בואו ננסה, ואם תנסו תקבלו את הספרה הבאה.', 'מילים שאינן קיימות בשפה. אנחנו מסמנות מתחת לכל מילה איך נקראה.') + readSlide(m, 'nw', 'קריאת מילות תפל', 'תיקון עצמי נחשב "בעזרה".') + kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m) + rateCard(m, 'kr2', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה מדי']);
-  else if (key === 'k3') body = k3Body(m);
-  else if (key === 'k4') body = kbPath(m).low ? sylSlide(m) : bdSlide(m);
+  else if (key === 'k3') body = k3Body(m) + downNote(m, 'k3');
+  else if (key === 'k4') body = (kbPath(m).low ? sylSlide(m) : bdSlide(m)) + downNote(m, 'k4');
   else if (key === 'kp') body = pwSlide(m);
+  else if (key === 'kdp') { if (!m.t2e) m.t2e = { lv: 'easy', w: LVL.easy.w.map(x => x[0]), order: [], cur: null, d: [[], [], []], n: ['', '', ''] }; body = kbSay(EXS.t2[0], EXT) + pwSlide(m, 't2e'); }
   else if (key === 'knw') body = `<div class="card">${kbp(m).p5}</div>`;
   else if (key === 'ksy') body = sylSlide(m);
   else if (key === 'kbd') body = bdSlide(m);
@@ -2071,7 +2084,7 @@ function wizScreen(m) {
 }
 
 /* ===== דף הסיכום ===== */
-const dhOf = (m, path) => (m && m.dh && m.dh[path]) || (/^(t2|lt)\.d\./.test(path) ? 600 : 0);
+const dhOf = (m, path) => (m && m.dh && m.dh[path]) || (/^(t2|t2e|lt)\.d\./.test(path) ? 600 : 0);
 function strokeCrop(st, rh) {
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   st.forEach(sg => sg.forEach(pt => { const y = pt[1] * rh / 1000; x0 = Math.min(x0, pt[0]); x1 = Math.max(x1, pt[0]); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }));
@@ -2254,12 +2267,14 @@ function reportHtml(m) {
     secs.push(sec('כתיב פונטי' + (t2.lv ? ', ' + LVL[t2.lv].t : ''), phon().concat(m.kr1 ? [m.kr1 === 'easy' ? GN('הצליח', 'הצליחה') + ' לכתוב לפי הצלילים' : GN('התקשה', 'התקשתה') + ' בכתיבה לפי הצלילים'] : [])));
     if (p.letters) secs.push(sec('אותיות: כתיבה, שיום והצבעה', letters()));
     else secs.push(sec('קריאת מילות תפל', rd('nw', NONSENSE, 'מילות תפל').concat([nt('הערות', (m.wn || {}).knw)])));
+    const downSecs = () => { if (!downUsed(m)) return; if (m.t2e && (m.t2e.order || []).length) secs.push(sec('ירידה ברמה: כתיב פונטי, מילים קלות', m.t2e.order.map(i => pwRes(m, i, 't2e').replace(/<[^>]+>/g, '')))); if (m.lt && Object.keys(m.lt.wr || {}).length) secs.push(sec('ירידה ברמה: אותיות, כתיבה, שיום והצבעה', letters())); };
     const txSecs = () => ['h', 'e'].forEach(id => { const x = TXL[id]; if (!txUsed(m, x)) return; const L = RLISTS[x.L][0], Q = RLISTS[x.Q][0], nums = (k, v) => RLISTS[k][0].map((_, i) => g(k + i) === v ? i + 1 : 0).filter(Boolean).join(', '), notes = (k, noun) => RLISTS[k][0].map((_, i) => ((m[k] || [])[i] || '').trim() ? 'הערה ל' + noun + ' ' + (i + 1) + ': ' + m[k][i].trim() : ''); const line = (k, v, t) => nums(k, v) ? t + ': ' + nums(k, v) : ''; secs.push(sec('קריאת ' + x.t, [m[x.f] === 'easy' ? GN('קרא', 'קראה') + ' בשטף ' + GN('והבין', 'והבינה') : m[x.f] === 'hard' ? 'הטקסט היה קשה ' + GN('לו', 'לה') : '', line(x.L, 2, 'שורות שנקראו נכון'), line(x.L, 1, 'שורות שנקראו בעזרה או בתיקון עצמי'), line(x.L, 3, 'שורות ש' + GN('לא הצליח', 'לא הצליחה') + ' לקרוא'), line(x.Q, 2, 'שאלות הבנה ' + GN('שענה', 'שענתה') + ' עליהן נכון'), line(x.Q, 1, 'שאלות הבנה בעזרה'), line(x.Q, 3, 'שאלות הבנה ש' + GN('לא ענה', 'לא ענתה') + ' עליהן')].concat(notes(x.L, 'שורה'), notes(x.Q, 'שאלה')))); });
     if (p.low) { secs.push(sec('קריאת מילה קצרה', rd('rw', REALW, 'מילים').concat([nt('הערות', (m.wn || {}).krw)]))); txSecs(); secs.push(sec('קריאת הברות', [an.text, nt('הערות', (m.wn || {}).ksy)].concat(sylSeq(m).map((x, i) => ((m.syn || {})[i] || '').trim() ? 'הערה להברה ' + x.t + ': ' + m.syn[i].trim() : '')))); }
     else {
       txSecs(); if (rsUsed(m)) secs.push(sec('קריאת משפט', rd('rs', SENT, 'משפטים').concat([nt('הערות', (m.wn || {}).krs)])));
       secs.push(sec('כתיבה עם ניקוד', ((m.bd && m.bd.rows) || []).map(r => bdOf(r.k)[1] + ': ' + (+r.ok === 1 ? GN('כתב', 'כתבה') + ' נכון עם ניקוד' : +r.ok === 2 ? GN('כתב', 'כתבה') + ' בעזרה' : +r.ok === 3 ? 'לא ' + GN('הצליח', 'הצליחה') : 'לא נבדק') + (r.note ? ' (' + r.note + ')' : ''))));
     }
+    downSecs();
   }
   secs.push(sec('הערות הבוחנת תוך כדי המיפוי', other));
   secs.push(sec('סיכום, מטרות והמלצות', sums));
@@ -2312,6 +2327,7 @@ function summaryKb(m) {
   const bd = m.bd.rows.map((r, i) => `<div class="bdsum"><div class="bdsl">${emo('img/bd-' + r.k + '.png', 'bdi sm', bdOf(r.k)[2])}<b>${bdOf(r.k)[1]}</b> ${+r.ok === 1 ? '<span class="g">✓ תקין</span>' : +r.ok === 2 ? '<span>◐ בעזרה</span>' : +r.ok === 3 ? '<span>◇ לא הצליח/ה</span>' : ''}</div>${padOut(m, 'bd.d.' + i, 220)}${txt('הערות', r.note)}</div>`).join('');
   const recs = (m.s && m.s.r ? SR.filter((x, i) => m.s.r[i]) : []);
   const route = !m.kr1 ? 'כתיב פונטי עוד לא הושלם.' : p.letters ? 'התקשה בכתיב הפונטי, ולכן נבדקו אותיות, קריאת מילה קצרה והברות.' : !m.kr2 ? 'הצליח/ה בכתיב הפונטי ועבר/ה לקריאת מילות תפל.' : p.low ? 'הצליח/ה בכתיב הפונטי אך מילות התפל היו קשות, ולכן נבדקו מילה קצרה והברות.' : 'הצליח/ה בכתיב הפונטי ובקריאת מילות תפל, ולכן נבדקו קריאת טקסט וכתיבה עם ניקוד.';
+  const downApp = !downUsed(m) ? [] : [(m.t2e && (m.t2e.order || []).length) ? `<div class="panel"><h3>ירידה ברמה: כתיב פונטי, מילים קלות</h3>${m.t2e.order.map(i => `<div class="sline">${picImg(LVL.easy.w[i][1], 'pic sm', '')} ${pwRes(m, i, 't2e')}</div>${padOut(m, 't2e.d.' + i, 230)}`).join('')}</div>` : '', (m.lt && Object.keys(m.lt.wr || {}).length) ? `<div class="panel"><h3>ירידה ברמה: אותיות</h3>${lres}</div>` : ''];
   const txApp = ['h', 'e'].filter(id => txUsed(m, TXL[id])).map(id => { const x = TXL[id]; return `<div class="panel"><h3><span class="num n3">3</span>${x.t}</h3>${list(x.L, RLISTS[x.L][0])}<div class="sline"><b>שאלות הבנה</b></div>${list(x.Q, RLISTS[x.Q][0])}</div>`; }).join('');
   const panels = [
     `<div class="panel"><h3><span class="num n2">1</span>כתיב פונטי${t2.lv ? ' · ' + LVL[t2.lv].t : ''}</h3>${(t2.order && t2.order.length ? t2.order : [0, 1, 2]).map(i => t2.w[i] ? `<div class="sline">${t2.lv ? picImg(LVL[t2.lv].w[i][1], "pic sm", "") : ""} ${pwRes(m, i)}</div>${padOut(m, 't2.d.' + i, 230)}` : '').join('')}${txt('בחירת צורת האותיות באופן עצמאי', t2.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', t2.note)}</div>`,
@@ -2319,6 +2335,7 @@ function summaryKb(m) {
     p.low ? `<div class="panel"><h3><span class="num n3">3</span>קריאת מילה קצרה</h3>${list('rw', REALW)}${txt('הערות', (m.wn || {}).krw)}</div>${txApp}` : (txApp + (rsUsed(m) || !txApp ? `<div class="panel"><h3><span class="num n3">3</span>קריאת משפט</h3>${list('rs', SENT)}${txt('הערות', (m.wn || {}).krs)}</div>` : '')),
     p.low ? `<div class="panel"><h3><span class="num n4">4</span>קריאת הברות</h3><div class="sline">${esc(an.text)}</div>${sylT}${txt('הערות', (m.wn || {}).ksy)}</div>` : `<div class="panel"><h3><span class="num n4">4</span>כתיבה עם ניקוד</h3>${bd || '<div class="note">לא בוצע</div>'}</div>`
   ];
+  panels.push(...downApp.filter(Boolean));
   return `<div class="sheet sumsheet" id="sheet">
   <div class="title">סיכום מיפוי: מסוף כיתה א׳ ועד כיתה ג׳</div>
   <div class="sub">בשיטת קוראים בקלות · חן קלימיאן, לדבר עם ילדים</div>
@@ -2326,7 +2343,7 @@ function summaryKb(m) {
   ${w.stopped ? `<div class="stopnote">המיפוי הופסק בשקופית "${esc((ST(m)[IDX(m, w.stopped)] || ['', w.stopped])[1])}" כי הילד/ה התקשה. הנתונים כוללים את מה שבוצע עד אז.</div>` : ''}
   ${stmtOut(m, KRX, 'kread.x') ? `<div class="panel"><h3>קריאה</h3>${stmtOut(m, KRX, 'kread.x')}</div>` : ''}
   ${bgOut(m)}
-  <div class="panel conc"><h3>מסלול המיפוי</h3><div class="sline">${esc(route)}</div></div>
+  <div class="panel conc"><h3>מסלול המיפוי</h3><div class="sline">${esc(route + (downUsed(m) ? ' בעקבות טעויות בקריאה עם קמץ ופתח ירדנו ברמה: כתיב פונטי ואותיות.' : ''))}</div></div>
   <div class="grid2">${panels.join('')}</div>
   ${notes ? `<div class="panel"><h3>הערות שנכתבו תוך כדי</h3>${notes}</div>` : ''}
   <div class="panel"><h3>סיכום ומסקנות הבוחנת</h3>${goalSel(m).length ? `<div class="sline"><b>מטרות:</b> ${goalSel(m).map(esc).join(', ')}</div>` : ''}${txt('מטרות נוספות', m.s && m.s.goals)}${recList(m).length ? `<div class="sline"><b>המלצות:</b> ${recList(m).map(esc).join(', ')}</div>` : ''}${txt('המלצות נוספות', m.s && m.s.recs)}${txt('הערות', m.s && m.s.note)}</div>
@@ -2455,8 +2472,9 @@ function skipWindow(m) {
   const old = document.querySelector('.skipov'); if (old) old.remove();
   const isTask = TK(m).includes(ST(m)[m.wz.step][0]), o = document.createElement('div'); o.className = 'skipov noprint';
   const isLet = ['lw', 'ln', 'lp'].includes(ST(m)[m.wz.step][0]);
+  const dn = m.kind === 'kb' && m.kbv && !kbPath(m).letters;
   o.innerHTML = `<div class="skipbox" role="dialog" aria-label="דילוג">${isLet
-    ? (ST(m)[m.wz.step][0] === 'lw' ? '<button type="button" class="btn solid" data-act="wzLskip">דילוג לאות הבאה</button>' : '<button type="button" class="btn solid" data-act="wzSkip">דילוג לשקף הבא</button>') + '<button type="button" class="btn" data-act="wzLgive">דילוג על שאר האותיות וקבלת ספרה עכשיו</button><button type="button" class="btn" data-act="wzLlater">דילוג, וחזרה לאותיות בהמשך (בלי ספרה כעת)</button>'
+    ? (ST(m)[m.wz.step][0] === 'lw' ? '<button type="button" class="btn solid" data-act="wzLskip">דילוג לאות הבאה</button>' : '<button type="button" class="btn solid" data-act="wzSkip">דילוג לשקף הבא</button>') + '<button type="button" class="btn" data-act="wzLgive">' + (dn ? 'דילוג על שאר האותיות והמשך המיפוי' : 'דילוג על שאר האותיות וקבלת ספרה עכשיו') + '</button><button type="button" class="btn" data-act="wzLlater">' + (dn ? 'דילוג, וחזרה לאותיות בהמשך' : 'דילוג, וחזרה לאותיות בהמשך (בלי ספרה כעת)') + '</button>'
     : isTask
     ? '<button type="button" class="btn solid" data-act="wzGive">דילוג וקבלת ספרה עכשיו</button><button type="button" class="btn" data-act="wzLater">דילוג, וחזרה למשימה בהמשך (בלי ספרה כעת)</button>'
     : '<button type="button" class="btn solid" data-act="wzSkip">דילוג לשקף הבא</button>'}<button type="button" class="skipx">ביטול</button><button type="button" class="skipend" data-act="wzStop">סיום הכול עכשיו ומעבר לסיכום</button></div>`;
@@ -2474,6 +2492,11 @@ function wzAct(a, b, m) {
   else if (a === 'wzGift') pickGift(m, b.dataset.v);
   else if (a === 'wzNext') { const k0 = cur(); if (k0 === 'intro' && !m.hero) { toast('קודם בוחרים דמות'); return; } markDone(); let to = m.wz.step + 1; if (k0 === 'ln' && !lNeedP(ensureLt(m)).length) { m.wz.done.lp = true; to++; } wzGo(m, to); }
   else if (a === 'pwLvl') keep(() => { const k = b.dataset.lv; m.t2.lv = k; m.t2.w = LVL[k].w.map(x => x[0]); m.t2.order = []; m.t2.cur = null; m.t2.d = [[], [], []]; });
+  else if (a === 'pwPick' && cur() === 'kdp') keep(() => { const t = m.t2e, i = +b.dataset.i; if (!t.order.includes(i)) t.order.push(i); t.cur = i; });
+  else if (a === 'pwOpen' && cur() === 'kdp') keep(() => { m.t2e.cur = +b.dataset.i; });
+  else if (a === 'pwDone' && cur() === 'kdp') { if (!(m.t2e.r || {})[m.t2e.cur]) { toast('סמני קודם איך הילד/ה כתב/ה את המילה'); return; } keep(() => { m.t2e.cur = null; }); }
+  else if (a === 'pwMark' && cur() === 'kdp') { const i = +b.dataset.i, v = +b.dataset.v; keep(() => { const t = m.t2e; if (!t.r) t.r = {}; if (t.r[i] === v) delete t.r[i]; else t.r[i] = v; }); }
+  else if (a === 'pwBack' && cur() === 'kdp') keep(() => { const t = m.t2e, i = t.cur; if (!((t.d || [])[i] || []).length) t.order = t.order.filter(x => x !== i); t.cur = null; });
   else if (a === 'pwPick') keep(() => { const i = +b.dataset.i; if (!m.t2.order) m.t2.order = []; if (!m.t2.order.includes(i)) m.t2.order.push(i); m.t2.cur = i; });
   else if (a === 'pwOpen') keep(() => { m.t2.cur = +b.dataset.i; });
   else if (a === 'pwDone') { if (!(m.t2.r || {})[m.t2.cur]) { toast('סמני קודם איך הילד/ה כתב/ה את המילה'); return; } keep(() => { m.t2.cur = null; }); }
@@ -2637,7 +2660,7 @@ load();
 render();
 if (localStorage.getItem(TOK)) { $('acct').firstElementChild && ($('acct').firstElementChild.textContent = 'מתחברת...'); cloudLoad(); }
 </script>
-<link rel="stylesheet" href="adventure.css?v=43">
-<script src="adventure.js?v=43"></script>
+<link rel="stylesheet" href="adventure.css?v=44">
+<script src="adventure.js?v=44"></script>
 </body>
 </html>
