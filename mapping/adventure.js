@@ -247,7 +247,9 @@
           if (!inner.textContent.trim() && !inner.querySelector('img')) { box.appendChild(c); return; }
           /* כותרת לא נשארת לבד בתחתית העמוד */
           const orphan = box.children.length === 1 && box.firstElementChild.matches('h3') ? box : null;
-          page(); let b2 = inner; chain.forEach(w => { const x = w.cloneNode(false); x._w = w; b2.appendChild(x); b2 = x; }); if (orphan) { b2.appendChild(orphan.firstElementChild); orphan.remove(); } b2.appendChild(c);
+          /* 29.11.26: גם שורת החתימה לא עוברת לבד לעמוד חדש, הסעיף שלפניה עובר איתה */
+          const prev = node.matches('.sign') ? box.lastElementChild : null;
+          page(); let b2 = inner; chain.forEach(w => { const x = w.cloneNode(false); x._w = w; b2.appendChild(x); b2 = x; }); if (orphan) { b2.appendChild(orphan.firstElementChild); orphan.remove(); } b2.appendChild(c); if (prev && prev !== orphan) b2.insertBefore(prev, c);
         };
         Array.from(sheet.children).forEach(k => place(k, []));
         host.querySelectorAll('.a4').forEach(pg => { if (!pg.textContent.trim() && !pg.querySelector('img')) pg.remove(); });
