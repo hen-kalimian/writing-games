@@ -274,6 +274,16 @@
     box.classList.add('frames'); let i = 0; clearInterval(box._wk);
     box._wk = setInterval(() => { if (!box.isConnected || !box.classList.contains('walk')) { clearInterval(box._wk); box.classList.remove('frames'); im.src = 'img/hero-' + m + '.png'; return; } im.src = 'img/walk-' + m + '-' + (i++ % WALK[m]) + '.png'; }, 170);
   };
+  const sayKey = t => { t = t.replace(/\s+/g, ' ').trim(); let h = 2166136261; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); };
+  function saySpeakers(m) {
+    if (!m || m.kind !== 'kb') return;
+    document.querySelectorAll('.wzmain .exq, .wzlayout .vhq').forEach(q => {
+      if (q.querySelector('.qspk')) return; const text = q.textContent.replace(/\s+/g, ' ').trim(); if (!text) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'qspk noprint'; b.setAttribute('aria-label', 'השמעה'); b.innerHTML = SPK;
+      b.addEventListener('click', e => { e.stopPropagation(); speak({ text, fb: 'audio/kb/' + sayKey(text) + '.mp3' }); });
+      q.appendChild(b); q.style.pointerEvents = 'auto';
+    });
+  }
   const baseDeck = deck;
   deck = function () {
     /* מסך הסיכום: בלי דפדוף, עם תצוגה מקדימה של כל הדפים */
@@ -297,6 +307,7 @@
     document.body.classList.toggle('advbudon', budOn); document.body.classList.remove('advnewon');
     if (m) certButton(m);
     if (m) sayMarks();
+    saySpeakers(m);
     document.querySelectorAll('.advstage2').forEach(o => { if (!m || o.dataset.k.indexOf(m.id) !== 0) o.remove(); });
     if (m && key) heroSay(m, TK(m).length && key === TK(m)[TK(m).length - 1] ? 'last' : m.kind === 'kb' && (key === 'k2' || key === 'k3') ? (key === 'k2' && kbPath(m).letters ? '' : 'read') : key, key);
     climb(m, key);

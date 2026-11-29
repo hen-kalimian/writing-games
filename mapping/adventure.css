@@ -364,3 +364,18 @@ body.deck .advform input[type=tel]{height:36px;min-height:0;padding-block:2px}
 }
 
 .smat td.cc.fail,.smat td.c9,td.cc.fail,td.c9{background:#ece9f6!important;color:#4a3f7a!important}
+
+.qspk{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:36px;height:36px;margin-inline-start:8px;border:0;border-radius:50%;background:#EF406E;cursor:pointer;flex:none}
+.qspk svg{width:21px;height:21px;fill:#fff}
+/* 29.11.26 (חן): בנייד טקסט ההקראה וההנחיות לבודקת קטנים יותר */
+@media screen and (max-width:760px){
+ .wzlayout .wzmain .exbox .exq,.wzlayout .wzmain .story .exq,.story .exq{font-size:.95rem!important;line-height:1.45!important;padding:6px 10px!important}
+ .wzlayout .wzmain .riddle .say.rtext,.wzlayout .riddle .say.rtext{font-size:.95rem!important;line-height:1.45!important;padding:6px 10px!important}
+ .wzlayout .qbox .say{font-size:.98rem!important}
+ .wzlayout .say{font-size:.85rem}
+ .wzlayout .wzmain .exn,.wzlayout .wzmain .note,.wzlayout .wzmain .lhint,.wzlayout .wzmain .wrhint,.wzlayout .wzmain .lwchip,.wzlayout .wzmain .hint,.wzlayout .wzmain .bgpre,.advwait,.advask{font-size:.74rem!important;line-height:1.35!important;padding:4px 8px!important}
+ .wzlayout .wzmain .exbox .exh{font-size:.68rem}
+ .wzlayout .vhq{font-size:.82rem!important}
+ .advstage2 .advbub{font-size:1.05rem}
+ .qspk{width:30px;height:30px}.qspk svg{width:17px;height:17px}
+}

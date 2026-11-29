@@ -1786,7 +1786,7 @@ function vaultScene(m, v, mode) {
 function vaultSlide(m) {
   const v = ensureVault(m), done = m.wz.done || {}, tk = TK(m), N = tk.length, got = tk.filter(k => done[k]).length;
   if (VS.mid !== m.id || !VS.seen) VS = { mid: m.id, seen: true, anim: false, open: false };
-  const strip = `<div class="vault-got"><b>הספרות שקיבלת (לפי הסדר)</b><div class="vdisp" dir="ltr">${tk.map((k, i) => `<span class="vbox">${done[k] ? v.code[i] : ''}</span>`).join('')}</div></div>`;
+  const strip = `<div class="vault-got"><b>הספרות שקיבלתם (לפי הסדר)</b><div class="vdisp" dir="ltr">${tk.map((k, i) => `<span class="vbox">${done[k] ? v.code[i] : ''}</span>`).join('')}</div></div>`;
   if (v.opened) return `<div class="card vaultcard open vstage">${vaultScene(m, v, 'open')}<div class="note noexp noprint" style="font-size:.8rem">לבודקת: תני לילד/ה הפתעה! (מדליה, עוגייה או כל הפתעה קטנה שהכנת)</div>${m.kind === 'kb' ? '' : ''}</div>`;
   return `<div class="card vaultcard vstage">${vaultScene(m, v, 'near')}<p class="note vnote">${got < N ? 'הילד/ה קיבל/ה ' + got + ' ספרות מתוך ' + N + '. אפשר להמשיך גם כך.' : 'כל הספרות נאספו.'}</p></div>`;
 }
@@ -1806,10 +1806,10 @@ function showDigit(m, idx, cb) {
     t.querySelector('.trhero').classList.remove('walk');
     const st = t.querySelectorAll('.trst')[idx]; st.classList.add('done');
     st.insertAdjacentHTML('afterend', trDig(n, idx, v.code[idx], ' new'));
-    o.querySelector('.jbox').innerHTML = boxes(-1); title.textContent = 'כל הכבוד! מצאת את הספרה ' + v.code[idx];
+    o.querySelector('.jbox').innerHTML = boxes(-1); title.textContent = 'כל הכבוד! מצאתם את הספרה ' + v.code[idx];
     o.insertAdjacentHTML('afterbegin', `<div class="confetti" aria-hidden="true">${confettiHtml(56)}</div>`); chime();
     later(() => { const last = idx >= n - 1; title.textContent = last ? 'ממשיכים אל תיבת האוצר!' : 'ממשיכים אל העיגול הבא...'; walkTo(t, trX(n, idx + 1), last ? 1700 : 1900);
-      later(() => { t.querySelector('.trhero').classList.remove('walk'); title.textContent = last ? 'הגעת אל תיבת האוצר!' : 'כל הכבוד! מצאת את הספרה ' + v.code[idx]; go.hidden = false; }, last ? 1730 : 1930); }, 1900);
+      later(() => { t.querySelector('.trhero').classList.remove('walk'); title.textContent = last ? 'הגעתם אל תיבת האוצר!' : 'כל הכבוד! מצאתם את הספרה ' + v.code[idx]; go.hidden = false; }, last ? 1730 : 1930); }, 1900);
   };
   if (idx === 0) later(() => { walkTo(t, trX(n, 0), 2200); later(found, 2250); }, 500); else later(found, 700);
   go.addEventListener('click', () => { timers.forEach(clearTimeout); o.remove(); cb(); });
@@ -1996,7 +1996,7 @@ function wizScreen(m) {
     body = `<div class="card"><div class="panel"><h3><span class="num n1">${n + 1}</span>כתיבת אות ${n + 1} מתוך ${lt.L.length}</h3>
       <div class="note">לחצי על "השמעה" כדי להשמיע לילד/ה "כתבו את האות...". הילד/ה כותב/ת במסגרת למטה, ואחר כך מסמנים. האות שנשמעת: <b>${l}</b> (${esc(stripNik(window.HenVoice ? HenVoice.letterName(l) : l))})</div>
       <div class="row"><button class="btn mint" type="button" data-act="wzSay" data-kind="w" data-l="${l}">השמעה שוב: כתבו את האות</button><button class="btn" type="button" data-act="wzLfs">מסך כתיבה מלא</button></div>
-      <div class="frame ${FRAMES[n % 4]}">${pad('lt.d.' + l, 320, '')}</div>
+      <div class="frame ${FRAMES[n % 4]}">${pad('lt.d.' + l, 320, '')}</div>${ltNote(m, l)}
       ${mkRow(cur, 'wzMark', 'data-l="' + l + '"')}</div></div>` + wnField(m, 'lw' + n);
     ctl = wizControls(m, { back: 'wzLback', next: 'wzLnext', nextLabel: n < lt.L.length - 1 ? 'האות הבאה' : 'לשקופית הבאה' });
   } else if (key === 'ln') {
@@ -2094,7 +2094,7 @@ function setDeep(o, p, v) { const ks = p.split('.'); let t = o; for (let i = 0; 
 /* 29.11.26 (חן): היגדים חיוביים בטבלה של ארבע רמות. לשאלה שארבע הרמות לא עונות עליה יש תשובות משלה */
 const LV4 = ['בהחלט', 'חלקית', 'התקשה', 'בכלל לא'];
 const CH = {
-  't1.c.4': { o: ['יעילה', 'לא מדויקת'], ok: 'אחיזה יעילה בעט או בעיפרון' },
+  't1.c.4': { o: ['אחיזה יעילה', 'אחיזה לא מדויקת'], ok: 'אחיזה יעילה בעט או בעיפרון' },
   't1.c.9': { o: ['מתאים', 'גדול מדי', 'קטן מדי'], ok: 'גודל אותיות מתאים' },
   't1.c.10': { o: ['גודל אחיד', 'גודל לא אחיד'], ok: 'גודל אותיות אחיד' }
 };
@@ -2601,7 +2601,7 @@ load();
 render();
 if (localStorage.getItem(TOK)) { $('acct').firstElementChild && ($('acct').firstElementChild.textContent = 'מתחברת...'); cloudLoad(); }
 </script>
-<link rel="stylesheet" href="adventure.css?v=34">
-<script src="adventure.js?v=34"></script>
+<link rel="stylesheet" href="adventure.css?v=35">
+<script src="adventure.js?v=35"></script>
 </body>
 </html>
