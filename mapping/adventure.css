@@ -203,3 +203,32 @@ body.deck .wzmain.advt2 .panel{padding-block:3px!important;gap:3px!important}
 body.deck .wzmain.advt2 .panel>h3{font-size:1rem}
 body.deck .wzmain.advt2 .tri.lrow{padding-block:1px!important}
 body.deck .wzmain.advt2 .tris.ltable{gap:3px}
+
+/* 29.11.26 (חן): הדמות על כל המסך לפני משימה, ומסתירים אותה לפני שמקריאים */
+.advstage2{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;background:url(img/forest.jpg) center bottom/cover;direction:rtl;overflow:auto}
+.advstage2 .advbub{max-width:min(760px,94vw);font-size:clamp(1.25rem,3.2vw,2.1rem);padding:16px 22px;line-height:1.45}
+.advstage2 .advbub::before{right:50%;top:auto;bottom:-12px;transform:translateX(50%) rotate(135deg)}
+.advstage2 .advbub button{width:70px;height:70px}.advstage2 .advbub button svg{width:40px;height:40px}
+.advbig{height:min(42vh,380px);object-fit:contain;animation:advbob 2.4s ease-in-out infinite;flex:none}
+.advhide{font-size:1.2rem}
+.advwait{background:#FDE1EA;border:1px solid #fbc5d6;border-radius:12px;padding:4px 14px;font-size:.85rem;color:#5a2a3c;text-align:center}
+.advback{border:0;background:#fff;border-radius:999px;padding:4px 18px;color:#B8236B;font:700 .9rem Rubik,Arial,sans-serif;cursor:pointer}
+.advagain{align-self:center}
+.riddle{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center}
+.wzlayout .riddle .say.rtext{display:block;width:100%;font:800 clamp(1.05rem,2.2vw,1.45rem)/1.55 Rubik,Arial,sans-serif;border-radius:16px;padding:10px 16px}
+
+/* 29.11.26 (חן): "לא נבדק", ולוח חשבון קטן */
+@media screen{ .trk.on.v5{background:#e6edf3;border-color:#7b97ab;color:#2f4a5e} }
+@media screen and (min-width:761px){ .tri.lrow .trb{grid-template-columns:repeat(5,minmax(0,1fr))!important} .tri.lrow,body.deck .wzmain .tri.lrow{grid-template-columns:minmax(0,1.2fr) minmax(0,3.2fr)!important} .qbox .tri.lrow{grid-template-columns:1fr!important} }
+canvas.dc[data-d^="t3.ex"]{width:min(430px,100%)!important;margin-inline:auto;border:3px solid #8cc3e8!important;border-radius:16px;min-width:0!important;height:auto!important}
+body.deck .wzmain .pad:not(.fs)>canvas.dc[data-d^="t3.ex"]{width:min(430px,100%,calc((100vh - 420px) * 1000 / var(--h)))!important;min-width:250px!important}
+.no10btn{background:#FDE1EA!important;border:2px solid #fbc5d6!important;color:#8a1f4c!important;white-space:normal}
+
+/* 29.11.26 (חן): סימון "לא הצליח" בלי אדום ובלי איקס, כדי לא לפגוע בביטחון של הילד */
+@media screen{
+ .mk.on.v3,.trk.on.v3,.trk.on.v4,.tile.bad,.syb.no.on,.lres b.x{background:#ece9f6!important;border-color:#a99fd0!important;color:#4a3f7a!important}
+ .syb.no{color:#4a3f7a!important}.sylbig.no{border-color:#a99fd0!important}.sd.no{background:#a99fd0!important;border-color:#a99fd0!important}
+ .stl b.x{color:#4a3f7a}
+ .ltnote{display:flex;flex-direction:column;gap:2px;width:min(620px,100%);font:700 .8rem Rubik,Arial,sans-serif;color:#B8236B;margin-inline:auto}
+ .ltnote input{width:100%;min-height:34px;border:2px solid #fbc5d6;border-radius:12px;padding:3px 10px;font:400 1rem Rubik,Arial,sans-serif;color:#2b3138;background:#fff}
+}

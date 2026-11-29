@@ -125,21 +125,46 @@
     });
   }
   /* בועת דיבור של הדמות שנבחרה. הקול נשמע רק בלחיצה על הרמקול: ההקלטה של חן מהאולפן, ועד שתוקלט קול ג׳ */
-  const SAY = { t1: { text: 'המשימה הראשונה היא לכתוב את השם', fb: 'audio/t1.mp3' } };
-  const HNAME = { girl: 'ילדה', boy: 'ילד', rabbit: 'ארנב', dog: 'כלב' };
+  const SAY = {
+    t1: { text: 'המשימה הראשונה היא לכתוב את השם', fb: 'audio/t1.mp3' },
+    t2: { text: 'בואו נראה אם תצליחו לכתוב את המילים ולעזור לי להשיג את הספרה הבאה לכספת', fb: 'audio/t2.mp3', stage: true },
+    t3: { text: 'אתם לא תאמינו מה מצאתי ביער! הקשיבו טוב לחידה ונראה אם תצליחו לפתור אותה', fb: 'audio/t3.mp3', stage: true }
+  };
+  const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
   let PLAYER = null;
+  /* ההקלטה של חן מהאולפן, ועד שתוקלט קול ג׳. onEnd נקרא כשההנחיה נשמעה עד הסוף (או שלא ניתן להשמיע) */
+  function speak(s, onEnd) {
+    if (!PLAYER) PLAYER = new Audio();
+    const play = u => { PLAYER.onended = onEnd || null; PLAYER.onerror = onEnd || null; PLAYER.src = u; PLAYER.play().catch(() => { toast('לא הצלחתי להשמיע, נסי שוב'); if (onEnd) onEnd(); }); };
+    PLAYER.onended = PLAYER.onerror = null; PLAYER.src = s.fb; PLAYER.play().catch(() => {}); PLAYER.pause();   /* פתיחת הנגן בנגיעה עצמה, בשביל אייפון */
+    if (window.HenVoice) HenVoice.url(s.text, s.fb, play); else play(s.fb);
+  }
   function heroSay(m, key) {
-    const s = SAY[key], root = document.querySelector('.wzmain'); if (!s || !root || root.querySelector('.advsay')) return;
-    const h = heroOf(m), d = document.createElement('div'); d.className = 'advsay noprint';
-    d.innerHTML = '<img src="img/face-' + h + '.png" alt=""><div class="advbub"><span>' + s.text + '</span><button type="button" aria-label="השמעה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button></div>';
-    d.querySelector('button').addEventListener('click', () => {
-      if (!PLAYER) PLAYER = new Audio();
-      const play = u => { PLAYER.src = u; PLAYER.play().catch(() => toast('לא הצלחתי להשמיע, נסי שוב')); };
-      PLAYER.src = s.fb; PLAYER.play().catch(() => {});   /* פתיחת הנגן בנגיעה עצמה, בשביל אייפון */
-      PLAYER.pause();
-      if (window.HenVoice) HenVoice.url(s.text + ' - קול ' + HNAME[h], s.fb, play); else play(s.fb);
-    });
-    const ex = root.querySelector('.exbox'); if (ex) ex.after(d); else root.prepend(d);
+    const s = SAY[key], root = document.querySelector('.wzmain'); if (!s || !root) return;
+    const h = heroOf(m), bub = '<div class="advbub"><span>' + s.text + '</span><button type="button" class="advspk" aria-label="השמעה">' + SPK + '</button></div>';
+    if (!s.stage) {
+      if (root.querySelector('.advsay')) return;
+      const d = document.createElement('div'); d.className = 'advsay noprint';
+      d.innerHTML = '<img src="img/face-' + h + '.png" alt="">' + bub;
+      d.querySelector('.advspk').addEventListener('click', () => speak(s));
+      const ex = root.querySelector('.exbox'); if (ex) ex.after(d); else root.prepend(d);
+      return;
+    }
+    const seen = (m.wz.hid || {})[key];
+    if (!seen) {
+      if (document.querySelector('.advstage2')) return;
+      const o = document.createElement('div'); o.className = 'advstage2 noprint'; o.dataset.k = m.id + key;
+      o.innerHTML = bub + '<img class="advbig" src="img/hero-' + h + '.png" alt=""><button type="button" class="btn solid advhide" disabled>הסתרת הדמות</button><div class="advwait">לבודקת: לחצי על הרמקול. אחרי שההנחיה נשמעה, הסתירי את הדמות ורק אז הקריאי.</div><button type="button" class="advback">חזרה</button>';
+      const hide = o.querySelector('.advhide');
+      o.querySelector('.advspk').addEventListener('click', () => speak(s, () => { hide.disabled = false; }));
+      hide.addEventListener('click', () => { if (PLAYER) PLAYER.pause(); (m.wz.hid = m.wz.hid || {})[key] = true; touch(m, 'map:' + m.id); o.remove(); renderMap(); deck(); });
+      o.querySelector('.advback').addEventListener('click', () => { o.remove(); wzGo(m, m.wz.step - 1); });
+      (document.querySelector('.wzlayout') || document.body).appendChild(o);
+    } else if (!root.querySelector('.advagain')) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm advagain noprint'; b.textContent = 'להשמיע שוב את הדמות';
+      b.addEventListener('click', () => { delete m.wz.hid[key]; renderMap(); deck(); });
+      root.prepend(b);
+    }
   }
   /* חצי מסך ימני לבוחנת, חצי שמאלי לילד: מתאימים את גובה החלון של הילד לאזור התוכן */
   function budPlace() {
@@ -167,6 +192,7 @@
     document.body.classList.toggle('advbudon', budOn); document.body.classList.remove('advnewon');
     if (m) certButton(m);
     if (m) sayMarks();
+    document.querySelectorAll('.advstage2').forEach(o => { if (!m || o.dataset.k !== m.id + key) o.remove(); });
     if (m && key) heroSay(m, key);
     const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay')); if (wm) wm.classList.toggle('advt2', key === 't2');
     const out = baseDeck.apply(this, arguments);

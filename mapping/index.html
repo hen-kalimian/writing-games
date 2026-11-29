@@ -850,7 +850,7 @@ function setP(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const t
 const T1 = ['מזהה אותיות בשם', 'משיים אותיות בשם', 'כותב את השם בעזרת תיווך', 'כותב את השם באופן עצמאי', 'אחיזה בעט או בעיפרון', 'כותב מימין לשמאל', 'האותיות בשם קריאות', 'בוחר את צורת האותיות באופן עצמאי', 'כתב היטב את האותיות', 'גודל האותיות', 'אחידות גודל האותיות'];
 const T2X = ['מזהה צליל פותח', 'מזהה צליל סוגר', 'מפרק מילה לצלילים בקול', 'מתאים אות לכל צליל', 'כותב אות לכל צליל שנשמע'];
 const KRX = ['מחבר צלילים למילה'];
-const T3 = ['סופר היטב', 'מונה היטב', 'כותב מספרים', 'מתאים כמות למספר', 'פותר תרגילי חיבור ללא המחשה', 'פותר בעיות מילוליות ללא המחשה', 'משווה בין כמויות (יותר, פחות, שווה)', 'מבין חיבור בעזרת המחשה'];
+const T3 = ['סופר היטב', 'מונה היטב', 'כותב מספרים', 'מתאים כמות למספר', 'פותר תרגיל חיבור עד 10 ללא המחשה', '', 'משווה בין כמויות (יותר, פחות, שווה)', 'מבין חיבור בעזרת המחשה', 'פותר תרגיל חיבור עד 5 ללא המחשה'];
 const LTX = ['מבדיל בין אותיות דומות בצורתן', 'מבדיל בין אותיות דומות בצליל', 'מכיר את שמות האותיות ואת הצליל שלהן', 'כותב אות בכיוון הנכון, מלמעלה למטה'];
 const T4 = ['מבין את ההסבר החדש', 'מיישם את מה שלמדנו', 'זוכר את החדש כעבור כמה דקות', 'מתקן את עצמו לאחר תיווך', 'מכליל לדוגמה חדשה', 'מבקש עזרה כשצריך'];
 const SR = ['מומלץ להמשיך בקבוצת הכנה לכיתה א׳ עם ילדים נוספים', 'מומלץ להמשיך בתהליך פרטני', 'מומלץ מעקב בעוד מספר חודשים', 'מומלץ להתייעץ או להתחיל טיפול בריפוי בעיסוק', 'מומלצת הפניה נוספת להערכה מקצועית'];
@@ -869,6 +869,17 @@ const bgOut = m => BG.map(b => bgText(m, b) ? `<div class="panel"><h3>${b.t}</h3
 const WRHINT = '<div class="wrhint noprint noexp">מומלץ לכתוב בכלי כתיבה לטאבלט (עט מגע). אם אין, אפשר לכתוב בדף עם עיפרון ולצלם או להעלות את התמונה.</div>';
 function pwH(extra) { const portrait = innerWidth < 620 && innerHeight > innerWidth, w = innerWidth - (portrait ? 120 : 210), hh = innerHeight - (portrait ? 295 : 185) - (extra || 0); return Math.max(320, Math.min(1700, Math.round(1000 * hh / Math.max(200, w)))); }
 const ERASE = {};
+/* 29.11.26 (חן): חידת התפוחים, עם הדמות שנבחרה. מקריאים רק אחרי שהדמות הוסתרה */
+const RID = { girl: ['הילדה', 'לילדה'], boy: ['הילד', 'לילד'], rabbit: ['הארנב', 'לארנב'], dog: ['הכלב', 'לכלב'] };
+function riddleBox(m) {
+  if (m.t3) { if (!m.t3.ex) m.t3.ex = []; if (!m.t3.ex2) m.t3.ex2 = []; }
+  const low = !!getP(m, 't3.no10'), n1 = low ? 3 : 4, n2 = low ? 2 : 3;
+  const h = heroOf(m), [who, to] = RID[h] || RID.girl;
+  const text = h === 'girl'
+    ? `${who} הלכה לטיול ביער, היא מצאה על האדמה תפוחים. היא הרימה את ראשה וראתה עץ תפוחים. היא אספה ${n1} תפוחים וקטפה עוד ${n2} תפוחים. כמה תפוחים היו ${to}?`
+    : `${who} הלך לטיול ביער, הוא מצא על האדמה תפוחים. הוא הרים את ראשו וראה עץ תפוחים. הוא אסף ${n1} תפוחים וקטף עוד ${n2} תפוחים. כמה תפוחים היו ${to}?`;
+  return `<div class="riddle noprint"><div class="say rtext">${text}</div><div class="note rtip">לבודקת, אחרי התשובה: <span class="say" dir="rtl">כתבו את התרגיל <bdi dir="ltr">${n1} + ${n2} =</bdi></span></div></div>`;
+}
 function pad(p, h, label) {
   const m = curMap(), pm = (m && m.pm && m.pm[p]) || { mode: 'draw' }, mode = pm.mode || 'draw';
   const lb = label ? `<span class="lbl">${esc(label)}</span>` : '';
@@ -971,7 +982,7 @@ function lp(m) {
   </div>`,
     parents: bgForm(m),
     t1: `<div class="panel"><h3><span class="num n1">1</span>משימה 1 – כתיבת שם</h3>
-      <div class="note">הוראה: כתוב/כתבי לי את השם שלך. הילד/ה כותב/ת כאן באצבע או בעט מגע.</div>
+      <div class="note">הוראה: <span class="say">כתבו לי את השם שלכם</span>. הילד/ה כותב/ת כאן באצבע או בעט מגע.</div>
       ${pad('t1.draw', 380, 'כאן הילד/ה כותב/ת את השם')}
       ${t1Ask(m)}
       <div class="sec">היגדים לסימון</div>
@@ -979,17 +990,17 @@ function lp(m) {
       <div class="chqs">${[4, 9, 10].map(i => tri('t1.c.' + i, T1[i], m)).join('')}</div>
     </div>`,
     t2: `<div class="panel"><h3><span class="num n2">2</span>משימה 2 – כתיבה פונטית</h3>
-      <div class="note noexp">הוראה: כתוב/כתבי את המילים לפי האיורים. בוחרים רמה, ואז נפתחים האיורים והמשטחים לכתיבה. הילד/ה רואה רק איורים.</div>
+      <div class="note noexp">הוראה: <span class="say">כתבו את המילים לפי האיורים</span>. בוחרים רמה, ואז נפתחים האיורים והמשטחים לכתיבה. הילד/ה רואה רק איורים.</div>
       <div class="lvls noexp noprint">${['easy', 'hard'].map(k => `<button type="button" class="lvl${m.t2.lv === k ? ' on' : ''}" data-act="lvl" data-lv="${k}"><b>${LVL[k].t}</b><span class="pics">${LVL[k].w.map(x => picImg(x[1], 'pic sm', x[0])).join('')}</span></button>`).join('')}</div>
       ${(m.t2.lv || m.t2.w.some(Boolean)) ? [0, 1, 2].map(i => { const lv = m.t2.lv && LVL[m.t2.lv], pk = lv ? lv.w[i][1] : ''; return `<div class="wblock"><div class="wtop">${pk ? picImg(pk, 'pic big', lv.w[i][0]) : ''}<div class="field wbig"><label>מילה ${i + 1}</label>${tx('t2.w.' + i, m)}</div></div>${pad('t2.d.' + i, 230, 'הילד/ה כותב/ת כאן')}<div class="field"><label>הערות למילה</label>${tx('t2.n.' + i, Object.assign(m, { t2: Object.assign({ n: ['', '', ''] }, m.t2) }))}</div></div>`; }).join('') : '<div class="note noexp">עוד לא נבחרה רמה</div>'}
       <div class="sec">היגדים לסימון</div>${triList(T2X, 't2.x', m)}
     </div>`,
     t3: `<div class="panel"><h3><span class="num n3">3</span>משימה 3 – חשבון</h3>
+      ${riddleBox(m)}
+      ${getP(m, 't3.no10') ? pad('t3.ex2', 220, 'כאן כותבים את התרגיל') : pad('t3.ex', 220, 'כאן כותבים את התרגיל')}
+      <div class="row noprint"><button type="button" class="btn sm no10btn" data-act="wzNo10">${getP(m, 't3.no10') ? 'חזרה לתרגיל חיבור עד 10' : 'אם הילדים לא הצליחו, לחצי כאן לתרגיל חיבור עד 5'}</button></div>
       <div class="sec">היגדים לסימון</div>
-      ${triList(T3, 't3.c', m)}
-      ${ex('t3.e1', m, 'פתרון תרגיל חיבור עד 10')}
-      <div class="cbs">${cb('t3.no10', 'לא הצליח/ה בחיבור עד 10 (רק אז מופיע תרגיל עד 5)', m)}</div>
-      <div id="t3e2"${getP(m, 't3.no10') ? '' : ' hidden'}>${ex('t3.e2', m, 'לא הצליח/ה? תרגיל חשבון עד 5')}</div>
+      ${ltable(m, (getP(m, 't3.no10') ? [0, 1, 2, 3, 8, 6, 7] : [0, 1, 2, 3, 4, 6, 7]).map(i => tri('t3.c.' + i, T3[i], m)))}
     </div>`,
     t4: `<div class="panel"><h3><span class="num n4">4</span>משימה 4 – למידה חדשה בזמן אמת</h3>
       <div class="sec">דוגמאות לשאלות למידה:</div>
@@ -1045,7 +1056,14 @@ function strokes(p) { const m = curMap(); return getP(m, p); }
 function drawCanvas(cv) {
   const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
   ctx.clearRect(0, 0, W, H);
-  if (cv.closest('.pwboard')) {
+  if (/^t3\.ex/.test(cv.dataset.d || '')) {
+    ctx.fillStyle = '#fffef6'; ctx.fillRect(0, 0, W, H);
+    const g = Math.max(48, Math.round(H / 5)), mx = W - g;
+    ctx.strokeStyle = '#b9dcf2'; ctx.lineWidth = 2;
+    for (let y = g; y < H; y += g) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (let x = mx; x > 0; x -= g) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    ctx.strokeStyle = '#f2a3bf'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, H); ctx.stroke();
+  } else if (cv.closest('.pwboard')) {
     ctx.fillStyle = '#fffef6'; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = '#b9dcf2'; ctx.lineWidth = 2.5;
     const gap = Math.max(110, Math.round(H / 7));
@@ -1451,9 +1469,9 @@ function kbSlides(m) {
 }
 const ST = m => (m.kind === 'kb' ? (m.kbv ? kbSlides(m) : KSLIDES) : GSLIDES);
 const IDX = (m, k) => ST(m).findIndex(x => x[0] === k);
-const MKS = [[1, '✓', 'כתב/ה נכון'], [2, '◐', 'בעזרה'], [3, '✗', 'לא הצליח/ה']];
-const SYMX = { 1: '✓', 2: '◐', 3: '✗', 4: '↷' };
-const MKN = [[1, '✓', 'שיים/ה נכון'], [2, '◐', 'בעזרה'], [3, '✗', 'לא הצליח/ה']];
+const MKS = [[1, '✓', 'כתב/ה נכון'], [2, '◐', 'בעזרה'], [3, '◇', 'לא הצליח/ה']];
+const SYMX = { 1: '✓', 2: '◐', 3: '◇', 4: '↷' };
+const MKN = [[1, '✓', 'שיים/ה נכון'], [2, '◐', 'בעזרה'], [3, '◇', 'לא הצליח/ה']];
 const FINALS = { 'ך': 'כ', 'ם': 'מ', 'ן': 'נ', 'ף': 'פ', 'ץ': 'צ' };
 const ALLL = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
 const stripNik = t => String(t).replace(/[֑-ׇ]/g, '');
@@ -1473,13 +1491,18 @@ function lpSync(lt) {
   const t = lNeedP(lt), ok = lt.all ? [] : lt.L.filter(l => lt.wr[l] === 1 || lt.nm[l] === 1);
   lt.sig = sig; lt.warm = !!(t.length && ok.length); lt.order = (lt.warm ? [ok[0]] : []).concat(shuf(t)); lt.grid = shuf(lt.L); lt.pi = 0; lt.pt = {}; lt.pc = {};
 }
+const ltNote = (m, l) => `<label class="ltnote noprint"><span>הערה לאות ${l}</span>${tx('lt.nt.' + l, m)}</label>`;
 function ensureLt(m) {
   if (!m.lt) { const L = pickLetters(m); m.lt = { L, i: 0, wr: {}, nm: {}, pt: {}, pc: {}, order: shuf(L), grid: shuf(L), pi: 0, d: {} }; L.forEach(l => { m.lt.d[l] = []; }); }
+  if (!m.lt.nt) m.lt.nt = {};
   return m.lt;
 }
 function ensureVault(m) {
   if (!m.vault) m.vault = { code: '', input: '', opened: false };
   m.vault.code = VAULT_CODE.slice(0, TK(m).length);
+  /* 29.11.26 (חן): בשלב החשבון (גן) הספרה היא תמיד 7 */
+  const k3 = m.kind === 'kb' ? -1 : TK(m).indexOf('t3');
+  if (k3 >= 0) { const a = Array.from(m.vault.code); a[k3] = typeof a[0] === 'number' ? 7 : '7'; m.vault.code = typeof m.vault.code === 'string' ? a.join('') : a; }
   return m.vault;
 }
 function ensureKb(m) {
@@ -1572,14 +1595,13 @@ let WZ_NAV = false, WZ_HINT = true;   /* 29.11.26 (חן): הטקסט להקרא�
 const EXT = 'כתיבה בטאבלט עם עט ייעודי בלבד, או כתיבה עם עיפרון על דף ולאחר מכן לצלם.';
 /* 29.11.26 (חן): [לילד, לילדה, הנחיה לבודקת]. רקע מנטה = להקריא, רקע ורוד = לבודקת בלבד */
 const EXS = {
-  t1: ['שמעתי שאתה יודע לכתוב את השם שלך. זה נכון? אני רוצה לראות!', 'שמעתי שאת יודעת לכתוב את השם שלך. זה נכון? אני רוצה לראות!', EXT],
-  t2: ['עכשיו אגיד לך מילה, ואתה תכתוב אותה כמו שאתה שומע. נתחיל מהצליל הראשון.', 'עכשיו אגיד לך מילה, ואת תכתבי אותה כמו שאת שומעת. נתחיל מהצליל הראשון.', EXT],
-  t3: ['בוא נראה מה אתה כבר יודע במספרים. נספור יחד, ואז יהיו לי כמה משימות בשבילך.', 'בואי נראה מה את כבר יודעת במספרים. נספור יחד, ואז יהיו לי כמה משימות בשבילך.'],
-  lw: ['אגיד לך אות, ואתה תכתוב אותה. אם אין לך זיכרון ממנה, זה בסדר גמור, פשוט נמשיך.', 'אגיד לך אות, ואת תכתבי אותה. אם אין לך זיכרון ממנה, זה בסדר גמור, פשוט נמשיך.', EXT],
-  ln: ['עכשיו אראה לך אותיות, ואתה תגיד לי איך קוראים לכל אחת.', 'עכשיו אראה לך אותיות, ואת תגידי לי איך קוראים לכל אחת.'],
-  lp: ['אגיד שם של אות, ואתה תצביע על האות הנכונה.', 'אגיד שם של אות, ואת תצביעי על האות הנכונה.'],
-  t4: ['עכשיו נלמד יחד משהו חדש. אסביר לך, ואז תנסה בעצמך.', 'עכשיו נלמד יחד משהו חדש. אסביר לך, ואז תנסי בעצמך.'],
-  vault: ['הגיע הרגע! תקיש את הקוד על הכספת, ונראה מה מחכה בפנים.', 'הגיע הרגע! תקישי את הקוד על הכספת, ונראה מה מחכה בפנים.']
+  t1: ['שמעתי שאתם יודעים לכתוב את השם שלכם. זה נכון? אני רוצה לראות!', EXT],
+  t2: ['עכשיו אגיד לכם מילה, ואתם תכתבו אותה כמו שאתם שומעים. נתחיל מהצליל הראשון.', EXT],
+  lw: ['אגיד לכם אות, ואתם תכתבו אותה. אם אין לכם זיכרון ממנה, זה בסדר גמור, פשוט נמשיך.', EXT],
+  ln: ['עכשיו אראה לכם אותיות, ואתם תגידו לי איך קוראים לכל אחת.'],
+  lp: ['אגיד שם של אות, ואתם תצביעו על האות הנכונה.'],
+  t4: ['עכשיו נלמד יחד משהו חדש. אסביר לכם, ואז תנסו בעצמכם.'],
+  vault: ['הגיע הרגע! הקישו את הקוד על הכספת, ונראה מה מחכה בפנים.']
 };
 /* בלי מין ידוע: צורה כפולה */
 const SAYBOTH = { 'אתה': 'את/ה', 'שאתה': 'שאת/ה', 'ואתה': 'ואת/ה' };
@@ -1594,7 +1616,7 @@ const sayG = (m, a, b) => {
 };
 function examBox(m, key) {
   const t = EXS[key]; if (!t) return '';
-  return `<div class="exbox noprint"><div class="exh">להקריא לילד/ה</div><div class="exq">${esc(sayG(m, t[0], t[1]))}</div>${t[2] ? `<div class="exn"><b>לבודקת, לא להקריא:</b> ${esc(t[2])}</div>` : ''}</div>`;
+  return `<div class="exbox noprint"><div class="exh">להקריא</div><div class="exq">${esc(t[0])}</div>${t[1] ? `<div class="exn"><b>לבודקת, לא להקריא:</b> ${esc(t[1])}</div>` : ''}</div>`;
 }
 /* סיפור הפתיחה, בשני חלקים */
 let STORY = {};
@@ -1603,15 +1625,15 @@ function storySlide(m) {
   ensureVault(m);
   const n = TK(m).length, part = STORY[m.id] || 1;
   const chest = `<div class="chestzoom"><img src="img/chest-closed.png" alt="תיבת האוצר"><div class="czcode" dir="ltr">${TK(m).map(() => '<span>?</span>').join('')}</div><div class="czlbl">הקוד הסודי</div></div>`;
-  const ready = sayG(m, 'אתה מוכן להרפתקה?', 'את מוכנה להרפתקה?');
+  const ready = 'אתם מוכנים להרפתקה?';
   const text = part === 1
     ? `<b>${esc(ready)}</b> במשחק הזה אנחנו נעזור ${HERO_TO[heroOf(m)]} להגיע לכספת. הכספת נראית כמו תיבת אוצר, וצריך קוד כדי לפתוח אותה.`
-    : `כדי לפתוח את הכספת נצטרך לבצע ${n} משימות ולהשיג ${n} ספרות, ובסוף הכספת תיפתח ותחכה לך הפתעה. <b>נתחיל?</b>`;
+    : `כדי לפתוח את הכספת נצטרך לבצע ${n} משימות ולהשיג ${n} ספרות, ובסוף הכספת תיפתח ותחכה לכם הפתעה. <b>נתחיל?</b>`;
   const heroes = [['girl', 'ילדה'], ['boy', 'ילד'], ['rabbit', 'ארנב'], ['dog', 'כלב']].map(x => `<button type="button" class="herob${heroOf(m) === x[0] ? ' on' : ''}" data-act="wzHero" data-v="${x[0]}" aria-pressed="${heroOf(m) === x[0]}"><img src="img/hero-${x[0]}.png" alt="">${x[1]}</button>`).join('');
   const extra = part === 1
     ? `<div class="note noexp noprint">לבודקת: לפני ההקראה הילד/ה בוחר/ת דמות להרפתקה.</div><div class="herorow noprint">${heroes}</div>`
     : '<div class="note noexp noprint">לבודקת: הקוד נקבע אוטומטית ומופיע בתפריט הצד. כל משימה נותנת ספרה אחת, ובסוף הילד/ה מקיש/ה את הקוד על תיבת האוצר.</div>';
-  return `<div class="card vaultintro story"><div class="stxt"><div class="exbox noprint"><div class="exh">להקריא לילד/ה</div><div class="exq">${text}</div></div>${extra}</div><div class="spic">${chest}<img class="shero" src="${heroImg(m)}" alt=""></div></div>`;
+  return `<div class="card vaultintro story"><div class="stxt"><div class="exbox noprint"><div class="exh">להקריא</div><div class="exq">${text}</div></div>${extra}</div><div class="spic">${chest}<img class="shero" src="${heroImg(m)}" alt=""></div></div>`;
 }
 function kidBar(m) {
   const tk = TK(m), done = m.wz.done || {}, got = tk.filter(k => done[k]).length, pct = Math.round(got / tk.length * 100);
@@ -1701,7 +1723,7 @@ function vaultScene(m, v, mode) {
   const N = TK(m).length, near = mode === 'near';
   const slots = Array.from({ length: N }, (_, i) => `<span class="vslot${i < v.input.length ? ' on' : ''}">${i < v.input.length ? v.input[i] : ''}</span>`).join('');
   const tk = TK(m), done = m.wz.done || {};
-  const hud = `<div class="vhud noprint"><div class="vhq">${esc(sayG(m, EXS.vault[0], EXS.vault[1]))}</div><div class="vdisp vdg" dir="ltr">${tk.map((k, i) => `<span class="vbox">${done[k] ? v.code[i] : ''}</span>`).join('')}</div></div>`;
+  const hud = `<div class="vhud noprint"><div class="vhq">${esc(EXS.vault[0])}</div><div class="vdisp vdg" dir="ltr">${tk.map((k, i) => `<span class="vbox">${done[k] ? v.code[i] : ''}</span>`).join('')}</div></div>`;
   const win = '<div class="vwinbox"><h2 class="vwin">זכית בהפתעה! כל הכבוד!</h2></div>';
   return `<div class="vscene chestscene${near ? '' : ' opened'}${v.bad ? ' bad' : ''}">${near ? hud : win}<div class="vbtns noprint"><button type="button" class="btn sm" data-act="wzBack">חזרה</button>${near ? '' : '<button type="button" class="btn solid vnext" data-act="wzNext">סיימנו, לסיכום</button>'}</div>
     <div class="chrow"><div class="chbox"><img class="chhero" src="${heroImg(m)}" alt=""><img class="chimg" src="img/chest-${near ? 'closed' : 'open'}.png" alt="תיבת האוצר"></div>
@@ -1789,7 +1811,7 @@ function sylSlide(m) {
     <p class="note noexp noprint">הילד/ה קורא/ת בקול את ההברה. מסמנים ✓ או ✗. אין צליל שגיאה, כי הילד/ה רואה את המסך. אפשר לדפדף קדימה ואחורה.</p>
     <div class="sylbig ${r === 1 ? 'ok' : r === 3 ? 'no' : ''}">${cur.t}</div>
     <div class="sylmeta noprint noexp">הברה ${sy.i + 1} מתוך ${n} · סימן: ${cur.sign}</div>
-    <div class="sylbtns noprint"><button type="button" class="syb no${r === 3 ? ' on' : ''}" data-act="wzSyMark" data-v="3" aria-label="לא נכון">✗</button><button type="button" class="syb ok${r === 1 ? ' on' : ''}" data-act="wzSyMark" data-v="1" aria-label="נכון">✓</button></div>
+    <div class="sylbtns noprint"><button type="button" class="syb no${r === 3 ? ' on' : ''}" data-act="wzSyMark" data-v="3" aria-label="לא נכון">◇</button><button type="button" class="syb ok${r === 1 ? ' on' : ''}" data-act="wzSyMark" data-v="1" aria-label="נכון">✓</button></div>
     <div class="row noprint" style="justify-content:center"><button type="button" class="btn" data-act="wzSyGo" data-d="-1">הקודמת</button><button type="button" class="btn" data-act="wzSyGo" data-d="1">הבאה</button></div>
     <div class="sylstrip noprint">${SEQ.map((s, i) => `<button type="button" class="sd${i === sy.i ? ' cur' : ''}${sy.r[i] === 1 ? ' ok' : sy.r[i] === 3 ? ' no' : ''}" data-act="wzSyJump" data-i="${i}" aria-label="הברה ${i + 1}"></button>`).join('')}</div></div>` + wnField(m, 'ksy');
 }
@@ -1821,7 +1843,7 @@ function sylAnalysis(m) {
 
 /* ===== שקופיות ===== */
 /* ===== כתיב פונטי: הילד/ה בוחר/ת איור, כותב/ת על לוח מחיק במסך מלא ===== */
-const PWK = [[1, '✓', 'כתב/ה באופן עצמאי'], [2, '◐', 'בתיווך'], [3, '✗', 'לא הצליח/ה']];
+const PWK = [[1, '✓', 'כתב/ה באופן עצמאי'], [2, '◐', 'בתיווך'], [3, '◇', 'לא הצליח/ה']];
 /* תוצאה והערה לכל מילה, לדפי הסיכום */
 function pwRes(m, i) {
   const t2 = m.t2 || {}, v = (t2.r || {})[i], n = ((t2.n || [])[i] || '').trim(), g = gnf(m), w = t2.lv ? LVL[t2.lv].w[i][0] : t2.w[i];
@@ -1839,7 +1861,7 @@ function pwSlide(m) {
   } else {
     const left = [0, 1, 2].filter(i => !t2.order.includes(i));
     const done = fin.length ? `<div class="pwdone noprint">${fin.map(i => `<button type="button" class="pwth" data-act="pwOpen" data-i="${i}">${pic(i, 'pic sm')}</button>`).join('')}</div>` : '';
-    if (left.length) h = `<div class="card pwpick"><h2>${fin.length ? 'איזו מילה תבחר/י עכשיו?' : 'איזו מילה תבחר/י לכתוב?'}</h2>
+    if (left.length) h = `<div class="card pwpick"><h2>${fin.length ? 'איזו מילה תבחרו עכשיו?' : 'איזו מילה תבחרו לכתוב?'}</h2>
       <div class="pwpics">${left.map(i => `<button type="button" class="pwp" data-act="pwPick" data-i="${i}" aria-label="איור ${i + 1}">${pic(i, 'pic huge')}</button>`).join('')}</div>${done}</div>`;
     else h = `<div class="card"><h2>כל הכבוד! סיימנו לכתוב שלוש מילים</h2>${done}</div>`;
     h += `<div class="card"></div>`;
@@ -1856,10 +1878,11 @@ function pwSlide(m) {
 /* ===== מסך סטטוס: איפה עצרנו, ספרות הכספת ומה הילד/ה כתב/ה בכל צעד ===== */
 const OVSTEPS = [['t1', 'כתיבת שם', 0, ['t1']], ['t2', 'כתיבה פונטית', 1, ['t2']], ['t3', 'חשבון', 2, ['t3']], ['let', 'אותיות: כתיבה, שיום וזיהוי', null, ['lw', 'ln', 'lp']], ['t4', 'פעילות 4: לומדים יחד משהו חדש', 3, ['t4']]];
 function ovDetail(m, k) {
-  const lines = (arr, pre) => arr.map((t, i) => { const p = pre + '.' + i, v = stv(m, p); return `<div class="ovsub"><b>${v ? esc(outL(m, p, v)) : '○'}</b> ${esc(t)}</div>`; }).join('');
+  const lines = (arr, pre) => arr.map((t, i) => { if (!t) return ''; const p = pre + '.' + i, v = stv(m, p); return `<div class="ovsub"><b>${v ? esc(outL(m, p, v)) : '○'}</b> ${esc(t)}</div>`; }).join('');
   const txt = (l, v) => v ? `<div class="ovsub"><b>${esc(l)}:</b> ${esc(v)}</div>` : '';
   if (k === 't1') return padOut(m, 't1.draw', 380) + lines(T1, 't1.c') + txt('אותיות בשם', m.t1 && m.t1.ask) + txt('בחירת צורת האותיות באופן עצמאי', m.t1 && m.t1.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', m.t1 && m.t1.note);
   if (k === 't2') { const t2 = m.t2 || {}; if (!t2.lv) return '<div class="note">עוד לא נבחרה רמה</div>'; return (t2.order || []).map(i => `<div class="ovsub">${picImg(LVL[t2.lv].w[i][1], 'pic sm', '')}${padOut(m, 't2.d.' + i, 230) || '<span class="note">עוד לא נכתב</span>'}<div>${pwRes(m, i)}</div></div>`).join('') + txt('בחירת צורת האותיות באופן עצמאי', t2.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', t2.note); }
+  if (k === 't3' && m.t3 && (m.t3.ex || []).length) return padOut(m, 't3.ex', 220) + padOut(m, 't3.ex2', 220) + lines(T3, 't3.c');
   if (k === 't3') return lines(T3, 't3.c') + txt('הערות', m.t3 && m.t3.note);
   if (k === 'let') { const lt = m.lt; if (!lt) return '<div class="note">עוד לא התחלנו</div>'; const mk = v => SYMX[v] || '○'; return lt.L.map(l => `<div class="ovsub"><span class="lbig">${l}</span><span>כתיבה ${mk(lt.wr[l])} · שיום ${lt.wr[l] === 1 && !lt.nm[l] ? '—' : mk(lt.nm[l])} · זיהוי ${lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : ((lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : '○')}</span>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join(''); }
   if (k === 't4') return txt('מה לימדנו', m.t4 && m.t4.q) + lines(T4, 't4.c') + txt('איך הגיב/ה', m.t4 && m.t4.how);
@@ -1910,12 +1933,12 @@ function wizScreen(m) {
     const lt = ensureLt(m);
     body = `<div class="card"><div class="panel"><h3><span class="num n1">✓</span>כתיבת האותיות: מה הילד/ה כתב/ה</h3>
       <div class="note noexp">אפשר לתקן סימון של כל אות, או לחזור ולכתוב אותה שוב אם משהו חסר.</div>
-      <div class="lrgrid">${lt.L.map((l, i) => `<div class="lrc"><div class="lrh"><span class="lwchip">האות ${l}</span></div>${padOut(m, 'lt.d.' + l, 500) || '<div class="pimg empty">עוד לא נכתב</div>'}${mkRow(lt.wr[l] || 0, 'wzMark', 'data-l="' + l + '"')}<button type="button" class="btn sm quiet" data-act="wzLedit" data-i="${i}">כתיבה מחדש או השלמה</button></div>`).join('')}</div></div></div>` + stCard('היגדים לסימון: אותיות', LTX, 'lt.x', m);
+      <div class="lrgrid">${lt.L.map((l, i) => `<div class="lrc"><div class="lrh"><span class="lwchip">האות ${l}</span></div>${padOut(m, 'lt.d.' + l, 500) || '<div class="pimg empty">עוד לא נכתב</div>'}${mkRow(lt.wr[l] || 0, 'wzMark', 'data-l="' + l + '"')}${ltNote(m, l)}<button type="button" class="btn sm quiet" data-act="wzLedit" data-i="${i}">כתיבה מחדש או השלמה</button></div>`).join('')}</div></div></div>` + stCard('היגדים לסימון: אותיות', LTX, 'lt.x', m);
     ctl = wizControls(m, { back: 'wzLrevBack', next: 'wzLfin', nextLabel: 'לשקופית הבאה' });
   } else if (key === 'lw' && !ensureLt(m).nofs) {
     const lt = ensureLt(m), n = lt.i, l = lt.L[n], cur = lt.wr[l] || 0, last = n >= lt.L.length - 1;
     body = `<div class="pwfull lwfull noprint"><div class="pwside lwside"><div class="lwn">אות ${n + 1} מתוך ${lt.L.length}</div><button class="btn mint sm" type="button" data-act="wzSay" data-kind="w" data-l="${l}">השמעה: כתבו את האות</button><div class="lwchip">לבוחנת: ${l} (${esc(stripNik(window.HenVoice ? HenVoice.letterName(l) : l))})</div></div>
-      <div class="pwboard">${pad('lt.d.' + l, pwH(175), '')}${mkRow(cur, 'wzMark', 'data-l="' + l + '"')}${cur ? '' : '<div class="lwhint">סמני איך היה כדי להמשיך לאות הבאה</div>'}<div class="pwbtns"><button type="button" class="btn sm erb${ERASE['lt.d.' + l] ? ' on' : ''}" data-act="erase" data-d="lt.d.${l}">מחק</button><button type="button" class="btn sm quiet" data-act="clr" data-d="lt.d.${l}">נקי הכול</button><button type="button" class="btn sm quiet" data-act="wzLback">חזרה</button><button type="button" class="btn sm danger" data-act="wzLskip">דלג, הילד/ה לא מעוניין/ת להמשיך</button><button type="button" class="btn solid" data-act="wzLnext"${cur ? '' : ' disabled'}>${last ? 'לסיכום האותיות' : 'האות הבאה'}</button><button type="button" class="btn sm quiet" data-act="wzLfs">יציאה מהמסך המלא</button></div></div></div>`;
+      <div class="pwboard">${pad('lt.d.' + l, pwH(175), '')}${ltNote(m, l)}${mkRow(cur, 'wzMark', 'data-l="' + l + '"')}${cur ? '' : '<div class="lwhint">סמני איך היה כדי להמשיך לאות הבאה</div>'}<div class="pwbtns"><button type="button" class="btn sm erb${ERASE['lt.d.' + l] ? ' on' : ''}" data-act="erase" data-d="lt.d.${l}">מחק</button><button type="button" class="btn sm quiet" data-act="clr" data-d="lt.d.${l}">נקי הכול</button><button type="button" class="btn sm quiet" data-act="wzLback">חזרה</button><button type="button" class="btn sm quiet" data-act="wzLskip">דלג, הילד/ה לא מעוניין/ת להמשיך</button><button type="button" class="btn solid" data-act="wzLnext"${cur ? '' : ' disabled'}>${last ? 'לסיכום האותיות' : 'האות הבאה'}</button><button type="button" class="btn sm quiet" data-act="wzLfs">יציאה מהמסך המלא</button></div></div></div>`;
     ctl = '';
   } else if (key === 'lw') {
     const lt = ensureLt(m), n = lt.i, l = lt.L[n], cur = lt.wr[l] || 0;
@@ -1928,9 +1951,9 @@ function wizScreen(m) {
   } else if (key === 'ln') {
     const lt = ensureLt(m), need = lNeedN(lt);
     body = need.length ? `<div class="card"><div class="panel"><h3><span class="num n2">2</span>שיום: איך קוראים לאות?</h3>
-      <div class="note">${lt.all ? 'כל האותיות.' : 'האותיות שלא הצליח/ה לכתוב.'} מראים לילד/ה את האותיות ושואלים: "אילו אותיות אתה רואה כאן?". לכל אות מסמנים אם נקראה בשמה. אם הכול נקרא נכון, אין צורך בשלב הזיהוי.</div>
+      <div class="note">${lt.all ? 'כל האותיות.' : 'האותיות שלא הצליח/ה לכתוב.'} מראים לילד/ה את האותיות ושואלים: "אילו אותיות אתם רואים כאן?". לכל אות מסמנים אם נקראה בשמה. אם הכול נקרא נכון, אין צורך בשלב הזיהוי.</div>
       <div class="row"><button class="btn mint" type="button" data-act="wzSay" data-kind="n" data-l="">השמעת השאלה</button></div>
-      <div class="lngrid">${need.map(l => `<div class="lnc"><div class="lbig2">${l}</div>${mkRow(lt.nm[l] || 0, 'wzNm', 'data-l="' + l + '"', MKN)}</div>`).join('')}</div></div></div>` + wnField(m, 'ln')
+      <div class="lngrid">${need.map(l => `<div class="lnc"><div class="lbig2">${l}</div>${mkRow(lt.nm[l] || 0, 'wzNm', 'data-l="' + l + '"', MKN)}${ltNote(m, l)}</div>`).join('')}</div></div></div>` + wnField(m, 'ln')
       : `<div class="card"><div class="panel"><h3><span class="num n2">2</span>שיום</h3><div class="note">הילד/ה כתב/ה את כל האותיות נכון, ולכן אין צורך לבדוק שיום וזיהוי.</div><div class="row"><button class="btn quiet" type="button" data-act="wzLall">בכל זאת לבדוק שיום וזיהוי של כל האותיות</button></div></div></div>`;
   } else if (key === 'lp') {
     const lt = ensureLt(m); lpSync(lt);
@@ -2022,18 +2045,19 @@ const CH = {
   't1.c.9': { o: ['מתאים', 'גדול מדי', 'קטן מדי'], ok: 'גודל אותיות מתאים' },
   't1.c.10': { o: ['גודל אחיד', 'גודל לא אחיד'], ok: 'גודל אותיות אחיד' }
 };
-const outL = (m, p, v) => CH[p] ? CH[p].o[v - 1] || '' : v === 3 ? gnf(m)('התקשה', 'התקשתה') : LV4[v - 1] || '';
-const trkBtns = (p, m, labels) => labels.map((x, i) => `<button type="button" class="trk${stv(m, p) === i + 1 ? ' on v' + (CH[p] && i ? 3 : i + 1) : ''}" data-act="wzTri" data-p="${p}" data-v="${i + 1}" aria-pressed="${stv(m, p) === i + 1}">${esc(x)}</button>`).join('');
+const NT = 5;   /* "לא נבדק" */
+const outL = (m, p, v) => v === NT ? 'לא נבדק' : CH[p] ? CH[p].o[v - 1] || '' : v === 3 ? gnf(m)('התקשה', 'התקשתה') : LV4[v - 1] || '';
+const trkBtns = (p, m, labels) => labels.map((x, i) => [x, i + 1]).concat([['לא נבדק', NT]]).map(([x, v]) => `<button type="button" class="trk${stv(m, p) === v ? ' on v' + (v === NT ? 5 : CH[p] && v > 1 ? 3 : v) : ''}" data-act="wzTri" data-p="${p}" data-v="${v}" aria-pressed="${stv(m, p) === v}">${esc(x)}</button>`).join('');
 const tri = (p, t, m) => CH[p]
   ? `<div class="tri chq"><span class="trl">${esc(t)}</span><span class="trb">${trkBtns(p, m, CH[p].o)}</span></div>`
   : `<div class="tri lrow"><span class="trl">${esc(t)}</span><span class="trb">${trkBtns(p, m, [1, 2, 3, 4].map(v => outL(m, p, v)))}</span></div>`;
-const ltable = (m, rows) => `<div class="tris ltable"><div class="lhead" aria-hidden="true"><span></span>${[1, 2, 3, 4].map(v => `<span>${esc(outL(m, '', v))}</span>`).join('')}</div>${rows.join('')}</div>`;
-const triList = (list, prefix, m) => ltable(m, list.map((t, i) => tri(prefix + '.' + i, t, m)));
+const ltable = (m, rows) => `<div class="tris ltable"><div class="lhead" aria-hidden="true"><span></span>${[1, 2, 3, 4, 5].map(v => `<span>${esc(outL(m, '', v))}</span>`).join('')}</div>${rows.join('')}</div>`;
+const triList = (list, prefix, m) => ltable(m, list.map((t, i) => t ? tri(prefix + '.' + i, t, m) : ''));
 /* 29.11.26 (חן): בכתיבת השם כתוב מה להגיד לילד. קודם שיום, ורק אם לא הצליח, זיהוי. השאלה והתשובות באותה מסגרת */
 function t1Ask(m) {
   const named = stv(m, 't1.c.1'), letters = [...new Set(String(m.name || '').replace(/[^א-ת]/g, ''))].join(' ');
   const box = (say, tip, path, label) => `<div class="qbox"><div class="say">${esc(say)}</div>${tip ? `<div class="note">${tip}</div>` : ''}${tri(path, label, m)}</div>`;
-  return `<div class="qboxes">${box(sayG(m, 'אילו אותיות אתה רואה בשם שלך?', 'אילו אותיות את רואה בשם שלך?'), named === 1 ? 'מעולה! אפשר להמשיך.' : 'לבודקת: אם בהחלט, מעולה. אם לא, תופיע כאן שאלת זיהוי.', 't1.c.1', T1[1])}${named > 1 || stv(m, 't1.c.0') ? box('איפה האות...? איפה האות...?', 'לבודקת: שאלי על כל אות בנפרד.' + (letters ? ' האותיות בשם: ' + esc(letters) : ''), 't1.c.0', T1[0]) : ''}</div>`;
+  return `<div class="qboxes">${box('אילו אותיות אתם רואים בשם שלכם?', named === 1 ? 'מעולה! אפשר להמשיך.' : 'לבודקת: אם בהחלט, מעולה. אם לא, תופיע כאן שאלת זיהוי.', 't1.c.1', T1[1])}${named > 1 || stv(m, 't1.c.0') ? box('איפה האות...? איפה האות...?', 'לבודקת: שאלי על כל אות בנפרד.' + (letters ? ' האותיות בשם: ' + esc(letters) : ''), 't1.c.0', T1[0]) : ''}</div>`;
 }
 const stCard = (title, list, prefix, m) => `<div class="card noprint"><div class="panel"><h3>${esc(title)}</h3>${triList(list, prefix, m)}</div></div>`;
 const BEH = [['סקרן', 'סקרנית'], ['מתוק', 'מתוקה'], ['חייכן', 'חייכנית'], ['נבון', 'נבונה'], ['תזזיתי', 'תזזיתית'], ['דעתן', 'דעתנית'], ['משתף פעולה', 'משתפת פעולה'], ['אוהב ללמוד', 'אוהבת ללמוד'], ['מתאמץ', 'מתאמצת'], ['מתקשה להתמיד', 'מתקשה להתמיד'], ['נמנע מאתגרים', 'נמנעת מאתגרים'], ['מודע לקשייו', 'מודעת לקשייה']];
@@ -2048,12 +2072,12 @@ function openPara(m) {
 const openParaHtml = m => { const t = openPara(m); return t ? `<div class="rsec openp"><p>${esc(t)}</p></div>` : ''; };
 const behCard = m => `<div class="card noprint"><div class="panel"><h3>איך ${esc(m.name || 'הילד/ה')} היה/הייתה במפגש</h3><p class="note">הסימונים נכנסים לפסקת הפתיחה של הדוח. ${esc(m.name || 'הילד/ה')} ${gnf(m)('ילד', 'ילדה')}:</p><div class="chips">${BEH.map((x, i) => `<button type="button" class="wc${m.beh && m.beh[i] ? ' on' : ''}" data-act="wzBeh" data-i="${i}">${esc(behLabel(m, i))}</button>`).join('')}</div>${openPara(m) ? `<div class="note" style="margin-top:6px"><b>בפתיח:</b> ${esc(openPara(m))}</div>` : ''}</div></div>`;
 function stmtOut(m, list, prefix) {
-  const o = list.map((t, i) => { const p = prefix + '.' + i, v = stv(m, p); return v ? `<li><span>${esc(t)}</span><b class="${v === 1 ? 'g' : v === 2 && !CH[p] ? 'h' : 'x'}">${outL(m, prefix + '.' + i, v)}</b></li>` : ''; }).filter(Boolean);
+  const o = list.map((t, i) => { const p = prefix + '.' + i, v = t ? stv(m, p) : 0; return v ? `<li><span>${esc(t)}</span><b class="${v === NT ? '' : v === 1 ? 'g' : v === 2 && !CH[p] ? 'h' : 'x'}">${outL(m, prefix + '.' + i, v)}</b></li>` : ''; }).filter(Boolean);
   return o.length ? `<ul class="stl">${o.join('')}</ul>` : '';
 }
 function collectStmts(m) {
   const ok = [], help = [];
-  [['t1.c', T1], ['t2.x', T2X], ['kread.x', KRX], ['t3.c', T3], ['lt.x', LTX], ['t4.c', T4]].forEach(([pre, L]) => L.forEach((t, i) => { const p = pre + '.' + i, v = stv(m, p); if (v === 1) ok.push(CH[p] ? CH[p].ok : t); else if (v) help.push(CH[p] ? t + ' (' + outL(m, p, v) + ')' : t); }));
+  [['t1.c', T1], ['t2.x', T2X], ['kread.x', KRX], ['t3.c', T3], ['lt.x', LTX], ['t4.c', T4]].forEach(([pre, L]) => L.forEach((t, i) => { const p = pre + '.' + i, v = t ? stv(m, p) : 0; if (v === 1) ok.push(CH[p] ? CH[p].ok : t); else if (v && v !== NT) help.push(CH[p] ? t + ' (' + outL(m, p, v) + ')' : t); }));
   const lt = m.lt; if (lt) { const w1 = lt.L.filter(l => lt.wr[l] === 1), wo = lt.L.filter(l => lt.wr[l] > 1); if (w1.length) ok.push('כותב מההכתבה את האותיות ' + w1.join(' ')); if (wo.length) help.push('כתיבת האותיות ' + wo.join(' ')); }
   return { ok, help };
 }
@@ -2076,7 +2100,7 @@ function reportHtml(m) {
   const lt = m.lt, w = m.wz || {}, t2 = m.t2 || { w: [] };
   const lets = a => (a.length > 1 ? 'את האותיות ' : 'את האות ') + a.join(' ');
   const outc = (v, p) => outL(m, p, v);
-  const sl = (list, prefix) => list.map((t, i) => { const v = stv(m, prefix + '.' + i); return v ? t + ': ' + outc(v, prefix + '.' + i) : ''; });
+  const sl = (list, prefix) => list.map((t, i) => { const v = stv(m, prefix + '.' + i); return v && t ? t + ': ' + outc(v, prefix + '.' + i) : ''; });
   const wr = n => lt ? lt.L.filter(l => lt.wr[l] === n) : [], nm = n => lt ? lt.L.filter(l => lt.nm[l] === n) : [], pt = n => lt ? lt.L.filter(l => lt.pt[l] === n) : [];
   const letters = () => {
     if (!lt) return [];
@@ -2090,6 +2114,7 @@ function reportHtml(m) {
     if (n3.length) o.push('לא ' + GN('שיים', 'שיימה') + ' ' + lets(n3));
     if (p1.length) o.push(GN('זיהה', 'זיהתה') + ' בהצבעה ' + lets(p1));
     if (p3.length) o.push('לא ' + GN('זיהה', 'זיהתה') + ' ' + lets(p3));
+    lt.L.forEach(l => { const n = ((lt.nt || {})[l] || '').trim(); if (n) o.push('הערה לאות ' + l + ': ' + n); });
     return o.concat(sl(LTX, 'lt.x'));
   };
   const nt = (label, v) => (v && String(v).trim()) ? label + ': ' + String(v).trim() : '';
@@ -2115,6 +2140,7 @@ function reportHtml(m) {
     const [a1, b1] = checks(T1, 't1.c', m), [a3] = checks(T3, 't3.c', m), [a4] = checks(T4, 't4.c', m);
     secs.push(sec('כתיבת שם', sl(T1, 't1.c')));
     secs.push(sec('כתיבה פונטית' + (t2.lv ? ', ' + LVL[t2.lv].t : ''), phon()));
+    if (padOut(m, 't3.ex', 220) || padOut(m, 't3.ex2', 220)) secs.push('<div class="rsec"><h3>התרגיל שנכתב</h3>' + padOut(m, 't3.ex', 220) + padOut(m, 't3.ex2', 220) + '</div>');
     secs.push(sec('חשבון', sl(T3, 't3.c').concat([getP(m, 't3.no10') ? 'לא ' + GN('הצליח', 'הצליחה') + ' בחיבור עד 10, ולכן ניתן תרגיל חשבון עד 5' : ''])));
     secs.push(sec('אותיות: כתיבה בהכתבה, שיום והצבעה', letters()));
     secs.push(sec('למידה חדשה בזמן אמת' + (m.t4 && m.t4.q ? ' (' + m.t4.q + ')' : ''), sl(T4, 't4.c')));
@@ -2149,7 +2175,7 @@ function summaryHtml(m) {
   const stCls = v => v === 1 ? 'g' : v === 2 ? 'h' : v === 3 ? 'x' : '';
   const recs = (m.s && m.s.r ? SR.filter((x, i) => m.s.r[i]) : []);
   const doneN = TASKKEYS.filter(k => (w.done || {})[k]).length;
-  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div><div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
+  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div>${((lt.nt || {})[l] || '').trim() ? `<div class="lline">${esc(lt.nt[l])}</div>` : ''}<div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
   return `<div class="sheet sumsheet" id="sheet">
   <div class="title">נספח: כל המשימות שהילד/ה ביצע/ה</div>
   <div class="sub">מיפוי מגן חובה ועד אמצע כיתה א׳ · חן קלימיאן, לדבר עם ילדים</div>
@@ -2161,7 +2187,7 @@ function summaryHtml(m) {
     <div class="panel"><h3><span class="num n4">1</span>חומר חדש בזמן אמת</h3>${txt('מה לימדנו', m.t4 && m.t4.q)}${two(T4, 't4.c')}${txt('איך הגיב/ה', m.t4 && m.t4.how)}</div>
     <div class="panel"><h3><span class="num n1">2</span>כתיבת שם</h3>${padOut(m, 't1.draw', 380)}${two(T1, 't1.c')}${txt('אותיות בשם', m.t1 && m.t1.ask)}${txt('בחירת צורת האותיות באופן עצמאי', m.t1 && m.t1.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', m.t1 && m.t1.note)}</div>
     <div class="panel"><h3><span class="num n2">3</span>כתיבה פונטית${t2.lv ? ' · ' + LVL[t2.lv].t : ''}</h3>${(t2.order && t2.order.length ? t2.order : [0, 1, 2]).map(i => t2.w[i] ? `<div class="sline">${t2.lv ? picImg(LVL[t2.lv].w[i][1], "pic sm", "") : ""} ${pwRes(m, i)}</div>${padOut(m, 't2.d.' + i, 230)}` : '').join('')}${txt('בחירת צורת האותיות באופן עצמאי', t2.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', t2.note)}</div>
-    <div class="panel"><h3><span class="num n3">4</span>חשבון</h3>${two(T3, 't3.c')}${txt('הערות', m.t3 && m.t3.note)}</div>
+    <div class="panel"><h3><span class="num n3">4</span>חשבון</h3>${padOut(m, 't3.ex', 220)}${padOut(m, 't3.ex2', 220)}${two(T3, 't3.c')}${txt('הערות', m.t3 && m.t3.note)}</div>
   </div>
   <div class="panel"><h3>אותיות: כתיבה בהכתבה, שם האות והצבעה</h3>${lres}</div>
   ${notes ? `<div class="panel"><h3>הערות שנכתבו תוך כדי</h3>${notes}</div>` : ''}
@@ -2177,7 +2203,7 @@ function summaryKb(m) {
   const doneN = KTASKS.filter(k => (w.done || {})[k]).length, an = sylAnalysis(m);
   const stCls = v => v === 1 ? 'g' : v === 2 ? 'h' : v === 3 ? 'x' : '';
   const list = (key, L) => `<div class="nwlist one">${L.map((wd, i) => `<div class="nwr"><span class="nwt">${wd}</span><b class="c${g(key + i)}">${sym(g(key + i))}</b><span>${esc((m[key] || [])[i] || '')}</span></div>`).join('')}</div>`;
-  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div><div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
+  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div>${((lt.nt || {})[l] || '').trim() ? `<div class="lline">${esc(lt.nt[l])}</div>` : ''}<div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
   const sylT = `<table class="smat"><thead><tr><th>סימן</th><th>הברה</th><th>תוצאה</th></tr></thead><tbody>${an.rows.map(x => `<tr><td class="sg">${x.s.sign}</td><td><span class="syt">${x.s.t}</span></td><td class="cc ${x.v === 1 ? 'cons' : x.v === 3 ? 'fail' : 'none'}">${x.v === 1 ? '✓' : x.v === 3 ? '✗' : '○'}</td></tr>`).join('')}</tbody></table>`;
   const bd = m.bd.rows.map((r, i) => `<div class="bdsum"><div class="bdsl">${emo('img/bd-' + r.k + '.png', 'bdi sm', bdOf(r.k)[2])}<b>${bdOf(r.k)[1]}</b> ${r.ok ? '<span class="g">✓ תקין</span>' : ''}</div>${padOut(m, 'bd.d.' + i, 220)}${txt('הערות', r.note)}</div>`).join('');
   const recs = (m.s && m.s.r ? SR.filter((x, i) => m.s.r[i]) : []);
@@ -2350,6 +2376,7 @@ function wzAct(a, b, m) {
   else if (a === 'wzLater') { (m.wz.later = m.wz.later || {})[cur()] = true; wzGo(m, m.wz.step + 1); toast('נחזור למשימה הזו לפני פתיחת הכספת'); }
   else if (a === 'wzRate') keep(() => { m[b.dataset.f] = b.dataset.v; });
   else if (a === 'wzTask' || a === 'wzGive') { if (m.kbv && a === 'wzTask') { const k = cur(); if ((k === 'k1' && !m.kr1) || (k === 'k2' && !kbPath(m).letters && !m.kr2)) { toast('סמני קודם איך היה לילד/ה, כדי שנדע מה המשימה הבאה'); return; } } if (a === 'wzGive') (m.wz.forced = m.wz.forced || {})[cur()] = true; markDone(); const k = cur(); touch(m, 'map:' + m.id); renderMap(); showDigit(m, TK(m).indexOf(k),() => showTaskNote(m, k, () => wzGo(m, m.wz.step + 1))); }
+  else if (a === 'wzNo10') keep(() => { m.t3.no10 = m.t3.no10 ? 0 : 1; });
   else if (a === 'wzBack') wzGo(m, m.wz.step - 1);
   else if (a === 'wzGoto') { WZ_NAV = false; wzGo(m, +b.dataset.i); }
   else if (a === 'wzMenu') { WZ_NAV = !WZ_NAV; const n = document.querySelector('.wznav'); if (n) n.classList.toggle('open', WZ_NAV); }
@@ -2491,7 +2518,7 @@ load();
 render();
 if (localStorage.getItem(TOK)) { $('acct').firstElementChild && ($('acct').firstElementChild.textContent = 'מתחברת...'); cloudLoad(); }
 </script>
-<link rel="stylesheet" href="adventure.css?v=12">
-<script src="adventure.js?v=12"></script>
+<link rel="stylesheet" href="adventure.css?v=15">
+<script src="adventure.js?v=15"></script>
 </body>
 </html>
