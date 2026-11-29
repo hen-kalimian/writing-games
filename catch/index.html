@@ -21,16 +21,18 @@ html,body{height:100%;overflow:hidden;background:var(--sky);font-family:Rubik,Ar
 @keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--sky) url(img/sky.jpg) left bottom/cover no-repeat;cursor:grab}
 #stage img{pointer-events:none;-webkit-user-drag:none}
-.cloud{position:absolute;top:0;z-index:6;animation:drift 7s ease-in-out infinite alternate}
+.cloud{position:absolute;top:0;z-index:1;opacity:.5;filter:saturate(.55) brightness(1.1);pointer-events:none;animation:drift 7s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translateX(18px)}}
 .fl{position:absolute;left:0;top:0;z-index:5;will-change:transform}
+.fl>*{animation:born .5s ease-out}
+@keyframes born{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
 .fl .petal{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .disc{position:absolute;left:20%;top:20%;width:60%;height:60%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(184,35,107,.18);overflow:hidden}
 .disc img{width:78%;height:78%;border-radius:22%;object-fit:contain}
 #hero{position:absolute;left:0;bottom:0;z-index:3;will-change:transform}
 #hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-#sackmark{position:absolute;display:flex;align-items:center;justify-content:center;gap:5%;direction:rtl}
-#sackmark i{display:block;aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid var(--fux);transition:transform .2s,background .2s}
+#sackmark{position:absolute;display:flex;align-items:center;justify-content:center;gap:2px;direction:rtl}
+#sackmark i{display:block;flex:none;aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid var(--fux);transition:transform .2s,background .2s}
 #sackmark i.lit{background:var(--fux);transform:scale(1.22)}
 #sackmark b{font-weight:800;color:var(--deep);line-height:1}
 #sackmark img{width:70%;height:90%;object-fit:contain}
@@ -73,7 +75,7 @@ html,body{height:100%;overflow:hidden;background:var(--sky);font-family:Rubik,Ar
 <div id="endc"><div id="endt"></div><div id="scene"></div><button id="again" type="button">לשחק שוב</button></div>
 <script src="../ios-audio.js"></script>
 <script src="../hen-voice.js"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 <script src="../end-fs.js"></script>
 <script src="../first-ins.js"></script>
 </body>

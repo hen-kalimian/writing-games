@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id) };
   var stage = $('stage'), hero = $('hero'), heroImg = hero.querySelector('img');
   var L, CH, chars, ch, got = [], state = 'wait', muted = false, AC = null;
-  var W = 0, H = 0, hw = 0, hh = 0, x = 0, tx = 0, fs = 90, items = [], last = 0, spawnT = 0, keys = {}, lastX = -1, clouds = [], wrongRun = 0, bagY = [], bagN = [], flowerI = 0;
+  var W = 0, H = 0, hw = 0, hh = 0, x = 0, tx = 0, fs = 90, items = [], last = 0, spawnT = 0, keys = {}, lastX = -1, clouds = [], wrongRun = 0, bagY = [], bagN = [], flowerI = 0, hold = 0;
 
   /* קול: ההקלטה של חן, ואם אין, קול זמני. בתור, כדי שהקלטה לא תיקטע */
   function key(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 } return ('0000000' + h.toString(16)).slice(-8) }
@@ -38,7 +38,7 @@
 
   function size() {
     W = stage.clientWidth; H = stage.clientHeight; if (!ch) return;
-    hh = Math.max(150, Math.min(H * .52, 330, W * .62 / ch.r)) / 2; hw = hh * ch.r; /* חן 29.11.26: הדמות קטנה פי שתיים */
+    hh = Math.round(Math.max(136, Math.min(H * .3, 185))); hw = hh * ch.r; /* חן 29.11.26: דמות קטנה, ושק קטן ביחס אליה */
     fs = Math.round(Math.max(74, Math.min(W * .24, H * .21, 128)));
     hero.style.width = hw + 'px'; hero.style.height = hh + 'px'; $('al').style.bottom = $('ar').style.bottom = (hh + 14) + 'px'; /* החצים מעל הדמות, שלא יסתירו אותה */
     /* עננים בראש המסך: הפרחים יוצאים מתוכם */
@@ -47,10 +47,10 @@
     clouds.forEach(function (c, k) { c.x = W / nc * (k + .5); c.el.style.width = cw + 'px'; c.el.style.left = (c.x - cw / 2 - 6) + 'px'; c.el.style.top = (k % 2 ? 6 : -10) + 'px' });
     var m = $('sackmark'), s = ch.sack;
     m.style.left = s[0] * 100 + '%'; m.style.top = s[1] * 100 + '%'; m.style.width = s[2] * 100 + '%'; m.style.height = s[3] * 100 + '%';
-    var c = m.querySelectorAll('i'), d = Math.min(s[3] * hh * .95, s[2] * hw * .92 / Math.max(c.length, 1) - 5);
+    var c = m.querySelectorAll('i'), d = Math.min(s[3] * hh * .95, s[2] * hw * 1.4 / Math.max(c.length, 1) - 2);
     c.forEach(function (e) { e.style.width = e.style.height = d + 'px' });
     var b = m.querySelector('b'); if (b) b.style.fontSize = s[3] * hh * .85 + 'px';
-    var p = $('peek'); p.style.left = s[0] * 100 + '%'; p.style.width = s[2] * 100 + '%'; p.style.top = (ch.open - .055) * 100 + '%'; p.style.height = '12%';
+    var p = $('peek'); p.style.left = s[0] * 100 + '%'; p.style.width = s[2] * 100 + '%'; p.style.top = (ch.open - .025) * 100 + '%'; p.style.height = '6%';
     x = tx = x ? Math.max(hw / 2, Math.min(W - hw / 2, x)) : W / 2; place();
     items.forEach(function (f) { f.el.style.width = f.el.style.height = fs + 'px' });
   }
@@ -101,9 +101,11 @@
   function loop(ts) {
     if (state !== 'play') return;
     var dt = last ? Math.min(.05, (ts - last) / 1000) : .016; last = ts;
-    if (keys.l) tx -= W * .75 * dt; if (keys.r) tx += W * .75 * dt;
+    var dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+    hold = dir ? hold + dt : 0;
+    if (dir) tx += dir * (60 + Math.min(1, Math.max(0, hold - .12) / .8) * (Math.min(340, W * .55) - 60)) * dt;
     tx = Math.max(hw / 2, Math.min(W - hw / 2, tx));
-    x += (tx - x) * Math.min(1, dt * 16); place();
+    x += (tx - x) * (dir ? 1 : Math.min(1, dt * 14)); place();
     var openY = H - hh + ch.open * hh, speed = Math.max(40, (openY - fs * .2) / 5.2);
     spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = 2.3 }
     for (var i = items.length - 1; i >= 0; i--) {
@@ -111,7 +113,7 @@
       var sway = Math.sin(ts / 700 + f.ph) * 5;
       if (!f.done && py < openY && f.y >= openY) {
         f.done = true;
-        if (Math.abs(f.x + sway - x) < ch.sack[2] * hw / 2 + fs * .3) { items.splice(i, 1); f.ok ? good(f) : bad(f); if (state !== 'play') return; continue }
+        if (Math.abs(f.x + sway - x) < ch.sack[2] * hw / 2 + fs * .38) { items.splice(i, 1); f.ok ? good(f) : bad(f); if (state !== 'play') return; continue }
       }
       if (f.y > openY) f.el.style.opacity = Math.max(0, 1 - (f.y - openY) / (H - openY));
       if (f.y > H + fs / 2) { f.el.remove(); items.splice(i, 1); continue }
@@ -173,10 +175,11 @@
   stage.addEventListener('touchmove', function (e) { e.preventDefault() }, { passive: false });
   [['al', 'l'], ['ar', 'r']].forEach(function (a) {
     var b = $(a[0]);
-    b.addEventListener('pointerdown', function (e) { e.preventDefault(); keys[a[1]] = 1; tx += a[1] === 'l' ? -18 : 18 });
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); tx = x; keys[a[1]] = 1 });
+    b.addEventListener('contextmenu', function (e) { e.preventDefault() });
     ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { b.addEventListener(n, function () { keys[a[1]] = 0 }) });
   });
-  addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { keys.l = 1; e.preventDefault(); start() } if (e.key === 'ArrowRight') { keys.r = 1; e.preventDefault(); start() } });
+  addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') { if (!keys.l) tx = x; keys.l = 1; e.preventDefault(); start() } if (e.key === 'ArrowRight') { if (!keys.r) tx = x; keys.r = 1; e.preventDefault(); start() } });
   addEventListener('keyup', function (e) { if (e.key === 'ArrowLeft') keys.l = 0; if (e.key === 'ArrowRight') keys.r = 0 });
   addEventListener('blur', function () { keys = {}; drag = false });
   addEventListener('resize', size);
@@ -193,7 +196,7 @@
   window.__C = function () { return { state: state, got: got.length, x: x, W: W, H: H, openY: ch ? H - hh + ch.open * hh : 0, items: items.map(function (f) { return { x: f.x, y: f.y, ok: f.ok, w: f.d.w } }), ch: ch && ch.img } };
   window.__Cx = function (v) { tx = v };
 
-  fetch('levels.json?v=3').then(function (r) { return r.json() }).then(function (j) {
+  fetch('levels.json?v=4').then(function (r) { return r.json() }).then(function (j) {
     chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; $('ins').textContent = L.ins; fit(); newGame();
   });
 })();
