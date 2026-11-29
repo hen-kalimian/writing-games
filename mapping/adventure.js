@@ -148,6 +148,8 @@
     t2: { text: 'בואו נראה אם תצליחו לכתוב את המילים ולעזור לי להשיג את הספרה הבאה לכספת', fb: 'audio/t2.mp3', stage: true },
     t3: { text: 'אתם לא תאמינו מה מצאתי ביער! הקשיבו טוב לחידה ונראה אם תצליחו לפתור אותה', fb: 'audio/t3.mp3', stage: true }
 ,
+    k1: { text: 'בואו נראה אם תצליחו לכתוב את המילים ולעזור לי להשיג את הספרה הבאה לכספת', fb: 'audio/t2.mp3', stage: true },
+    read: { text: 'בואו נשמע אתכם קוראים, ותעזרו לי להשיג את הספרה הבאה לכספת', fb: 'audio/read.mp3', stage: true },
     last: { text: 'אתם אלופים, כמעט סיימתם, מוכנים למשימה האחרונה?', fb: 'audio/last.mp3', stage: true }
   };
   const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
@@ -159,7 +161,8 @@
     PLAYER.onended = PLAYER.onerror = null; PLAYER.src = s.fb; PLAYER.play().catch(() => {}); PLAYER.pause();   /* פתיחת הנגן בנגיעה עצמה, בשביל אייפון */
     if (window.HenVoice) HenVoice.url(s.text, s.fb, play); else play(s.fb);
   }
-  function heroSay(m, key) {
+  function heroSay(m, key, slide) {
+    const hk = slide || key;
     const s = SAY[key], root = document.querySelector('.wzmain'); if (!s || !root) return;
     const h = heroOf(m), bub = '<div class="advbub"><span>' + s.text + '</span><button type="button" class="advspk" aria-label="השמעה">' + SPK + '</button></div>';
     if (!s.stage) {
@@ -170,19 +173,19 @@
       const ex = root.querySelector('.exbox'); if (ex) ex.after(d); else root.prepend(d);
       return;
     }
-    const seen = (m.wz.hid || {})[key];
+    const seen = (m.wz.hid || {})[hk];
     if (!seen) {
       if (document.querySelector('.advstage2')) return;
       const o = document.createElement('div'); o.className = 'advstage2 noprint'; o.dataset.k = m.id + key;
       o.innerHTML = bub + '<img class="advbig" src="img/hero-' + h + '.png" alt=""><button type="button" class="btn solid advhide" disabled>הסתרת הדמות</button><div class="advwait">לבודקת: לחצי על הרמקול. אחרי שההנחיה נשמעה, הסתירי את הדמות ורק אז הקריאי.</div><button type="button" class="advback">חזרה</button>';
       const hide = o.querySelector('.advhide');
       o.querySelector('.advspk').addEventListener('click', () => speak(s, () => { hide.disabled = false; }));
-      hide.addEventListener('click', () => { if (PLAYER) PLAYER.pause(); (m.wz.hid = m.wz.hid || {})[key] = true; touch(m, 'map:' + m.id); o.remove(); renderMap(); deck(); });
+      hide.addEventListener('click', () => { if (PLAYER) PLAYER.pause(); (m.wz.hid = m.wz.hid || {})[hk] = true; touch(m, 'map:' + m.id); o.remove(); renderMap(); deck(); });
       o.querySelector('.advback').addEventListener('click', () => { o.remove(); wzGo(m, m.wz.step - 1); });
       (document.querySelector('.wzlayout') || document.body).appendChild(o);
     } else if (!root.querySelector('.advagain')) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm advagain noprint'; b.textContent = 'להשמיע שוב את הדמות';
-      b.addEventListener('click', () => { delete m.wz.hid[key]; renderMap(); deck(); });
+      b.addEventListener('click', () => { delete m.wz.hid[hk]; renderMap(); deck(); });
       root.prepend(b);
     }
   }
@@ -295,11 +298,11 @@
     if (m) certButton(m);
     if (m) sayMarks();
     document.querySelectorAll('.advstage2').forEach(o => { if (!m || o.dataset.k.indexOf(m.id) !== 0) o.remove(); });
-    if (m && key) heroSay(m, TK(m).length && key === TK(m)[TK(m).length - 1] ? 'last' : key);
+    if (m && key) heroSay(m, TK(m).length && key === TK(m)[TK(m).length - 1] ? 'last' : m.kind === 'kb' && (key === 'k2' || key === 'k3') ? (key === 'k2' && kbPath(m).letters ? '' : 'read') : key, key);
     climb(m, key);
     const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay')); if (wm) wm.classList.toggle('advt2', key === 't2');
-    { const wm1 = document.querySelector('.wzmain'); if (wm1) { wm1.classList.toggle('advone', !!(m && (key === 'fin' || key === 'ln' || key === 'lp' || (key === 'lw' && m.lt && m.lt.rev)))); wm1.dataset.k = key; } }
-    if (m && (key === 'fin' || key === 'ln' || key === 'lp' || (key === 'lw' && m.lt && m.lt.rev)) && deckOn()) {
+    { const wm1 = document.querySelector('.wzmain'); if (wm1) { wm1.classList.toggle('advone', !!(m && (key === 'fin' || key === 'ln' || key === 'lp' || key === 'k1' || key === 'k2' || key === 'k3' || key === 'k4' || (key === 'lw' && m.lt && m.lt.rev)))); wm1.dataset.k = key; } }
+    if (m && (key === 'fin' || key === 'ln' || key === 'lp' || key === 'k1' || key === 'k2' || key === 'k3' || key === 'k4' || (key === 'lw' && m.lt && m.lt.rev)) && deckOn()) {
       deckReset(); DK.key = ''; DK.sp = null; document.body.classList.add('deck'); document.body.classList.remove('deckpaged');
       if (budOn) budPlace(); return;
     }

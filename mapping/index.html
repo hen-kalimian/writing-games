@@ -849,7 +849,7 @@ function setP(o, p, v) { const ks = p.split('.'); const last = ks.pop(); const t
 /* ===================== טופס המיפוי ===================== */
 const T1 = ['מזהה אותיות בשם', 'משיים אותיות בשם', 'כותב את השם בעזרת תיווך', 'כותב את השם באופן עצמאי', 'אחיזה בעט או בעיפרון', 'כותב מימין לשמאל', 'האותיות בשם קריאות', 'בוחר את צורת האותיות באופן עצמאי', 'כתב היטב את האותיות', 'גודל האותיות', 'אחידות גודל האותיות'];
 const T2X = ['מזהה צליל פותח', 'מזהה צליל סוגר', 'מפרק מילה לצלילים בקול', 'מתאים אות לכל צליל', 'כותב אות לכל צליל שנשמע'];
-const KRX = ['מחבר צלילים למילה'];
+const KRX = ['מחבר צלילים למילה', 'קורא בדיוק', 'קורא בקצב שוטף', 'מתקן את עצמו תוך כדי קריאה', 'מבין את מה שקרא'];
 const T3 = ['סופר היטב', 'מונה היטב', 'כותב מספרים', 'מתאים כמות למספר', 'פותר תרגיל חיבור עד 10 ללא המחשה', '', 'משווה בין כמויות (יותר, פחות, שווה)', 'מבין חיבור בעזרת המחשה', 'פותר תרגיל חיבור עד 5 ללא המחשה'];
 const LTX = ['מבדיל בין אותיות דומות בצורתן', 'מבדיל בין אותיות דומות בצליל', 'מכיר את שמות האותיות ואת הצליל שלהן', 'כותב אות בכיוון הנכון, מלמעלה למטה'];
 const T4 = ['מבין את ההסבר החדש', 'מיישם את מה שלמדנו', 'זוכר את החדש כעבור כמה דקות', 'מתקן את עצמו לאחר תיווך', '', 'מבקש עזרה כשצריך'];
@@ -906,6 +906,15 @@ function goalList(m) {
   if (weak('t3.c.2')) add('math', 'digits', 'שיפור כתיבת הספרות');
   if (weak('kread.x.0')) add('read', 'blend', 'שיפור קריאה: חיבור צלילים למילה');
   if ([0, 1, 2, 3, 5].some(i => weak('t4.c.' + i))) add('learn', 'learn', 'שיפור יכולת ההטמעה של חומר חדש');
+  if (m.kind === 'kb') {
+    const bad = k => { const v = mk(m, k); return v === 1 || v === 3; }, any = (k, n) => Array.from({ length: n }, (_, i) => k + i).some(bad);
+    if (any('nw', NONSENSE.length)) add('read', 'nw', 'שיפור דיוק בקריאה לפי הצלילים והניקוד');
+    if (any('rw', REALW.length)) add('read', 'rw', 'שיפור קריאת מילים');
+    if (any('rs', SENT.length)) add('read', 'rs', 'שיפור דיוק ושטף בקריאת משפטים');
+    if (weak('kread.x.4')) add('comp', 'comp', 'שיפור הבנת הנקרא');
+    const sg = m.sy ? sylSeq(m).filter((x, i) => m.sy.r[i] === 3).map(x => x.sign) : []; if (sg.length) add('niq', 'syl', 'חיזוק קריאת הברות, בדגש על: ' + [...new Set(sg)].join(', '));
+    if (((m.bd && m.bd.rows) || []).some(r => +r.ok === 2 || +r.ok === 3)) add('niq', 'bd', 'שיפור כתיבה עם ניקוד');
+  }
   const b = m.beh || {}; if (b[9] || b[10]) add('beh', 'grit', 'חיזוק הביטחון וההתמדה במשימות');
   const n = {}; return o.filter(x => (n[x.topic] = (n[x.topic] || 0) + 1) <= 2);
 }
@@ -962,7 +971,7 @@ const SENT = ['אַבָּא רָץ לַגָּן.', 'אִמָּא שָׁרָה ש
 const RLISTS = { nw: [NONSENSE, 'מילת תפל'], rw: [REALW, 'מילה'], rs: [SENT, 'משפט'] };
 function nwHtml(m, key) {
   key = key || 'nw'; const L = RLISTS[key][0]; if (!m[key]) m[key] = L.map(() => '');
-  return `<div class="nwgrid${key === 'rs' ? ' wide' : ''}">${L.map((w, i) => { const v = mk(m, key + i); return `<div class="nwc"><div class="nww">${w}</div><button type="button" class="cell s${v}" data-act="kbmark" data-k="${key}${i}" aria-label="${esc(RLISTS[key][1] + ' ' + w + ': ' + STATES[v])}">${SYM[v] || '○'}</button><input type="text" data-p="${key}.${i}" value="${esc(m[key][i])}" placeholder="הערות"></div>`; }).join('')}</div>`;
+  return `<div class="nwgrid kbread${key === 'rs' ? ' wide' : ''}">${L.map((w, i) => { const v = mk(m, key + i); return `<div class="nwc"><div class="nww">${w}</div><div class="kbopts">${KBR.map(o => `<button type="button" class="trk${v === o[0] ? ' on ' + o[2] : ''}" data-act="wzRd" data-k="${key}${i}" data-v="${o[0]}" aria-pressed="${v === o[0]}">${o[1]}</button>`).join('')}</div><input type="text" data-p="${key}.${i}" value="${esc(m[key][i])}" placeholder="הערות"></div>`; }).join('')}</div>`;
 }
 function kbp(m) {
   if (!m.nw) m.nw = ['', '', '', '', '', ''];
@@ -1208,7 +1217,7 @@ function stageKeys(st) {
   return k;
 }
 STAGES.forEach(st => { st.keys = stageKeys(st); });
-const STATES = ['עוד לא התחלנו', 'בתהליך', 'שולט/ת'], SYM = ['', '◐', '✓'];
+const STATES = ['עוד לא התחלנו', 'בתהליך', 'שולט/ת'], SYM = ['', '◐', '✓', '◇', '', '—'];
 function stats(c, st) { let m = 0, p = 0; st.keys.forEach(k => { const v = c.marks[k] || 0; if (v === 2) m++; else if (v === 1) p++; }); return { total: st.keys.length, mast: m, prog: p, pct: Math.round((m + p / 2) / st.keys.length * 100) }; }
 function nowInfo(c) {
   for (const st of STAGES) {
@@ -1608,6 +1617,10 @@ function wizEntry(m) {
     <p class="note">${resume ? 'המיפוי נעצר בשקופית "' + esc(ST(m)[w.step][1]) + '". אפשר להמשיך מהמקום שעצרת, לעבור לכל שקופית אחרת, ולערוך. דף הסיכום מתעדכן לבד.' : 'עוברים עם הילד/ה שקופית אחרי שקופית. בתפריט הצד רואים מה כבר בוצע, ואפשר לעבור לכל שקופית. אפשר לעצור בכל רגע ולהמשיך בפעם הבאה.'}</p>
     <div class="row"><button class="btn solid" type="button" data-act="wzStart">${resume ? 'המשך מיפוי מודרך' : 'התחלת מיפוי מודרך'}</button></div></div>`;
 }
+/* 29.11.26 (חן): אותם עקרונות במיפוי לגדולים */
+const KBR = [[2, '✓ קרא/ה נכון', 'v1'], [1, '◐ בעזרה', 'v2'], [3, '◇ לא הצליח/ה', 'v3'], [5, 'לא נבדק', 'v5']];
+const kbSay = (say, tip) => `<div class="exbox noprint"><div class="exh">להקריא</div><div class="exq">${say}</div>${tip ? `<div class="exn"><b>לבודקת, לא להקריא:</b> ${tip}</div>` : ''}</div>`;
+const kbStm = (title, list, prefix, m) => `<div class="card noprint"><div class="panel"><h3>${title}</h3>${triList(list, prefix, m)}</div></div>`;
 const readSlide = (m, key, title, note) => `<div class="card"><div class="panel"><h3><span class="num n1">★</span>${title}</h3><div class="note">${note}</div>${nwHtml(m, key)}</div></div>` + wnField(m, 'k' + key);
 const rateCard = (m, f, q, a, b) => `<div class="card noprint ratecard"><h3>${q}</h3><div class="row">${[a, b].map(x => `<button type="button" class="btn${m[f] === x[0] ? ' solid' : ''}" data-act="wzRate" data-f="${f}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><p class="note">${m[f] ? 'הבחירה קובעת מה תהיה המשימה הבאה. אפשר לשנות.' : 'הסימון קובע מה תהיה המשימה הבאה.'}</p></div>`;
 function wnField(m, key, label) {
@@ -1831,10 +1844,10 @@ function bdSlide(m) {
   const picks = BD.map(x => { const used = rows.some(r => r.k === x[0]); return `<button type="button" class="bdp${used ? ' used' : ''}" data-act="wzBd" data-k="${x[0]}"${used || full ? ' disabled' : ''} aria-label="${esc(x[1])}">${emo('img/bd-' + x[0] + '.png', 'bdi', x[2])}</button>`; }).join('');
   const rowsHtml = rows.map((r, i) => { const it = bdOf(r.k); return `<div class="bdrow"><div class="bdhead"><div class="bdone">${emo('img/bd-' + r.k + '.png', 'bdi big', it[2])}<span class="bdlbl noexp noprint">${it[1]} (לבוחנת)</span></div>
       <div class="bdmain">${pad('bd.d.' + i, 220, 'הילד/ה כותב/ת את המילה עם ניקוד')}
-      <div class="row noprint noexp"><button type="button" class="mk${r.ok ? ' on v1' : ''}" data-act="wzBdOk" data-i="${i}">✓ <small>תקין</small></button><button type="button" class="btn sm quiet" data-act="wzBdRm" data-i="${i}">החלפת פריט</button></div>
+      <div class="kbopts noprint">${[[1, '✓ כתב/ה נכון', 'v1'], [2, '◐ בעזרה', 'v2'], [3, '◇ לא הצליח/ה', 'v3'], [5, 'לא נבדק', 'v5']].map(o => `<button type="button" class="trk${+r.ok === o[0] ? ' on ' + o[2] : ''}" data-act="wzBdOk" data-i="${i}" data-v="${o[0]}">${o[1]}</button>`).join('')}<button type="button" class="btn sm quiet" data-act="wzBdRm" data-i="${i}">החלפת פריט</button></div>
       <div class="field"><label>הערות (למשל: הילד/ה כתב/ה בדף)</label><input type="text" data-p="bd.rows.${i}.note" value="${esc(r.note || '')}"></div></div></div></div>`; }).join('');
   return `<div class="card"><div class="panel"><h3><span class="num n1">★</span>כתיבה עם ניקוד</h3>
-    <div class="note noexp">הילד/ה בוחר/ת פריט מהתמונה. הפריט מופיע לבד ולידו שורה לכתיבת המילה עם ניקוד, באצבע. כשמסיימים לוחצים על פריט נוסף. עד שלוש מילים.</div>
+    ${kbSay('בחרו ציור, וכתבו את המילה שלו עם ניקוד.', 'אחרי כל מילה מסמנים איך נכתבה. עד שלוש מילים.')}
     <div class="bdpick noexp noprint">${picks}</div>${rowsHtml || '<div class="note noexp">עוד לא נבחר פריט</div>'}</div></div>` + wnField(m, 'kbd');
 }
 
@@ -1848,10 +1861,11 @@ const sylSeq = m => (m.kbv ? SYLNEW : SYLSEQ);
 function sylSlide(m) {
   ensureKb(m); const SEQ = sylSeq(m), sy = m.sy, n = SEQ.length, cur = SEQ[sy.i], r = sy.r[sy.i] || 0;
   return `<div class="card sylcard"><h2>קריאת הברות</h2>
-    <p class="note noexp noprint">הילד/ה קורא/ת בקול את ההברה. מסמנים ✓ או ✗. אין צליל שגיאה, כי הילד/ה רואה את המסך. אפשר לדפדף קדימה ואחורה.</p>
+    ${kbSay('קראו בקול את מה שכתוב כאן.', 'מסמנים לכל הברה. אין צליל שגיאה, ואפשר לדפדף קדימה ואחורה.')}
     <div class="sylbig ${r === 1 ? 'ok' : r === 3 ? 'no' : ''}">${cur.t}</div>
     <div class="sylmeta noprint noexp">הברה ${sy.i + 1} מתוך ${n} · סימן: ${cur.sign}</div>
-    <div class="sylbtns noprint"><button type="button" class="syb no${r === 3 ? ' on' : ''}" data-act="wzSyMark" data-v="3" aria-label="לא נכון">◇</button><button type="button" class="syb ok${r === 1 ? ' on' : ''}" data-act="wzSyMark" data-v="1" aria-label="נכון">✓</button></div>
+    <div class="kbopts sylopts noprint">${[[1, '✓ קרא/ה נכון', 'v1'], [3, '◇ לא הצליח/ה', 'v3'], [5, 'לא נבדק', 'v5']].map(o => `<button type="button" class="trk${r === o[0] ? ' on ' + o[2] : ''}" data-act="wzSyMark" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>
+    <label class="ltnote noprint"><span>הערה להברה</span>${tx('syn.' + sy.i, Object.assign(m, { syn: m.syn || {} }))}</label>
     <div class="row noprint" style="justify-content:center"><button type="button" class="btn" data-act="wzSyGo" data-d="-1">הקודמת</button><button type="button" class="btn" data-act="wzSyGo" data-d="1">הבאה</button></div>
     <div class="sylstrip noprint">${SEQ.map((s, i) => `<button type="button" class="sd${i === sy.i ? ' cur' : ''}${sy.r[i] === 1 ? ' ok' : sy.r[i] === 3 ? ' no' : ''}" data-act="wzSyJump" data-i="${i}" aria-label="הברה ${i + 1}"></button>`).join('')}</div></div>` + wnField(m, 'ksy');
 }
@@ -1924,7 +1938,7 @@ function ovDetail(m, k) {
   if (k === 't2') { const t2 = m.t2 || {}; if (!t2.lv) return '<div class="note">עוד לא נבחרה רמה</div>'; return (t2.order || []).map(i => `<div class="ovsub">${picImg(LVL[t2.lv].w[i][1], 'pic sm', '')}${padOut(m, 't2.d.' + i, 230) || '<span class="note">עוד לא נכתב</span>'}<div>${pwRes(m, i)}</div></div>`).join('') + txt('בחירת צורת האותיות באופן עצמאי', t2.noteS)+txt('הערות לכתיבה (גודל, אחיזה ועוד)', t2.note); }
   if (k === 't3' && m.t3 && (m.t3.ex || []).length) return padOut(m, 't3.ex', 220) + padOut(m, 't3.ex2', 220) + lines(T3, 't3.c');
   if (k === 't3') return lines(T3, 't3.c') + txt('הערות', m.t3 && m.t3.note);
-  if (k === 'let') { const lt = m.lt; if (!lt) return '<div class="note">עוד לא התחלנו</div>'; const mk = v => SYMX[v] || '○'; return lt.L.map(l => `<div class="ovsub"><span class="lbig">${l}</span><span>כתיבה ${mk(lt.wr[l])} · שיום ${lt.wr[l] === 1 && !lt.nm[l] ? '—' : mk(lt.nm[l])} · זיהוי ${lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : ((lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : '○')}</span>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join(''); }
+  if (k === 'let') { const lt = m.lt; if (!lt) return '<div class="note">עוד לא התחלנו</div>'; const mk = v => SYMX[v] || '○'; return lt.L.map(l => `<div class="ovsub"><span class="lbig">${l}</span><span>כתיבה ${mk(lt.wr[l])} · שיום ${lt.wr[l] === 1 && !lt.nm[l] ? '—' : mk(lt.nm[l])} · זיהוי ${lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '◇' : ((lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : '○')}</span>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join(''); }
   if (k === 't4') return txt('מה לימדנו', m.t4 && m.t4.q) + lines(T4, 't4.c') + txt('איך הגיב/ה', m.t4 && m.t4.how);
   return '';
 }
@@ -2004,9 +2018,9 @@ function wizScreen(m) {
       ${lt.pi > 0 ? (() => { const q = lt.order[lt.pi - 1], ok = lt.pt[q] === 1; return `<div class="row noprint lpretry"><span class="note">סימון אחרון: האות ${q} ${ok ? '✓' : '◇ (הצביעו על ' + (lt.pc[q] || '?') + ')'}</span><button type="button" class="btn sm" data-act="wzLpRetry">לנסות שוב את האות ${q}</button></div>`; })() : ''}
       ${done ? `<div class="presult">${lt.order.map(l => `<span class="pr ${lt.pt[l] === 1 ? 'good' : 'bad'}">${l} ${lt.pt[l] === 1 ? '✓' : '◇ (הצביעו על ' + (lt.pc[l] || '?') + ')'}</span>`).join('')}</div><div class="row"><button class="btn quiet" type="button" data-act="wzPreset">לחזור על הזיהוי מההתחלה</button></div>` : ''}</div></div>` + wnField(m, 'lp');
   } else if (key === 'vault') { body = vaultSlide(m); ctl = wizControls(m, { nextLabel: 'סיימנו, לסיכום' }); }
-  else if (key === 'k1') body = pwSlide(m) + rateCard(m, 'kr1', 'איך היה לילד/ה לכתוב לפי הצלילים?', ['easy', 'הצליח/ה'], ['hard', 'התקשה']);
-  else if (key === 'k2') body = kbPath(m).letters ? `<div class="card"><h2>סיימנו את כתיבת האותיות</h2><p class="note">אפשר לקבל ספרה לכספת ולהמשיך למשימה הבאה.</p></div>` : readSlide(m, 'nw', 'קריאת מילות תפל', 'הילד/ה קורא/ת בקול מילים שאינן קיימות בשפה. לחצי על המשבצת: ✓ נקראה נכון, ◐ נקראה בעזרה או בתיקון עצמי.') + rateCard(m, 'kr2', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה מדי']);
-  else if (key === 'k3') body = kbPath(m).low ? readSlide(m, 'rw', 'קריאת מילה קצרה', 'הילד/ה קורא/ת בקול מילה אמיתית וקצרה. ✓ נקראה נכון, ◐ בעזרה.') : readSlide(m, 'rs', 'קריאת משפט', 'הילד/ה קורא/ת בקול משפט אמיתי. ✓ נקרא נכון, ◐ בעזרה או בתיקון עצמי.');
+  else if (key === 'k1') body = kbSay(EXS.t2[0], EXT) + pwSlide(m) + (m.t2.lv ? kbStm('היגדים לסימון: כתיבה פונטית', T2X, 't2.x', m) : '') + rateCard(m, 'kr1', 'איך היה לילד/ה לכתוב לפי הצלילים?', ['easy', 'הצליח/ה'], ['hard', 'התקשה']);
+  else if (key === 'k2') body = kbPath(m).letters ? `<div class="card"><h2>סיימנו את כתיבת האותיות</h2><p class="note">אפשר לקבל ספרה לכספת ולהמשיך למשימה הבאה.</p></div>` : kbSay('עכשיו תקראו לי מילים מצחיקות שהמצאנו. קראו כל מילה בקול.', 'מילים שאינן קיימות בשפה. מסמנים מתחת לכל מילה איך נקראה.') + readSlide(m, 'nw', 'קריאת מילות תפל', 'תיקון עצמי נחשב "בעזרה".') + kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m) + rateCard(m, 'kr2', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה מדי']);
+  else if (key === 'k3') body = (kbPath(m).low ? kbSay('קראו לי בקול את המילים.', 'מילים אמיתיות וקצרות.') + readSlide(m, 'rw', 'קריאת מילה קצרה', 'מסמנים מתחת לכל מילה.') : kbSay('קראו לי בקול את המשפטים.', 'משפטים אמיתיים.') + readSlide(m, 'rs', 'קריאת משפט', 'תיקון עצמי נחשב "בעזרה".')) + kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m);
   else if (key === 'k4') body = kbPath(m).low ? sylSlide(m) : bdSlide(m);
   else if (key === 'kp') body = pwSlide(m);
   else if (key === 'knw') body = `<div class="card">${kbp(m).p5}</div>`;
@@ -2074,7 +2088,7 @@ function sumCommon(m) {
 /* ===== דו״ח סיכום מיפוי בכתב ===== */
 
 /* ===== היגדים בשלוש רמות (הצליח, בעזרה, לא הצליח), הפתיחה, והודעה להורים ===== */
-const MKT = [[1, '✓', 'הצליח/ה'], [2, '◐', 'בעזרה'], [3, '✗', 'לא הצליח/ה']];
+const MKT = [[1, '✓', 'הצליח/ה'], [2, '◐', 'בעזרה'], [3, '◇', 'לא הצליח/ה']];
 const stv = (m, p) => { const v = getP(m, p); return v === true ? 1 : (+v || 0); };
 function setDeep(o, p, v) { const ks = p.split('.'); let t = o; for (let i = 0; i < ks.length - 1; i++) { if (t[ks[i]] == null) t[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; t = t[ks[i]]; } t[ks[ks.length - 1]] = v; }
 /* 29.11.26 (חן): היגדים חיוביים בטבלה של ארבע רמות. לשאלה שארבע הרמות לא עונות עליה יש תשובות משלה */
@@ -2101,8 +2115,8 @@ function t1Ask(m) {
 const stCard = (title, list, prefix, m) => `<div class="card noprint"><div class="panel"><h3>${esc(title)}</h3>${triList(list, prefix, m)}</div></div>`;
 const BEH = [['סקרן', 'סקרנית'], ['מתוק', 'מתוקה'], ['חייכן', 'חייכנית'], ['נבון', 'נבונה'], ['תזזיתי', 'תזזיתית'], ['דעתן', 'דעתנית'], ['משתף פעולה', 'משתפת פעולה'], ['אוהב ללמוד', 'אוהבת ללמוד'], ['מתאמץ', 'מתאמצת'], ['מתקשה להתמיד', 'מתקשה להתמיד'], ['נמנע מאתגרים', 'נמנעת מאתגרים'], ['מודע לקשייו', 'מודעת לקשייה']];
 /* 29.11.26 (חן): ההיגדים בלשון נקבה כשמסומנת ילדה */
-const FEM = { 'משיים': 'משיימת', 'כותב': 'כותבת', 'בוחר': 'בוחרת', 'כתב': 'כתבה', 'מפרק': 'מפרקת', 'מתאים': 'מתאימה', 'סופר': 'סופרת', 'פותר': 'פותרת', 'מבין': 'מבינה', 'מבדיל': 'מבדילה', 'מכיר': 'מכירה', 'מיישם': 'מיישמת', 'זוכר': 'זוכרת', 'מתקן': 'מתקנת', 'מבקש': 'מבקשת', 'מחבר': 'מחברת' };
-const gSt = (m, t) => { if (!m || m.gender !== 'ילדה' || !t) return t; const w = String(t).split(' '); if (FEM[w[0]]) w[0] = FEM[w[0]]; return w.join(' ').replace('את עצמו', 'את עצמה').replace('ויודע', 'ויודעת'); };
+const FEM = { 'קורא': 'קוראת', 'משיים': 'משיימת', 'כותב': 'כותבת', 'בוחר': 'בוחרת', 'כתב': 'כתבה', 'מפרק': 'מפרקת', 'מתאים': 'מתאימה', 'סופר': 'סופרת', 'פותר': 'פותרת', 'מבין': 'מבינה', 'מבדיל': 'מבדילה', 'מכיר': 'מכירה', 'מיישם': 'מיישמת', 'זוכר': 'זוכרת', 'מתקן': 'מתקנת', 'מבקש': 'מבקשת', 'מחבר': 'מחברת' };
+const gSt = (m, t) => { if (!m || m.gender !== 'ילדה' || !t) return t; const w = String(t).split(' '); if (FEM[w[0]]) w[0] = FEM[w[0]]; return w.join(' ').replace('את עצמו', 'את עצמה').replace('שקרא', 'שקראה').replace('ויודע', 'ויודעת'); };
 const BEHO = [0, 1, 2, 3, 6, 7, 8, 5, 11, 4, 9, 10];   /* 29.11.26 (חן): קודם התכונות הטובות */
 const gnf = m => (a, b) => { if (m.gender === 'ילדה') return b; if (m.gender === 'ילד') return a; if (a === b) return a; return a + '/' + b; };
 const behLabel = (m, i) => gnf(m)(BEH[i][0], BEH[i][1]);
@@ -2202,14 +2216,14 @@ function reportHtml(m) {
   } else {
     secs.push(sec('קריאה: חיבור צלילים', sl(KRX, 'kread.x')));
     ensureKb(m); const p = kbPath(m), g = k => mk(m, k), an = sylAnalysis(m);
-    const rd = (key, L, noun) => { const ok = L.filter((_, i) => g(key + i) === 2), hp = L.filter((_, i) => g(key + i) === 1), no = L.filter((_, i) => !g(key + i)); return [ok.length ? GN('קרא', 'קראה') + ' נכון ' + noun + ': ' + ok.join(', ') : '', hp.length ? GN('קרא', 'קראה') + ' בעזרה או בתיקון עצמי ' + noun + ': ' + hp.join(', ') : '', no.length ? 'לא ' + GN('קרא', 'קראה') + ' או לא נבדק ' + noun + ': ' + no.join(', ') : '']; };
+    const rd = (key, L, noun) => { const ok = L.filter((_, i) => g(key + i) === 2), hp = L.filter((_, i) => g(key + i) === 1), no = L.filter((_, i) => g(key + i) === 3), nt5 = L.filter((_, i) => !g(key + i) || g(key + i) === 5), nts = L.map((w, i) => ((m[key] || [])[i] || '').trim() ? 'הערה: ' + w + ': ' + m[key][i].trim() : ''); return [ok.length ? GN('קרא', 'קראה') + ' נכון ' + noun + ': ' + ok.join(', ') : '', hp.length ? GN('קרא', 'קראה') + ' בעזרה או בתיקון עצמי ' + noun + ': ' + hp.join(', ') : '', no.length ? 'לא ' + GN('הצליח', 'הצליחה') + ' לקרוא ' + noun + ': ' + no.join(', ') : '', nt5.length ? 'לא נבדקו ' + noun + ': ' + nt5.join(', ') : ''].concat(nts); };
     secs.push(sec('כתיב פונטי' + (t2.lv ? ', ' + LVL[t2.lv].t : ''), phon().concat(m.kr1 ? [m.kr1 === 'easy' ? GN('הצליח', 'הצליחה') + ' לכתוב לפי הצלילים' : GN('התקשה', 'התקשתה') + ' בכתיבה לפי הצלילים'] : [])));
     if (p.letters) secs.push(sec('אותיות: כתיבה, שיום והצבעה', letters()));
     else secs.push(sec('קריאת מילות תפל', rd('nw', NONSENSE, 'מילות תפל').concat([nt('הערות', (m.wn || {}).knw)])));
-    if (p.low) { secs.push(sec('קריאת מילה קצרה', rd('rw', REALW, 'מילים').concat([nt('הערות', (m.wn || {}).krw)]))); secs.push(sec('קריאת הברות', [an.text, nt('הערות', (m.wn || {}).ksy)])); }
+    if (p.low) { secs.push(sec('קריאת מילה קצרה', rd('rw', REALW, 'מילים').concat([nt('הערות', (m.wn || {}).krw)]))); secs.push(sec('קריאת הברות', [an.text, nt('הערות', (m.wn || {}).ksy)].concat(sylSeq(m).map((x, i) => ((m.syn || {})[i] || '').trim() ? 'הערה להברה ' + x.t + ': ' + m.syn[i].trim() : '')))); }
     else {
       secs.push(sec('קריאת משפט', rd('rs', SENT, 'משפטים').concat([nt('הערות', (m.wn || {}).krs)])));
-      secs.push(sec('כתיבה עם ניקוד', ((m.bd && m.bd.rows) || []).map(r => bdOf(r.k)[1] + ': ' + (r.ok ? GN('כתב', 'כתבה') + ' נכון עם ניקוד' : 'לא סומן כתקין') + (r.note ? ' (' + r.note + ')' : ''))));
+      secs.push(sec('כתיבה עם ניקוד', ((m.bd && m.bd.rows) || []).map(r => bdOf(r.k)[1] + ': ' + (+r.ok === 1 ? GN('כתב', 'כתבה') + ' נכון עם ניקוד' : +r.ok === 2 ? GN('כתב', 'כתבה') + ' בעזרה' : +r.ok === 3 ? 'לא ' + GN('הצליח', 'הצליחה') : 'לא נבדק') + (r.note ? ' (' + r.note + ')' : ''))));
     }
   }
   secs.push(sec('הערות הבוחנת תוך כדי המיפוי', other));
@@ -2230,7 +2244,7 @@ function summaryHtml(m) {
   const stCls = v => v === 1 ? 'g' : v === 2 ? 'h' : v === 3 ? 'x' : '';
   const recs = (m.s && m.s.r ? SR.filter((x, i) => m.s.r[i]) : []);
   const doneN = TASKKEYS.filter(k => (w.done || {})[k]).length;
-  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div>${((lt.nt || {})[l] || '').trim() ? `<div class="lline">${esc(lt.nt[l])}</div>` : ''}<div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
+  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div>${((lt.nt || {})[l] || '').trim() ? `<div class="lline">${esc(lt.nt[l])}</div>` : ''}<div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '◇' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
   return `<div class="sheet sumsheet" id="sheet">
   <div class="title">נספח: כל המשימות שהילד/ה ביצע/ה</div>
   <div class="sub">מיפוי מגן חובה ועד אמצע כיתה א׳ · חן קלימיאן, לדבר עם ילדים</div>
@@ -2258,9 +2272,9 @@ function summaryKb(m) {
   const doneN = KTASKS.filter(k => (w.done || {})[k]).length, an = sylAnalysis(m);
   const stCls = v => v === 1 ? 'g' : v === 2 ? 'h' : v === 3 ? 'x' : '';
   const list = (key, L) => `<div class="nwlist one">${L.map((wd, i) => `<div class="nwr"><span class="nwt">${wd}</span><b class="c${g(key + i)}">${sym(g(key + i))}</b><span>${esc((m[key] || [])[i] || '')}</span></div>`).join('')}</div>`;
-  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div>${((lt.nt || {})[l] || '').trim() ? `<div class="lline">${esc(lt.nt[l])}</div>` : ''}<div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '✗' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
-  const sylT = `<table class="smat"><thead><tr><th>סימן</th><th>הברה</th><th>תוצאה</th></tr></thead><tbody>${an.rows.map(x => `<tr><td class="sg">${x.s.sign}</td><td><span class="syt">${x.s.t}</span></td><td class="cc ${x.v === 1 ? 'cons' : x.v === 3 ? 'fail' : 'none'}">${x.v === 1 ? '✓' : x.v === 3 ? '✗' : '○'}</td></tr>`).join('')}</tbody></table>`;
-  const bd = m.bd.rows.map((r, i) => `<div class="bdsum"><div class="bdsl">${emo('img/bd-' + r.k + '.png', 'bdi sm', bdOf(r.k)[2])}<b>${bdOf(r.k)[1]}</b> ${r.ok ? '<span class="g">✓ תקין</span>' : ''}</div>${padOut(m, 'bd.d.' + i, 220)}${txt('הערות', r.note)}</div>`).join('');
+  const lres = lt ? `<div class="lsum">${lt.L.map(l => `<div class="lres"><div class="lbig">${l}</div>${((lt.nt || {})[l] || '').trim() ? `<div class="lline">${esc(lt.nt[l])}</div>` : ''}<div class="lline">כתיבה <b class="${stCls(lt.wr[l])}">${SYMX[lt.wr[l]] || '○'}</b></div><div class="lline">שם האות <b class="${stCls(lt.nm[l])}">${lt.wr[l] === 1 && !lt.nm[l] ? '—' : (SYMX[lt.nm[l]] || '○')}</b></div><div class="lline">זיהוי <b class="${lt.pt[l] === 1 ? 'g' : lt.pt[l] === 3 ? 'x' : ''}">${!lt.pt[l] && (lt.wr[l] === 1 || lt.nm[l] === 1) ? '—' : (lt.pt[l] === 1 ? '✓' : lt.pt[l] === 3 ? '◇' : '○')}</b></div>${strokeImg(lt.d[l], 110, 70, dhOf(m, 'lt.d.' + l))}</div>`).join('')}</div>` : '<div class="note">לא בוצע שלב אותיות</div>';
+  const sylT = `<table class="smat"><thead><tr><th>סימן</th><th>הברה</th><th>תוצאה</th></tr></thead><tbody>${an.rows.map(x => `<tr><td class="sg">${x.s.sign}</td><td><span class="syt">${x.s.t}</span></td><td class="cc ${x.v === 1 ? 'cons' : x.v === 3 ? 'fail' : 'none'}">${x.v === 1 ? '✓' : x.v === 3 ? '◇' : '○'}</td></tr>`).join('')}</tbody></table>`;
+  const bd = m.bd.rows.map((r, i) => `<div class="bdsum"><div class="bdsl">${emo('img/bd-' + r.k + '.png', 'bdi sm', bdOf(r.k)[2])}<b>${bdOf(r.k)[1]}</b> ${+r.ok === 1 ? '<span class="g">✓ תקין</span>' : +r.ok === 2 ? '<span>◐ בעזרה</span>' : +r.ok === 3 ? '<span>◇ לא הצליח/ה</span>' : ''}</div>${padOut(m, 'bd.d.' + i, 220)}${txt('הערות', r.note)}</div>`).join('');
   const recs = (m.s && m.s.r ? SR.filter((x, i) => m.s.r[i]) : []);
   const route = !m.kr1 ? 'כתיב פונטי עוד לא הושלם.' : p.letters ? 'התקשה בכתיב הפונטי, ולכן נבדקו אותיות, קריאת מילה קצרה והברות.' : !m.kr2 ? 'הצליח/ה בכתיב הפונטי ועבר/ה לקריאת מילות תפל.' : p.low ? 'הצליח/ה בכתיב הפונטי אך מילות התפל היו קשות, ולכן נבדקו מילה קצרה והברות.' : 'הצליח/ה בכתיב הפונטי ובקריאת מילות תפל, ולכן נבדקו קריאת משפט וכתיבה עם ניקוד.';
   const panels = [
@@ -2289,14 +2303,14 @@ function summaryKbOld(m) {
   const t2 = m.t2;
   const txt = (label, v) => v ? `<div class="sline"><b>${esc(label)}:</b> ${esc(v)}</div>` : '';
   const an = sylAnalysis(m);
-  const cellOf = (x, l) => { const it = x.items.find(y => y.s.l === l); return it ? `<td class="c${it.v === 1 ? 2 : it.v === 3 ? 9 : 0}">${it.v === 1 ? '✓' : it.v === 3 ? '✗' : '○'} <span class="syt">${it.s.t}</span></td>` : '<td></td>'; };
+  const cellOf = (x, l) => { const it = x.items.find(y => y.s.l === l); return it ? `<td class="c${it.v === 1 ? 2 : it.v === 3 ? 9 : 0}">${it.v === 1 ? '✓' : it.v === 3 ? '◇' : '○'} <span class="syt">${it.s.t}</span></td>` : '<td></td>'; };
   const CONCL = { cons: 'עקבי', unst: 'לא עקבי', fail: 'לא מזהה', part: 'חלקי', none: 'לא נבדק' };
   const smat = `<table class="smat"><thead><tr><th>סימן</th><th>עם מ</th><th>עם ש</th><th>מסקנה</th></tr></thead><tbody>${an.rows.map(x => `<tr><td class="sg">${x.sign}</td>${cellOf(x, 'מ')}${cellOf(x, 'ש')}<td class="cc ${x.st}">${CONCL[x.st]}</td></tr>`).join('')}</tbody></table>`;
   const full = [], part = [], none = [];
   GROUPS.forEach(gr => gr.forEach(l => { const v = g('lr' + l); (v === 2 ? full : v === 1 ? part : none).push(l); }));
   const nw = NONSENSE.map((wd, i) => `<div class="nwr"><span class="nwt">${wd}</span><b class="c${g('nw' + i)}">${sym(g('nw' + i))}</b><span>${esc(m.nw[i])}</span></div>`).join('');
   const rd = KBREAD.map((t, i) => `<li>${getP(m, 'read.c.' + i) ? '✓' : '○'} ${esc(t)}</li>`).join('');
-  const bd = m.bd.rows.map((r, i) => `<div class="bdsum"><div class="bdsl">${emo('img/bd-' + r.k + '.png', 'bdi sm', bdOf(r.k)[2])}<b>${bdOf(r.k)[1]}</b> ${r.ok ? '<span class="g">✓ תקין</span>' : ''}</div>${padOut(m, 'bd.d.' + i, 220)}${txt('הערות', r.note)}</div>`).join('');
+  const bd = m.bd.rows.map((r, i) => `<div class="bdsum"><div class="bdsl">${emo('img/bd-' + r.k + '.png', 'bdi sm', bdOf(r.k)[2])}<b>${bdOf(r.k)[1]}</b> ${+r.ok === 1 ? '<span class="g">✓ תקין</span>' : +r.ok === 2 ? '<span>◐ בעזרה</span>' : +r.ok === 3 ? '<span>◇ לא הצליח/ה</span>' : ''}</div>${padOut(m, 'bd.d.' + i, 220)}${txt('הערות', r.note)}</div>`).join('');
   const recs = (m.s && m.s.r ? SR.filter((x, i) => m.s.r[i]) : []);
   return `<div class="sheet sumsheet" id="sheet">
   <div class="title">סיכום מיפוי: מסוף כיתה א׳ ועד כיתה ג׳</div>
@@ -2478,7 +2492,7 @@ function wzAct(a, b, m) {
   else if (a === 'wzSyGo') { const sy = m.sy; sy.i = Math.max(0, Math.min(sylSeq(m).length - 1, sy.i + (+b.dataset.d))); keep(() => {}); }
   else if (a === 'wzSyJump') { m.sy.i = +b.dataset.i; keep(() => {}); }
   else if (a === 'wzBd') { ensureKb(m); if (m.bd.rows.length < 3 && !m.bd.rows.some(r => r.k === b.dataset.k)) { m.bd.rows.push({ k: b.dataset.k, ok: 0, note: '' }); keep(() => {}); } }
-  else if (a === 'wzBdOk') { const r = m.bd.rows[+b.dataset.i]; keep(() => { r.ok = r.ok ? 0 : 1; }); }
+  else if (a === 'wzBdOk') { const r = m.bd.rows[+b.dataset.i], v = +b.dataset.v; keep(() => { r.ok = +r.ok === v ? 0 : v; }); }
   else if (a === 'wzBdRm') { const i = +b.dataset.i; keep(() => { m.bd.rows.splice(i, 1); m.bd.d.splice(i, 1); m.bd.d.push([]); }); }
   else if (a === 'wzTri') { const pp = b.dataset.p, vv = +b.dataset.v; keep(() => { setDeep(m, pp, stv(m, pp) === vv ? 0 : vv); }); }
   else if (a === 'bgOff') keep(() => { m[b.dataset.k] = !m[b.dataset.k]; });
@@ -2486,6 +2500,7 @@ function wzAct(a, b, m) {
   else if (a === 'wzGoal') keep(() => { m.s = m.s || {}; m.s.g = m.s.g || {}; m.s.g[b.dataset.k] = !m.s.g[b.dataset.k]; });
   else if (a === 'wzRec') keep(() => { m.s = m.s || {}; m.s.rr = m.s.rr || {}; m.s.rr[b.dataset.k] = !m.s.rr[b.dataset.k]; });
   else if (a === 'wzRecF') keep(() => { m.s = m.s || {}; m.s[b.dataset.f] = m.s[b.dataset.f] === b.dataset.v ? '' : b.dataset.v; });
+  else if (a === 'wzRd') keep(() => { const k = b.dataset.k, v = +b.dataset.v; m.marks = m.marks || {}; if (m.marks[k] === v) delete m.marks[k]; else m.marks[k] = v; });
   else if (a === 'wzBeh') { const i = +b.dataset.i; keep(() => { m.beh = m.beh || {}; m.beh[i] = !m.beh[i]; }); }
   else if (a === 'wzCopyParents') { const txt = parentMsg(m); const done = () => toast('ההודעה הועתקה. אפשר להדביק בוואטסאפ או במייל'); try { navigator.clipboard.writeText(txt).then(done, () => { const t = document.getElementById('pmsg'); t.select(); document.execCommand('copy'); done(); }); } catch (e) { const t = document.getElementById('pmsg'); t.select(); document.execCommand('copy'); done(); } }
   else if (a === 'wzSigDone') { touch(m, 'map:' + m.id); renderMap(); toast('החתימה נוספה לדוח'); }
@@ -2586,7 +2601,7 @@ load();
 render();
 if (localStorage.getItem(TOK)) { $('acct').firstElementChild && ($('acct').firstElementChild.textContent = 'מתחברת...'); cloudLoad(); }
 </script>
-<link rel="stylesheet" href="adventure.css?v=31">
-<script src="adventure.js?v=31"></script>
+<link rel="stylesheet" href="adventure.css?v=34">
+<script src="adventure.js?v=34"></script>
 </body>
 </html>

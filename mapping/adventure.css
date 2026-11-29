@@ -352,3 +352,15 @@ input[type=tel]{font:inherit;padding:10px 12px;border:2px solid #cfe6f5;border-r
 body.deck .advform input[type=tel]{height:36px;min-height:0;padding-block:2px}
 
 .trhero.walk.frames img{animation:none!important}
+
+/* 29.11.26 (חן): מיפוי לגדולים באותם עקרונות */
+.kbopts{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;width:100%}
+.kbopts .trk{padding:4px 10px}
+@media screen{
+ .nwgrid.kbread .nwc{border:3px solid #f59bbb;border-radius:18px}
+ .sylopts .trk{font-size:1.05rem!important;padding:8px 18px!important}
+ body.deck .wzmain.advone[data-k^=k] .nww{font-size:min(2.2rem,6.5vh)!important}
+ body.deck .wzmain.advone[data-k^=k] .kbopts .trk{font-size:.72rem;padding:2px 6px}
+}
+
+.smat td.cc.fail,.smat td.c9,td.cc.fail,td.c9{background:#ece9f6!important;color:#4a3f7a!important}
