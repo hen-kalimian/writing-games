@@ -266,7 +266,7 @@
   addEventListener('beforeprint', () => { const h = document.getElementById('a4pages'); if (h && h.children.length) document.body.classList.add('printpages'); });
   addEventListener('afterprint', () => document.body.classList.remove('printpages'));
   /* הליכה אמיתית: בזמן שהדמות מתקדמת בשביל מתחלפים ארבעה ציורי צעדים (לדמויות שיש להן ציורים) */
-  const WALK = { girl: 4 };
+  const WALK = { girl: 4, boy: 4, rabbit: 4, dog: 4 };
   Object.keys(WALK).forEach(h => { for (let i = 0; i < WALK[h]; i++) new Image().src = 'img/walk-' + h + '-' + i + '.png'; });
   const baseWalk = walkTo;
   walkTo = function (t, x, ms) {
