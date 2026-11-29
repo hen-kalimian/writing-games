@@ -1,0 +1,170 @@
+{
+ "chars": [
+  {
+   "img": "img/c1.png",
+   "r": 0.675,
+   "open": 0.43,
+   "sack": [
+    0.14,
+    0.58,
+    0.72,
+    0.24
+   ]
+  },
+  {
+   "img": "img/c2.png",
+   "r": 0.603,
+   "open": 0.47,
+   "sack": [
+    0.14,
+    0.66,
+    0.72,
+    0.2
+   ]
+  },
+  {
+   "img": "img/c3.png",
+   "r": 0.58,
+   "open": 0.47,
+   "sack": [
+    0.14,
+    0.66,
+    0.72,
+    0.2
+   ]
+  },
+  {
+   "img": "img/c4.png",
+   "r": 0.613,
+   "open": 0.43,
+   "sack": [
+    0.14,
+    0.66,
+    0.72,
+    0.2
+   ]
+  },
+  {
+   "img": "img/c5.png",
+   "r": 0.688,
+   "open": 0.37,
+   "sack": [
+    0.14,
+    0.62,
+    0.72,
+    0.22
+   ]
+  }
+ ],
+ "levels": {
+  "syl2": {
+   "title": "אוספים פרחים: מילים עם שתי הברות",
+   "ins": "אִסְפוּ לַזֵּר רַק מִלִּים עִם שְׁתֵּי הֲבָרוֹת",
+   "end": "הִצְלַחְתֶּם לֶאֱסֹף זֵר פְּרָחִים עֲנָק, אֵיזֶה אַלּוּפִים",
+   "sack": {
+    "type": "circles",
+    "n": 2
+   },
+   "yes": [
+    {
+     "w": "חָתוּל",
+     "i": "img/snt/w/u_chatul.png"
+    },
+    {
+     "w": "דֻּבִּי",
+     "i": "img/snt/w/u_dubi.png"
+    },
+    {
+     "w": "לִימוֹן",
+     "i": "img/ldk/n_lemon.png"
+    },
+    {
+     "w": "אַרְנָב",
+     "i": "img/snt/w/sh_arnav.png"
+    },
+    {
+     "w": "שַׁבְּלוּל",
+     "i": "img/snt/w/u_shablul.png"
+    },
+    {
+     "w": "גֶּזֶר",
+     "i": "img/snt/w/e_gezer.png"
+    },
+    {
+     "w": "גָּמָל",
+     "i": "img/ldk/g_camel.png"
+    },
+    {
+     "w": "כִּסֵּא",
+     "i": "img/ldk/n_chair.png"
+    },
+    {
+     "w": "דֶּלֶת",
+     "i": "img/ldk/t_door.png"
+    },
+    {
+     "w": "אַרְיֵה",
+     "i": "img/ldk/n_lion.png"
+    },
+    {
+     "w": "שׁוּעָל",
+     "i": "img/ldk/n_fox.png"
+    },
+    {
+     "w": "סִירָה",
+     "i": "img/snt/w/i_sira.png"
+    }
+   ],
+   "no": [
+    {
+     "w": "דָּג",
+     "i": "img/snt/w/a_dag.png"
+    },
+    {
+     "w": "עֵץ",
+     "i": "img/snt/w/e_etz.png"
+    },
+    {
+     "w": "תּוּת",
+     "i": "img/snt/w/u_tut.png"
+    },
+    {
+     "w": "דֹּב",
+     "i": "img/snt/w/o_dov.png"
+    },
+    {
+     "w": "תֹּף",
+     "i": "img/snt/w/o_tof.png"
+    },
+    {
+     "w": "קוֹף",
+     "i": "img/snt/w/o_kof.png"
+    },
+    {
+     "w": "פִּיל",
+     "i": "img/snt/w/i_pil.png"
+    },
+    {
+     "w": "כּוֹס",
+     "i": "img/snt/w/o_kos.png"
+    },
+    {
+     "w": "לֵב",
+     "i": "img/snt/w/e_lev.png"
+    },
+    {
+     "w": "בָּנָנָה",
+     "i": "img/ldk/n_banana.png"
+    },
+    {
+     "w": "גִּיטָרָה",
+     "i": "img/ldk/g_guitar.png"
+    },
+    {
+     "w": "שׁוֹקוֹלָד",
+     "i": "img/snt/w/o_shokolad.png"
+    }
+   ]
+  }
+ }
+}
