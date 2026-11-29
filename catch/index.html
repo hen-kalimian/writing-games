@@ -21,8 +21,8 @@ html,body{height:100%;overflow:hidden;background:var(--sky);font-family:Rubik,Ar
 @keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
 #stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--sky) url(img/sky.jpg) left bottom/cover no-repeat;cursor:grab}
 #stage img{pointer-events:none;-webkit-user-drag:none}
-.cloud{position:absolute;top:0;z-index:1;opacity:.5;filter:saturate(.55) brightness(1.1);pointer-events:none;animation:drift 7s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translateX(18px)}}
+.rb.talk{animation:talk .8s ease-in-out infinite}
+@keyframes talk{50%{transform:scale(1.18);background:var(--pink)}}
 .fl{position:absolute;left:0;top:0;z-index:5;will-change:transform}
 .fl>*{animation:born .5s ease-out}
 @keyframes born{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
@@ -75,7 +75,7 @@ html,body{height:100%;overflow:hidden;background:var(--sky);font-family:Rubik,Ar
 <div id="endc"><div id="endt"></div><div id="scene"></div><button id="again" type="button">לשחק שוב</button></div>
 <script src="../ios-audio.js"></script>
 <script src="../hen-voice.js"></script>
-<script src="game.js?v=6"></script>
+<script src="game.js?v=7"></script>
 <script src="../end-fs.js"></script>
 <script src="../first-ins.js"></script>
 </body>

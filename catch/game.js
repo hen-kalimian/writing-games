@@ -1,11 +1,11 @@
 /* אוספים פרחים לזר (רעיון של חן, 29.11.26). דמות מחזיקה שק, על השק הכלל (עיגולים לפי מספר ההברות, אות, תמונה או סימן),
-   מהעננים נופלים פרחים עם תמונות, ותופסים רק את המתאימים. 8 פרחים = זר. כל שלב חדש = רשומה ב-levels.json (?l=). */
+   מלמעלה נופלים פרחים עם תמונות, ותופסים רק את המתאימים. 8 פרחים = זר. כל שלב חדש = רשומה ב-levels.json (?l=). */
 (function () {
   var Q = new URLSearchParams(location.search), BASE = '../play/', NEED = 8;
   var $ = function (id) { return document.getElementById(id) };
   var stage = $('stage'), hero = $('hero'), heroImg = hero.querySelector('img');
   var L, CH, chars, ch, got = [], state = 'wait', muted = false, AC = null;
-  var W = 0, H = 0, hw = 0, hh = 0, x = 0, tx = 0, fs = 90, items = [], last = 0, spawnT = 0, keys = {}, lastX = -1, clouds = [], wrongRun = 0, bagY = [], bagN = [], flowerI = 0, hold = 0;
+  var W = 0, H = 0, hw = 0, hh = 0, x = 0, tx = 0, fs = 90, items = [], last = 0, spawnT = 0, keys = {}, lastX = -1, wrongRun = 0, bagY = [], bagN = [], flowerI = 0, hold = 0;
 
   /* קול: ההקלטה של חן, ואם אין, קול זמני. בתור, כדי שהקלטה לא תיקטע */
   function key(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 } return ('0000000' + h.toString(16)).slice(-8) }
@@ -41,10 +41,6 @@
     hh = Math.round(Math.max(136, Math.min(H * .3, 185))); hw = hh * ch.r; /* חן 29.11.26: דמות קטנה, ושק קטן ביחס אליה */
     fs = Math.round(Math.max(74, Math.min(W * .24, H * .21, 128)));
     hero.style.width = hw + 'px'; hero.style.height = hh + 'px'; $('al').style.bottom = $('ar').style.bottom = (hh + 14) + 'px'; /* החצים מעל הדמות, שלא יסתירו אותה */
-    /* עננים בראש המסך: הפרחים יוצאים מתוכם */
-    var nc = W < 560 ? 3 : 4, cw = Math.min(W / nc * .8, 150);
-    if (clouds.length !== nc) { clouds.forEach(function (c) { c.el.remove() }); clouds = []; for (var k = 0; k < nc; k++) { var ce = document.createElement('img'); ce.className = 'cloud'; ce.src = 'img/cloud.png'; ce.alt = ''; ce.style.animationDelay = -k * 2.3 + 's'; stage.appendChild(ce); clouds.push({ el: ce }) } }
-    clouds.forEach(function (c, k) { c.x = W / nc * (k + .5); c.el.style.width = cw + 'px'; c.el.style.left = (c.x - cw / 2 - 6) + 'px'; c.el.style.top = (k % 2 ? 6 : -10) + 'px' });
     var m = $('sackmark'), s = ch.sack;
     m.style.left = s[0] * 100 + '%'; m.style.top = s[1] * 100 + '%'; m.style.width = s[2] * 100 + '%'; m.style.height = s[3] * 100 + '%';
     var c = m.querySelectorAll('i'), d = Math.min(s[3] * hh * .95, s[2] * hw * 1.4 / Math.max(c.length, 1) - 2);
@@ -67,6 +63,7 @@
   function clap() { var c = [].slice.call($('sackmark').querySelectorAll('i')); c.forEach(function (e, i) { setTimeout(function () { e.classList.add('lit'); tone(520 + i * 90, 520 + i * 90, .12, 'sine', .08); setTimeout(function () { e.classList.remove('lit') }, 330) }, i * 380) }) }
 
   function newGame() {
+    clearTimeout(introT); $('spk').classList.remove('talk');
     hush(); items.forEach(function (f) { f.el.remove() }); items = []; got = []; bagY = []; bagN = []; wrongRun = 0; spawnT = .4; state = 'wait'; x = 0;
     var n = 0; try { n = (+localStorage.getItem('wg-catch-ch') || 0); localStorage.setItem('wg-catch-ch', n + 1) } catch (e) { n = Math.random() * chars.length | 0 }
     ch = chars[n % chars.length]; heroImg.src = ch.img; $('peek').innerHTML = '';
@@ -74,7 +71,13 @@
     var sl = ''; for (var i = 0; i < NEED; i++) sl += '<span class="slot"></span>'; $('slots').innerHTML = sl;
     sackMark(); size();
   }
-  function start() { if (state !== 'wait') return; state = 'play'; last = 0; requestAnimationFrame(loop) }
+  /* חן 29.11.26: קודם שומעים את ההנחיה עד הסוף, ורק אז הפרחים מתחילים ליפול */
+  var introT = 0;
+  function start() {
+    if (state !== 'wait') return; state = 'intro'; $('spk').classList.add('talk');
+    hush(); say(L.ins, go); introT = setTimeout(go, 15000);
+  }
+  function go() { if (state !== 'intro') return; clearTimeout(introT); $('spk').classList.remove('talk'); state = 'play'; last = 0; requestAnimationFrame(loop) }
 
   function pick() {
     /* בערך מחצית מתאימים, ולא יותר משניים לא מתאימים ברצף. בלי אותה מילה פעמיים על המסך */
@@ -90,12 +93,12 @@
   }
   function spawn() {
     var p = pick(); if (!p) return;
-    var ci; do { ci = Math.random() * clouds.length | 0 } while (ci === lastX && clouds.length > 1); lastX = ci;
-    var px = Math.max(fs / 2 + 4, Math.min(W - fs / 2 - 4, clouds[ci].x + (Math.random() - .5) * 24));
+    var nc = W < 560 ? 3 : 4, ci; do { ci = Math.random() * nc | 0 } while (ci === lastX); lastX = ci;
+    var px = Math.max(fs / 2 + 4, Math.min(W - fs / 2 - 4, W / nc * (ci + .5) + (Math.random() - .5) * 24));
     var fi = flowerI++ % 6 + 1, el = document.createElement('div'); el.className = 'fl'; el.style.width = el.style.height = fs + 'px';
     el.innerHTML = '<img class="petal" src="img/f' + fi + '.png" alt=""><div class="disc"><img src="' + BASE + 'assets/' + p.d.i + '" alt=""></div>';
     stage.appendChild(el);
-    items.push({ el: el, d: p.d, ok: p.ok, x: px, y: fs * .2, fi: fi, ph: Math.random() * 6.28, done: false });
+    items.push({ el: el, d: p.d, ok: p.ok, x: px, y: -fs / 2, fi: fi, ph: Math.random() * 6.28, done: false });
   }
 
   function loop(ts) {
@@ -106,7 +109,7 @@
     if (dir) tx += dir * (60 + Math.min(1, Math.max(0, hold - .12) / .8) * (Math.min(340, W * .55) - 60)) * dt;
     tx = Math.max(hw / 2, Math.min(W - hw / 2, tx));
     x += (tx - x) * (dir ? 1 : Math.min(1, dt * 14)); place();
-    var openY = H - hh + ch.open * hh, speed = Math.max(40, (openY - fs * .2) / 5.2);
+    var openY = H - hh + ch.open * hh, speed = Math.max(40, (openY + fs / 2) / 5.6);
     spawnT -= dt; if (spawnT <= 0) { spawn(); spawnT = 2.3 }
     for (var i = items.length - 1; i >= 0; i--) {
       var f = items[i]; var py = f.y; f.y += speed * dt;
@@ -186,17 +189,17 @@
   document.addEventListener('click', function (e) { if (L && !(e.target.closest && e.target.closest('#mute,#fs,#wgfs2,#again'))) start() }, true);
   stage.addEventListener('pointerdown', start);
 
-  $('spk').onclick = function () { if (L) { hush(); say(L.ins) } };
-  $('mute').onclick = function () { muted = !muted; $('muteX').style.display = muted ? '' : 'none'; if (muted) hush() };
+  $('spk').onclick = function () { if (!L || state === 'intro') return; if (state === 'wait') return start(); hush(); say(L.ins) };
+  $('mute').onclick = function () { muted = !muted; $('muteX').style.display = muted ? '' : 'none'; if (muted) { hush(); go() } };
   $('fs').onclick = function () { var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen || function () {}).call(d) };
-  $('again').onclick = function () { newGame(); start(); say(L.ins) };
+  $('again').onclick = function () { newGame(); start() };
   function fit() { var e = $('ins'), s = 20; e.style.fontSize = s + 'px'; while (s > 12 && e.scrollHeight > s * 2.5 + 2) e.style.fontSize = --s + 'px' }
-  addEventListener('resize', fit);
+  addEventListener('resize', fit); if (document.fonts) { document.fonts.ready.then(fit); document.fonts.addEventListener('loadingdone', fit) }
 
   window.__C = function () { return { state: state, got: got.length, x: x, W: W, H: H, openY: ch ? H - hh + ch.open * hh : 0, items: items.map(function (f) { return { x: f.x, y: f.y, ok: f.ok, w: f.d.w } }), ch: ch && ch.img } };
   window.__Cx = function (v) { tx = v };
 
-  fetch('levels.json?v=4').then(function (r) { return r.json() }).then(function (j) {
+  fetch('levels.json?v=5').then(function (r) { return r.json() }).then(function (j) {
     chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; $('ins').textContent = L.ins; fit(); newGame();
   });
 })();
