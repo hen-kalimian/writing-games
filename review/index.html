@@ -39,6 +39,20 @@ main{max-width:860px;margin:0 auto;padding:14px 16px 80px;display:flex;flex-dire
 .box{display:none;padding:0 14px 14px}.box.open{display:block}
 .box textarea{width:100%;min-height:90px;border-radius:14px;border:2px solid var(--pink2);padding:10px;font:500 16px Rubik,Arial;resize:vertical}
 .box .send{display:block;margin:8px auto 0;background:var(--fuchsia);color:#fff}
+.modes{display:flex;gap:8px;justify-content:center;margin:8px auto 0;flex-wrap:wrap}
+.modes button{font:800 15px Rubik,Arial;border:0;border-radius:99px;padding:8px 16px;background:#fff;color:var(--deep);box-shadow:0 0 0 2px var(--pink2);cursor:pointer}
+.modes button.on{background:var(--fuchsia);color:#fff;box-shadow:none}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.cats button{font:800 16px Rubik,Arial;border:0;border-radius:18px;padding:14px 8px;background:#fff;color:var(--deep);box-shadow:0 0 0 3px var(--pink),0 4px 12px rgba(239,64,110,.08);cursor:pointer;line-height:1.3}
+.cats button small{display:block;font:500 12px Rubik,Arial;color:#7A6A73;margin-top:4px}
+.cats button.done{background:#EAF7F1;box-shadow:0 0 0 3px var(--mint)}
+.back{align-self:center;font:800 15px Rubik,Arial;border:0;border-radius:99px;padding:8px 18px;background:#fff;color:var(--deep);box-shadow:0 0 0 2px var(--pink2);cursor:pointer}
+.catT{text-align:center;font-size:20px;color:var(--deep);margin:0}
+.places{padding:0 14px 10px;font-size:13px;color:#5d4d56;line-height:1.55}
+.places b{color:var(--deep)}
+.places details summary{cursor:pointer;font-weight:700;color:#5F8DB5}
+.open-a{font:800 14px Rubik,Arial;color:var(--deep);text-decoration:none;align-self:center}
+.card.closed .places{display:none}
 .msg{margin:0 14px 10px;padding:8px 12px;border-radius:12px;background:#EAF7F1;color:#2F7A5F;font-size:14px;font-weight:700}
 .card.closed .frame,.card.closed .acts,.card.closed .box,.card.closed .msg{display:none}
 .card.approved{background:#EEF8F2}.card.approved .top b{color:#2F7A5F}
@@ -51,6 +65,7 @@ main{max-width:860px;margin:0 auto;padding:14px 16px 80px;display:flex;flex-dire
 </head>
 <body>
 <header><h1>בדיקת משחקים</h1><div class="bar"><i id="bar"></i></div><div class="sum" id="sum"></div>
+ <div class="modes" id="modes"><button data-mode="new" class="on">משחקים חדשים לאישור</button><button data-mode="type">כל המשחקים לפי סוג</button></div>
  <div class="filters" id="filters"><button data-f="todo" class="on">לבדיקה</button><button data-f="fixing">בתיקון</button><button data-f="approved">אושרו</button><button data-f="all">הכול</button></div></header>
 <main id="main"></main>
 <div class="toast" id="toast"></div>
@@ -69,7 +84,51 @@ async function send(gid, action, note) { const c = await client(); for (let tr =
 const local = store.get(LS, {});
 let G = [], filter = 'todo';
 function stateOf(g) { const l = local[g.id]; if (l && l.at > (g.at || 0)) return { status: l.status, note: l.note }; return { status: g.status, note: g.note, msg: g.msg } }
+// ---- כל המשחקים לפי סוג (חן, 29.11.26) ----
+let view = /view=type/.test(location.search) ? 'type' : 'new', AG = null, CATS = [], cat = null;
+const allItems = () => view === 'type' ? (AG || []) : G;
+function renderType() {
+  const m = $('main'); m.innerHTML = '';
+  if (!AG) { m.innerHTML = '<div class="lock">טוען את כל המשחקים...</div>'; return }
+  const st = AG.map(g => ({ g, s: stateOf(g) })), ok = st.filter(x => x.s.status === 'approved').length;
+  $('bar').style.width = (AG.length ? 100 * ok / AG.length : 0) + '%';
+  $('sum').textContent = AG.length + ' משחקים ב-' + CATS.length + ' סוגים · אושרו ' + ok + ' · בתיקון ' + st.filter(x => x.s.status === 'fixing').length;
+  if (!cat) {
+    const box = document.createElement('div'); box.className = 'cats';
+    CATS.forEach(c => { const list = st.filter(x => x.g.cat === c.id), a = list.filter(x => x.s.status === 'approved').length; const b = document.createElement('button'); b.type = 'button'; if (a === list.length) b.className = 'done';
+      b.innerHTML = esc('משחקי ' + c.he) + '<small>' + list.length + ' משחקים · אושרו ' + a + '</small>'; b.onclick = () => { cat = c.id; renderType(); window.scrollTo(0, 0) }; box.appendChild(b) });
+    m.appendChild(box); return;
+  }
+  const c0 = CATS.find(c => c.id === cat) || { he: '' };
+  const back = document.createElement('button'); back.className = 'back'; back.type = 'button'; back.textContent = 'חזרה לכל הסוגים'; back.onclick = () => { cat = null; renderType(); window.scrollTo(0, 0) }; m.appendChild(back);
+  const h = document.createElement('h2'); h.className = 'catT'; h.textContent = 'משחקי ' + c0.he; m.appendChild(h);
+  st.filter(x => x.g.cat === cat).sort((a, b) => (a.s.status === 'approved') - (b.s.status === 'approved')).forEach(({ g, s }) => {
+    const c = document.createElement('div'); c.className = 'card ' + s.status + (s.status === 'approved' || s.status === 'fixing' ? ' closed' : ''); c.dataset.id = g.id;
+    const chip = s.status === 'approved' ? '<span class="chip" style="background:#D8F0E4;color:#2F7A5F">אושר</span>' : s.status === 'fixing' ? '<span class="chip" style="background:#fff;color:#A33A3A">בתיקון</span>' : '';
+    const by = {}; g.places.forEach(p => (by[p.program] = by[p.program] || []).push(p.step || p.section));
+    const prog = Object.entries(by).map(([k, v]) => '<div><b>' + esc(k) + ':</b> ' + esc([...new Set(v)].join(' · ')) + '</div>');
+    const places = '<div class="places">' + prog.slice(0, 3).join('') + (prog.length > 3 ? '<details><summary>ועוד ' + (prog.length - 3) + ' תוכניות</summary>' + prog.slice(3).join('') + '</details>' : '') + '</div>';
+    c.innerHTML = '<div class="top"><b>' + esc(g.name || c0.he) + '</b>' + chip + (c.classList.contains('closed') ? '<button class="reopen" type="button">פתיחה</button>' : '') + '<a class="open-a" target="_blank" href="' + esc(g.url) + '">לפתוח לבד</a></div>' + places +
+      (s.status === 'fixing' && s.note ? '<div class="msg" style="display:block;background:#fff;color:#A33A3A;margin:0 14px 10px">' + esc(s.note) + '</div>' : '') +
+      (s.msg && s.status === 'review' ? '<div class="msg">' + esc(s.msg) + '</div>' : '') +
+      '<div class="frame"><div class="ph">המשחק נטען כשמגיעים אליו</div></div>' +
+      '<div class="acts"><button class="ok" type="button">אישור</button><button class="fix" type="button">תקן</button></div>' +
+      '<div class="box" data-k="fix"><textarea placeholder="מה לתקן במשחק הזה?"></textarea><button class="send" type="button">שליחה לתיקון</button></div>';
+    m.appendChild(c);
+    const q = sel => c.querySelector(sel);
+    q('.ok').onclick = async () => { mark(g, 'approved'); if (await send(g.id, 'approve')) toast('אושר') };
+    q('.fix').onclick = () => { q('.box').classList.toggle('open'); q('textarea').focus() };
+    q('.send').onclick = async () => { const note = q('textarea').value.trim(); if (!note) return q('textarea').focus(); mark(g, 'fixing', note); if (await send(g.id, 'fix', note)) toast('נשלח לתיקון') };
+    const r = q('.reopen'); if (r) r.onclick = () => { c.classList.remove('closed'); io.observe(c) };
+    if (!c.classList.contains('closed')) io.observe(c);
+  });
+}
+async function loadType() { const j = await fetch('bytype.json?v=' + Date.now()).then(r => r.json()); const before = AG && JSON.stringify(AG.map(g => [g.id, g.status, g.at])); AG = j.games; CATS = j.cats; if (view === 'type' && before !== JSON.stringify(AG.map(g => [g.id, g.status, g.at]))) renderType() }
+function setView(v) { view = v; [...$('modes').children].forEach(x => x.classList.toggle('on', x.dataset.mode === v)); $('filters').style.display = v === 'type' ? 'none' : ''; if (v === 'type') { cat = null; renderType(); if (!AG) loadType() } else render() }
+$('modes').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.mode) };
+
 function render() {
+  if (view === 'type') return renderType();
   const S = G.map(g => ({ g, s: stateOf(g) })); const ok = S.filter(x => x.s.status === 'approved').length, live = S.filter(x => x.s.status !== 'deleted').length;
   $('bar').style.width = (live ? 100 * ok / live : 0) + '%'; $('sum').textContent = 'נשארו ' + (live - ok) + ' משחקים · אושרו ' + ok + ' · בתיקון ' + S.filter(x => x.s.status === 'fixing').length;
   const show = S.filter(x => filter === 'all' ? true : filter === 'todo' ? x.s.status === 'review' : x.s.status === filter);
@@ -103,11 +162,11 @@ function wire(c, g) {
   const fb = q('.fsb'); if (fb) fb.onclick = () => { const f = q('iframe'); if (!f) return; const el = q('.frame'); const fs = el.requestFullscreen || el.webkitRequestFullscreen; if (fs) fs.call(el).catch(() => window.open(g.url, '_blank')); else window.open(g.url, '_blank') };
 }
 // המשחקים נטענים רק כשמגיעים אליהם, כדי שהדף יהיה קל בנייד
-const io = new IntersectionObserver(es => es.forEach(e => { const c = e.target, fr = c.querySelector('.frame'); if (!fr) return; const g = G.find(x => x.id === c.dataset.id);
+const io = new IntersectionObserver(es => es.forEach(e => { const c = e.target, fr = c.querySelector('.frame'); if (!fr) return; const g = allItems().find(x => x.id === c.dataset.id);
   if (e.isIntersecting && !fr.querySelector('iframe')) { const f = document.createElement('iframe'); f.src = g.url; f.allow = 'fullscreen; autoplay'; f.setAttribute('allowfullscreen', ''); f.loading = 'lazy'; fr.appendChild(f); const ph = fr.querySelector('.ph'); ph && ph.remove() } }), { rootMargin: '300px 0px' });
 $('filters').onclick = e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; [...$('filters').children].forEach(x => x.classList.toggle('on', x === b)); render() };
 async function load() { const j = await fetch('games.json?v=' + Date.now()).then(r => r.json()); const before = JSON.stringify(G.map(g => [g.id, g.status, g.at])); G = j.games; if (JSON.stringify(G.map(g => [g.id, g.status, g.at])) !== before) render() }
-load(); setInterval(load, 60000); // תיקון שהסתיים נפתח שוב לבדיקה בלי לרענן
+load(); setInterval(load, 60000); setInterval(() => { if (AG) loadType() }, 60000); if (view === 'type') setView('type'); // תיקון שהסתיים נפתח שוב לבדיקה בלי לרענן
 </script>
 </body>
 </html>
