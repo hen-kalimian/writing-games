@@ -169,7 +169,9 @@ async function client() {
   wix = createClient({ auth: OAuthStrategy({ clientId: CLIENT_ID }), modules: { items } }); return wix;
 }
 async function save() {
-  if (!take) return; clearInterval(autoT); const tk = take, id = cur.id; setSt('שומרת...');
+  if (!take) return; clearInterval(autoT); const tk = take, id = cur.id;
+  if (tk.blob.size < 1500) { take = null; setSt('ההקלטה יצאה ריקה ולא נשמרה. לחצי "הקלטה מחדש"', 'err'); controls('done'); return; }
+  setSt('שומרת...');
   try {
     const audio = await b64(tk.blob); if (audio.length > 12000000) throw new Error('long');
     const c = await client();

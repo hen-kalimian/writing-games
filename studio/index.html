@@ -293,6 +293,7 @@ render();
 // ===== הקלטה =====
 var rec = null, chunks = [], recItem = null, takes = {}, stream = null, player = new Audio(), t0 = 0, tmr = 0;
 const MIME = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+function dropMic() { try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; }
 function setSt(id, msg, cls) { const e = document.querySelector('#' + id + ' .st'); if (e) { e.className = 'st ' + (cls || ''); e.textContent = msg; } }
 const auto = {};
 async function startRec(id) {
@@ -318,7 +319,10 @@ async function client() {
 }
 async function save(id) {
   const it = D.items.find(i => i.id === id), blob = takes[id]; if (!blob) return; delete takes[id];
-  const el0 = () => document.getElementById(id); setSt(id, 'שומרת...');
+  const el0 = () => document.getElementById(id);
+  /* 29.11.26: הטלפון החזיר לפעמים הקלטה ריקה והיא "נשמרה" בלי קול. לא שומרים, פותחים את המיקרופון מחדש ומבקשים להקליט שוב */
+  if (blob.size < 1500) { dropMic(); setSt(id, 'ההקלטה יצאה ריקה ולא נשמרה. לחצי "מחדש"', 'err'); return; }
+  setSt(id, 'שומרת...');
   try {
     const audio = await b64(blob); if (audio.length > 480000) throw new Error('long');
     const c = await client();
@@ -368,7 +372,7 @@ async function contBegin() {
 }
 function contStopped(id) {
   const blob = takes[id]; clearInterval(CONT.timer);
-  if (CONT.heard && blob) { CONT.saved++; save(id); } else { delete takes[id]; CONT.skipped.push(id); setSt(id, 'לא נשמע קול, דילגתי', 'err'); }
+  if (CONT.heard && blob && blob.size >= 1500) { CONT.saved++; save(id); } else { if (blob && blob.size < 1500) { dropMic(); delete takes[id]; contEnd('stop'); setSt(id, 'ההקלטה יצאה ריקה ולא נשמרה. לחצי שוב על "הקלטה רציפה"', 'err'); return; } delete takes[id]; CONT.skipped.push(id); setSt(id, 'לא נשמע קול, דילגתי', 'err'); }
   CONT.i++; setTimeout(contBegin, 700);
 }
 function contDropRec() {
