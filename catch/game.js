@@ -30,7 +30,7 @@
   }
   var SFX = {
     good: function () { tone(660, 990, .12, 'triangle'); tone(990, 1320, .18, 'triangle', .13, .11) },
-    bad: function () { tone(300, 170, .3, 'sine', .16) },
+    bad: function () { tone(260, 180, .18, 'square', .09); tone(200, 120, .32, 'square', .09, .2) },
     win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f * 1.01, .3, 'triangle', .14, i * .13) }) }
   };
 
@@ -38,7 +38,7 @@
 
   function size() {
     W = stage.clientWidth; H = stage.clientHeight; if (!ch) return;
-    hh = Math.max(150, Math.min(H * .52, 330, W * .62 / ch.r)); hw = hh * ch.r;
+    hh = Math.max(150, Math.min(H * .52, 330, W * .62 / ch.r)) / 2; hw = hh * ch.r; /* חן 29.11.26: הדמות קטנה פי שתיים */
     fs = Math.round(Math.max(74, Math.min(W * .24, H * .21, 128)));
     hero.style.width = hw + 'px'; hero.style.height = hh + 'px';
     /* עננים בראש המסך: הפרחים יוצאים מתוכם */
@@ -47,7 +47,7 @@
     clouds.forEach(function (c, k) { c.x = W / nc * (k + .5); c.el.style.width = cw + 'px'; c.el.style.left = (c.x - cw / 2 - 6) + 'px'; c.el.style.top = (k % 2 ? 6 : -10) + 'px' });
     var m = $('sackmark'), s = ch.sack;
     m.style.left = s[0] * 100 + '%'; m.style.top = s[1] * 100 + '%'; m.style.width = s[2] * 100 + '%'; m.style.height = s[3] * 100 + '%';
-    var c = m.querySelectorAll('i'), d = Math.min(s[3] * hh * .8, s[2] * hw * .92 / Math.max(c.length, 1) - 5);
+    var c = m.querySelectorAll('i'), d = Math.min(s[3] * hh * .95, s[2] * hw * .92 / Math.max(c.length, 1) - 5);
     c.forEach(function (e) { e.style.width = e.style.height = d + 'px' });
     var b = m.querySelector('b'); if (b) b.style.fontSize = s[3] * hh * .85 + 'px';
     var p = $('peek'); p.style.left = s[0] * 100 + '%'; p.style.width = s[2] * 100 + '%'; p.style.top = (ch.open - .055) * 100 + '%'; p.style.height = '12%';
@@ -111,7 +111,7 @@
       var sway = Math.sin(ts / 700 + f.ph) * 5;
       if (!f.done && py < openY && f.y >= openY) {
         f.done = true;
-        if (Math.abs(f.x + sway - x) < ch.sack[2] * hw / 2 + fs * .2) { items.splice(i, 1); f.ok ? good(f) : bad(f); if (state !== 'play') return; continue }
+        if (Math.abs(f.x + sway - x) < ch.sack[2] * hw / 2 + fs * .3) { items.splice(i, 1); f.ok ? good(f) : bad(f); if (state !== 'play') return; continue }
       }
       if (f.y > openY) f.el.style.opacity = Math.max(0, 1 - (f.y - openY) / (H - openY));
       if (f.y > H + fs / 2) { f.el.remove(); items.splice(i, 1); continue }
@@ -135,7 +135,7 @@
     f.el.style.transition = 'transform .6s ease-in,opacity .6s';
     f.el.style.transform = 'translate(' + (f.x + (f.x > x ? fs : -fs) - fs / 2) + 'px,' + H + 'px) rotate(200deg) scale(.7)'; f.el.style.opacity = 0;
     setTimeout(function () { f.el.remove() }, 650);
-    say(f.d.w);
+    /* חן 29.11.26: בטעות לא שומעים את המילה, רק צליל שגיאה */
   }
   function sparks(px, py) {
     for (var i = 0; i < 12; i++) { (function (i) {
