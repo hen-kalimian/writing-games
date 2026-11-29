@@ -90,19 +90,21 @@ const allItems = () => view === 'type' ? (AG || []) : G;
 function renderType() {
   const m = $('main'); m.innerHTML = '';
   if (!AG) { m.innerHTML = '<div class="lock">טוען את כל המשחקים...</div>'; return }
+  /* קבוצה נבחרת: ?view=type&only=מזהים (חן, 29.11.26: המשחקים מההערות של הלקוחה בדף אחד) */
   const st = AG.map(g => ({ g, s: stateOf(g) })), ok = st.filter(x => x.s.status === 'approved').length;
   $('bar').style.width = (AG.length ? 100 * ok / AG.length : 0) + '%';
   $('sum').textContent = AG.length + ' משחקים ב-' + CATS.length + ' סוגים · אושרו ' + ok + ' · בתיקון ' + st.filter(x => x.s.status === 'fixing').length;
-  if (!cat) {
+  const only = (new URLSearchParams(location.search).get('only') || '').split(',').filter(Boolean);
+  if (!cat && !only.length) {
     const box = document.createElement('div'); box.className = 'cats';
     CATS.forEach(c => { const list = st.filter(x => x.g.cat === c.id), a = list.filter(x => x.s.status === 'approved').length; const b = document.createElement('button'); b.type = 'button'; if (a === list.length) b.className = 'done';
       b.innerHTML = esc('משחקי ' + c.he) + '<small>' + list.length + ' משחקים · אושרו ' + a + '</small>'; b.onclick = () => { cat = c.id; renderType(); window.scrollTo(0, 0) }; box.appendChild(b) });
     m.appendChild(box); return;
   }
-  const c0 = CATS.find(c => c.id === cat) || { he: '' };
-  const back = document.createElement('button'); back.className = 'back'; back.type = 'button'; back.textContent = 'חזרה לכל הסוגים'; back.onclick = () => { cat = null; renderType(); window.scrollTo(0, 0) }; m.appendChild(back);
-  const h = document.createElement('h2'); h.className = 'catT'; h.textContent = 'משחקי ' + c0.he; m.appendChild(h);
-  st.filter(x => x.g.cat === cat).sort((a, b) => (a.s.status === 'approved') - (b.s.status === 'approved')).forEach(({ g, s }) => {
+  const c0 = only.length ? { he: 'מההערות של הלקוחה' } : CATS.find(c => c.id === cat) || { he: '' };
+  const back = document.createElement('button'); back.className = 'back'; back.type = 'button'; back.textContent = 'חזרה לכל הסוגים'; back.onclick = () => { if (only.length) history.replaceState(null, '', location.pathname + '?view=type'); cat = null; renderType(); window.scrollTo(0, 0) }; m.appendChild(back);
+  const h = document.createElement('h2'); h.className = 'catT'; h.textContent = (only.length ? 'משחקים ' : 'משחקי ') + c0.he; m.appendChild(h);
+  st.filter(x => only.length ? only.includes(x.g.id) : x.g.cat === cat).sort((a, b) => (a.s.status === 'approved') - (b.s.status === 'approved')).forEach(({ g, s }) => {
     const c = document.createElement('div'); c.className = 'card ' + s.status + (s.status === 'approved' || s.status === 'fixing' ? ' closed' : ''); c.dataset.id = g.id;
     const chip = s.status === 'approved' ? '<span class="chip" style="background:#D8F0E4;color:#2F7A5F">אושר</span>' : s.status === 'fixing' ? '<span class="chip" style="background:#fff;color:#A33A3A">בתיקון</span>' : '';
     const by = {}; g.places.forEach(p => (by[p.program] = by[p.program] || []).push(p.step || p.section));
