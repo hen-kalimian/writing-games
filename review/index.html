@@ -129,7 +129,7 @@ function renderType() {
 async function loadType() { const j = await fetch('bytype.json?v=' + Date.now()).then(r => r.json()); const before = AG && JSON.stringify(AG.map(g => [g.id, g.status, g.at])); AG = j.games; CATS = j.cats; if (view === 'type' && before !== JSON.stringify(AG.map(g => [g.id, g.status, g.at]))) renderType() }
 function setView(v) { view = v; [...$('modes').children].forEach(x => x.classList.toggle('on', x.dataset.mode === v)); $('filters').style.display = v === 'type' ? 'none' : ''; if (v === 'type') { cat = null; renderType(); if (!AG) loadType() } else render() }
 /* מעבר בין המצבים מבטל את הסינון של קישור למשחק בודד (?only=), אחרת הדף נראה ריק (חן, 30.11.26) */
-$('modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (/[?&]only=/.test(location.search)) history.replaceState(null, '', location.pathname + (b.dataset.mode === 'type' ? '?view=type' : '')); setView(b.dataset.mode) };
+$('modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; history.replaceState(null, '', location.pathname + (b.dataset.mode === 'type' ? '?view=type' : '')); setView(b.dataset.mode) };
 
 function render() {
   if (view === 'type') return renderType();
