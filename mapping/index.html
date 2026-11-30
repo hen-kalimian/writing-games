@@ -1819,7 +1819,19 @@ function layoutTrail(t, ms) {
 }
 const layoutTrails = () => document.querySelectorAll('.trail').forEach(t => layoutTrail(t));
 addEventListener('resize', layoutTrails);
-function walkTo(t, x, ms) { const h = t.querySelector('.trhero'); t.dataset.x = x; h.classList.add('walk'); h.style.transition = 'left ' + ms + 'ms linear'; h.style.left = (x * 100) + '%'; layoutTrail(t, ms); }
+/* 30.11.26: החלפת תמונת הדמות בזמן הליכה בין 4 פריימים (רגליים זזות), לכל הדמויות: ילד, ילדה, ארנב, כלב */
+const walkTimers = new WeakMap();
+function heroStand(h, m) { const img = h.querySelector('img'); if (img) img.src = heroImg(m); }
+function heroWalk(h, m) {
+  stopHeroWalk(h);
+  const img = h.querySelector('img'), ch = heroOf(m); let i = 0;
+  if (!img) return;
+  const id = setInterval(() => { img.src = 'img/walk-' + ch + '-' + (i % 4) + '.png'; i++; }, 140);
+  walkTimers.set(h, id);
+}
+function stopHeroWalk(h) { const id = walkTimers.get(h); if (id) { clearInterval(id); walkTimers.delete(h); } }
+function walkTo(t, x, ms, m) { const h = t.querySelector('.trhero'); t.dataset.x = x; h.classList.add('walk'); if (m) heroWalk(h, m); h.style.transition = 'left ' + ms + 'ms linear'; h.style.left = (x * 100) + '%'; layoutTrail(t, ms); }
+function stopWalk(t, m) { const h = t.querySelector('.trhero'); h.classList.remove('walk'); stopHeroWalk(h); heroStand(h, m); }
 function chime() { try { const AC = window.AudioContext || window.webkitAudioContext, c = new AC(); [523, 659, 784, 1047].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.12; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.55); }); setTimeout(() => c.close(), 1500); } catch (e) {} }
 let VS = { mid: null, seen: false, anim: false, open: false };
 const VKEYS = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button type="button" class="vk" data-act="wzKey" data-d="${d}">${d}</button>`).join('') + `<button type="button" class="vk del" data-act="wzKey" data-d="del" aria-label="מחיקה">⌫</button><button type="button" class="vk" data-act="wzKey" data-d="0">0</button><button type="button" class="vk go" data-act="wzKey" data-d="ok" aria-label="פתיחה">✓</button>`;
@@ -1854,15 +1866,15 @@ function showDigit(m, idx, cb) {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   layoutTrail(t);
   const found = () => {
-    t.querySelector('.trhero').classList.remove('walk');
+    stopWalk(t, m);
     const st = t.querySelectorAll('.trst')[idx]; st.classList.add('done');
     st.insertAdjacentHTML('afterend', trDig(n, idx, v.code[idx], ' new'));
     o.querySelector('.jbox').innerHTML = boxes(-1); title.textContent = 'כל הכבוד! מצאתם את הספרה ' + v.code[idx];
     o.insertAdjacentHTML('afterbegin', `<div class="confetti" aria-hidden="true">${confettiHtml(56)}</div>`); chime();
-    later(() => { const last = idx >= n - 1; title.textContent = last ? 'אנחנו ממשיכים אל תיבת האוצר!' : 'אנחנו ממשיכים אל העיגול הבא...'; walkTo(t, trX(n, idx + 1), last ? 1700 : 1900);
-      later(() => { t.querySelector('.trhero').classList.remove('walk'); title.textContent = last ? 'הגעתם אל תיבת האוצר!' : 'כל הכבוד! מצאתם את הספרה ' + v.code[idx]; go.hidden = false; }, last ? 1730 : 1930); }, 1900);
+    later(() => { const last = idx >= n - 1; title.textContent = last ? 'אנחנו ממשיכים אל תיבת האוצר!' : 'אנחנו ממשיכים אל העיגול הבא...'; walkTo(t, trX(n, idx + 1), last ? 1700 : 1900, m);
+      later(() => { stopWalk(t, m); title.textContent = last ? 'הגעתם אל תיבת האוצר!' : 'כל הכבוד! מצאתם את הספרה ' + v.code[idx]; go.hidden = false; }, last ? 1730 : 1930); }, 1900);
   };
-  if (idx === 0) later(() => { walkTo(t, trX(n, 0), 2200); later(found, 2250); }, 500); else later(found, 700);
+  if (idx === 0) later(() => { walkTo(t, trX(n, 0), 2200, m); later(found, 2250); }, 500); else later(found, 700);
   go.addEventListener('click', () => { timers.forEach(clearTimeout); o.remove(); cb(); });
 }
 
