@@ -1,0 +1,221 @@
+{
+ "note": "חן 30.11.26: משחק קוראים ומתאימים ציור לחולם, צירה-סגול ושורוק-קובוץ, 6 משפטים בכל רמה. status: missing/ok. file = play/assets/img/snt/s_<key>_<i>.jpg",
+ "items": {
+  "ho-l1_3": {
+   "scene": "a big brown bull running fast on a little grass",
+   "status": "cut",
+   "sheet": 0,
+   "media": "gemini"
+  },
+  "ho-l1_22": {
+   "scene": "a cute brown monkey jumping high in the air, happy",
+   "status": "cut",
+   "sheet": 0,
+   "media": "gemini"
+  },
+  "ho-l1_11": {
+   "scene": "three little girls standing together singing with open mouths, small music notes around them",
+   "status": "cut",
+   "sheet": 0,
+   "media": "gemini"
+  },
+  "ho-l1_4": {
+   "scene": "one clear glass cup standing on a small wooden table",
+   "status": "cut",
+   "sheet": 0,
+   "media": "gemini"
+  },
+  "ho-l1_26": {
+   "scene": "two cows lying on grass sleeping with closed eyes",
+   "status": "cut",
+   "sheet": 1,
+   "media": "gemini"
+  },
+  "ho-l1_28": {
+   "scene": "a very big open window with light pink curtains in a house wall",
+   "status": "cut",
+   "sheet": 1,
+   "media": "gemini"
+  },
+  "ho-l2_1": {
+   "scene": "a cute monkey jumping onto the back of a big brown bull",
+   "status": "cut",
+   "sheet": 1,
+   "media": "gemini"
+  },
+  "ho-l2_4": {
+   "scene": "a smiling girl holding a glass cup full of water",
+   "status": "cut",
+   "sheet": 1,
+   "media": "gemini"
+  },
+  "ho-l2_8": {
+   "scene": "a woman opening a big window with both hands",
+   "status": "cut",
+   "sheet": 2,
+   "media": "gemini"
+  },
+  "ho-l2_2": {
+   "scene": "a woman teacher building a big wooden house with a hammer",
+   "status": "cut",
+   "sheet": 2,
+   "media": "gemini"
+  },
+  "ho-l2_21": {
+   "scene": "a cute monkey eating a slice of pizza",
+   "status": "cut",
+   "sheet": 2,
+   "media": "gemini"
+  },
+  "ho-l2_3": {
+   "scene": "four cows running across a big green garden with flowers",
+   "status": "cut",
+   "sheet": 2,
+   "media": "gemini"
+  },
+  "tz-l1_12": {
+   "scene": "a cute dog eating an orange carrot",
+   "status": "cut",
+   "sheet": 3,
+   "media": "gemini"
+  },
+  "tz-l1_11": {
+   "scene": "a boy eating a slice of bread",
+   "status": "cut",
+   "sheet": 3,
+   "media": "gemini"
+  },
+  "tz-l1_6": {
+   "scene": "rain drops falling from a grey cloud onto green grass",
+   "status": "cut",
+   "sheet": 3,
+   "media": "gemini"
+  },
+  "tz-l1_14": {
+   "scene": "a bird nest with three eggs sitting on a branch of a green tree",
+   "status": "cut",
+   "sheet": 3,
+   "media": "gemini"
+  },
+  "tz-l1_15": {
+   "scene": "a white goat running",
+   "status": "cut",
+   "sheet": 4,
+   "media": "gemini"
+  },
+  "tz-l1_5": {
+   "scene": "one big beautiful pink flower",
+   "status": "cut",
+   "sheet": 4,
+   "media": "gemini"
+  },
+  "tz-l2_0": {
+   "scene": "a boy eating a slice of bread with yellow cheese",
+   "status": "cut",
+   "sheet": 4,
+   "media": "gemini"
+  },
+  "tz-l2_22": {
+   "scene": "a white goat eating an orange carrot",
+   "status": "cut",
+   "sheet": 4,
+   "media": "gemini"
+  },
+  "tz-l2_13": {
+   "scene": "snow falling on a garden, trees and bushes covered with white snow",
+   "status": "cut",
+   "sheet": 5,
+   "media": "gemini"
+  },
+  "tz-l2_16": {
+   "scene": "a boy sitting and reading an open book",
+   "status": "cut",
+   "sheet": 5,
+   "media": "gemini"
+  },
+  "tz-l2_27": {
+   "scene": "a boy opening a wooden door",
+   "status": "cut",
+   "sheet": 5,
+   "media": "gemini"
+  },
+  "tz-l2_23": {
+   "scene": "a girl holding one pink flower she picked",
+   "status": "cut",
+   "sheet": 5,
+   "media": "gemini"
+  },
+  "sk-l1_0": {
+   "scene": "a brown horse running",
+   "status": "cut",
+   "sheet": 6,
+   "media": "gemini"
+  },
+  "sk-l1_5": {
+   "scene": "a doll sitting inside a wicker basket",
+   "status": "cut",
+   "sheet": 6,
+   "media": "gemini"
+  },
+  "sk-l1_17": {
+   "scene": "a cat sleeping curled up with closed eyes",
+   "status": "cut",
+   "sheet": 6,
+   "media": "gemini"
+  },
+  "sk-l1_9": {
+   "scene": "a sukkah, a small festival hut with a palm leaf roof and colorful hanging decorations, standing in a garden",
+   "status": "cut",
+   "sheet": 6,
+   "media": "gemini"
+  },
+  "sk-l1_16": {
+   "scene": "a puppy drinking water from a bowl",
+   "status": "cut",
+   "sheet": 7,
+   "media": "gemini"
+  },
+  "sk-l1_6": {
+   "scene": "a brown bear standing in a garden with flowers",
+   "status": "cut",
+   "sheet": 7,
+   "media": "gemini"
+  },
+  "sk-l2_1": {
+   "scene": "a cat drinking white milk from a bowl",
+   "status": "cut",
+   "sheet": 7,
+   "media": "gemini"
+  },
+  "sk-l2_2": {
+   "scene": "a puppy jumping on a bed",
+   "status": "cut",
+   "sheet": 7,
+   "media": "gemini"
+  },
+  "sk-l2_4": {
+   "scene": "a brown bear eating a red strawberry",
+   "status": "cut",
+   "sheet": 8,
+   "media": "gemini"
+  },
+  "sk-l2_23": {
+   "scene": "children building a sukkah, a small festival hut with a palm leaf roof",
+   "status": "cut",
+   "sheet": 8,
+   "media": "gemini"
+  },
+  "sk-l2_0": {
+   "scene": "a brown horse running in a big green garden",
+   "status": "cut",
+   "sheet": 8,
+   "media": "gemini"
+  },
+  "sk-l2_3": {
+   "scene": "a doll inside a small wicker basket",
+   "status": "cut",
+   "sheet": 8,
+   "media": "gemini"
+  }
+ }
+}
