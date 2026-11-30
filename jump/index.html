@@ -51,6 +51,11 @@ html,body{margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-s
 .mfin{width:clamp(36px,10vw,48px);height:clamp(36px,10vw,48px);object-fit:contain;flex:none}
 .mhero{position:absolute;top:4px;width:58px;height:58px;object-fit:contain;transform:translateX(-50%) scaleX(var(--mf,-1));transition:left 1.6s ease-in-out}
 .mhero.walk{animation:mhop .4s ease-in-out infinite}
+/* חן 30.11.26: שורת משבצות לכל האותיות שצריך לאסוף. האות שקופה עד שמוצאים אותה, ואז היא עפה למקום שלה */
+.slots{display:flex;direction:rtl;justify-content:center;gap:clamp(3px,1vw,6px);width:100%;max-width:1100px;flex:none}
+.slot{min-width:clamp(26px,7.6vw,40px);height:clamp(30px,8.4vw,42px);padding:0 3px;border-radius:10px;background:rgba(255,255,255,.75);box-shadow:0 0 0 2.5px var(--pink2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(17px,4.6vw,24px);color:rgba(74,44,58,.2);transition:background .3s,color .3s}
+.slot.on{background:var(--pink);color:#4A2C3A;box-shadow:0 0 0 2.5px var(--fuchsia);animation:mpop .5s cubic-bezier(.2,1.8,.4,1)}
+.fly{position:fixed;z-index:15;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FDE1EA);box-shadow:0 0 0 3px #F2A7B8;display:flex;align-items:center;justify-content:center;font:800 24px Rubik,Arial;color:#4A2C3A;transition:left .75s cubic-bezier(.4,0,.3,1),top .75s cubic-bezier(.5,-.6,.4,1),transform .75s}
 @keyframes mhop{50%{margin-top:-10px}}
 </style>
 </head>
@@ -64,6 +69,7 @@ html,body{margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-s
   <button class="mute" id="pause" type="button" aria-label="עצירה"><svg viewBox="0 0 24 24" fill="#EF406E"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg></button>
   <button class="fs" id="fs" type="button" aria-label="מסך מלא"><svg viewBox="0 0 24 24" fill="none" stroke="#EF406E" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
  </div>
+ <div class="slots" id="slots"></div>
  <div id="stage"><canvas id="cv"></canvas>
   <div class="hint" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#EF406E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M6 10l6-6 6 6"/></svg><span id="hintUp"></span></div>
  </div>
@@ -76,6 +82,9 @@ html,body{margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-s
 var Q=new URLSearchParams(location.search), W=null, BASE='../';
 var cv=document.getElementById('cv'), cx=cv.getContext('2d'), stage=document.getElementById('stage');
 var IMG={}, muted=false, AC=null;
+/*חן 30.11.26: היעד של כל דמות בסוף השלב. אם אין יעד הגיוני, מדליה*/
+var HOMES={bee:'hive','bird-walk':'nest-eggs',bird:'nest-eggs',stork:'nest-eggs',butterfly:'garden',hedgehog:'hedgehog-home',snail:'lettuce',drop:'puddle'}, HW=150;
+function HOME(){ var k=(W&&(W.home||HOMES[W.hero]))||'medal', im=IMG[k]; return im&&(im.naturalWidth||im.width)?k:'door' }
 function key(t){t=String(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return('0000000'+h.toString(16)).slice(-8)}
 /* ---------- קול: קודם הקלטה של חן, אחרת קול ג ---------- */
 var aud=new Audio();
@@ -120,7 +129,7 @@ function build(lv){
   var x=VW*.5+340, sx=0, cur=GY;
   function setH(at,h){ tiles.push({x:sx,w:at-sx,y:cur}); sx=at; cur=h }
   seq.forEach(function(e){
-    if(e.hd){ var HK=['pumpkin','mushroom','flower-pot','acorn'].filter(function(k){return IMG[k]}); x+=40; hurd.push({x:x,y:cur,k:HK.length?HK[(Math.random()*HK.length)|0]:null}); x+=rnd(240,280); return }
+    if(e.hd){ var HK=['pumpkin','mushroom','flower-pot','acorn'].filter(function(k){return img(k)}); x+=40; hurd.push({x:x,y:cur,k:HK.length?HK[(Math.random()*HK.length)|0]:null}); x+=rnd(240,280); return }
     if(e.dbl){ var p2=Math.max(cur-142,118), p1=p2+70; plats.push({x:x,w:118,y:p1}); plats.push({x:x+150,w:118,y:p2}); items.push({x:x+209,y:p2-34,t:e.t,g:1,ph:rnd(0,6),dead:0,hi:false,pl:1}); x+=rnd(400,440); return }
     if(e.blk){ var py2=cur-rnd(88,104); plats.push({x:x,w:118,y:py2}); items.push({x:x+59,y:py2-34,t:e.t,g:1,ph:rnd(0,6),dead:0,hi:false,pl:1}); x+=rnd(240,280); return }
     if(e.pit){ var w=rnd(72,102); tiles.push({x:sx,w:x-sx,y:cur}); pits.push({x:x,w:w,k:Math.random()<.5?'water':'fire'}); sx=x+w; x=sx+rnd(170,210); return }
@@ -148,6 +157,7 @@ function sparkle(x,y){ var C=['#EF406E','#F2C94C','#7FCFD9','#9BD97A','#FBC5D6']
 var camY=0;function step(dt){window.__dtl=dt;
   clock+=dt; if(shake>0) shake-=dt;
   parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt}); parts=parts.filter(function(p){return p.l>0});
+  if(state==='win') return winStep(dt);
   if(state!=='play') return;
   if(hero.wait>0){ hero.wait-=dt; return }
   cam+=SPD*dt;                                                                 // המסך מתקדם כל הזמן
@@ -168,24 +178,28 @@ var camY=0;function step(dt){window.__dtl=dt;
   items.forEach(function(o){ if(o.dead||state!=='play') return; var oy=o.y+Math.sin(clock*3+o.ph)*5;
     var near=Math.abs(hero.x-o.x), dyy=Math.abs((hero.y-30)-oy);
     if(o.g?(near<34&&dyy<44):(near<24&&dyy<30)){ // תפיסת צליל נכון סלחנית, פגיעה בצליל אחר רק בנגיעה ממשית
-      if(o.g){ o.dead=1; got++; (L.__got=L.__got||[]).push(o.t); SFX.good(); sparkle(o.x,oy); if(!(door.miss>clock)) say(W.names==='num'?(HenVoice.numberName(o.t)||o.t):W.names?(HenVoice.letterName(o.t)||o.t):o.t); if(got===need){door.open=1; setTimeout(SFX.door,350)} renderGoal() }
+      if(o.g){ o.dead=1; got++; (L.__got=L.__got||[]).push(o.t); SFX.good(); sparkle(o.x,oy); flyTo(o.t,o.x,oy); if(!(door.miss>clock)) say(W.names==='num'?(HenVoice.numberName(o.t)||o.t):W.names?(HenVoice.letterName(o.t)||o.t):o.t); if(got===need){door.open=1; setTimeout(SFX.door,350)} renderGoal() }
       else lose(o) }
     else if(o.g&&hero.x>o.x+70){
       /*__MISS2 (חן, 4.11.26: "אמרה פספסתם אבל אספתי הכל"): מסמנים רק צליל שבאמת עברו אותו*/o.mv=1; var lt=tiles[tiles.length-1]; o.x=door.x+30; o.y=lt.y-(o.hi?128:34); o.pl=0; door.x+=230; lt.w=door.x+500-lt.x } });
   if(state!=='play') return;
   /*חן 4.11.26: "אני רוצה למחוק את ההערה פספסתם כמה צלילים". הצליל שפוספס עדיין חוזר לפני הדלת, בלי הודעה*/
-  if(hero.x>door.x+20&&door.open) return win();
+  if(hero.x>door.x+30&&door.open) return win();
 }
+/*חן 30.11.26: "שהמעבר בין השלבים יהיה גדול יותר ויראו את הכוורת היטב": המסך נעצר על היעד, הדמות נכנסת אליו לאט, ניצוצות, ורק אז המפה*/
+function winStep(dt){ var tx=door.x+HW/2, gy=(tiles.length?tiles[tiles.length-1].y:GY);
+  cam+=((tx-VW*.5)-cam)*Math.min(1,dt*2.2); hero.x+=(tx-hero.x)*Math.min(1,dt*2.4); hero.y+=(gy-HW*.35-hero.y)*Math.min(1,dt*2.4); hero.on=1; hero.run+=dt*8;
+  hero.gone=Math.max(0,(hero.gone==null?1:hero.gone)-dt*.55); if(Math.random()<dt*10) sparkle(tx+rnd(-60,60),gy-rnd(40,140)) }
 function lose(o){ if(state!=='play')return; window.__why={x:hero.x|0,y:hero.y|0,cam:cam|0,bad:o&&o.t,hi:o&&o.hi,blk:hero.blk,on:hero.on}; loseT=clock; state='ouch'; lives--; SFX.ouch(); shake=.35; renderHearts(); if(o){o.hit=1}
   setTimeout(function(){ if(lives<=0){ lives=5; renderHearts(); show('over') } else resume() },1000) }
 /*חן 1.11.26: המסלול נשאר קבוע, מה שנאסף נשאר, וחוזרים 2 שניות אחורה ולא לתחילת המסלול*/function resume(){ var t=loseT-2, b=null, i; for(i=trail.length-1;i>=0;i--){ if(trail[i].t<=t){ b=trail[i]; break } } if(!b) b=trail[0]||{x:VW*.5,y:GY,t:clock}; while(trail.length&&trail[trail.length-1].t>b.t) trail.pop();
   hero.x=b.x; hero.y=b.y; hero.vy=0; hero.on=1; hero.sq=1; hero.blk=0; hero.wait=1; cam=b.x-VW*.5; parts=[]; items.forEach(function(o){o.hit=0}); state='play'; renderGoal(); speak(L.goalSay||L.goal) }
 function missWord(){ if(W.names==='num') return 'סְפָרוֹת'; if(W.names) return 'אוֹתִיּוֹת'; var t=((L.good||[])[0]||'').replace(/[֑-ׇ]/g,''); return t.length>2?'מִלִּים':'צְלִילִים' }
-function win(){ state='win'; sparkle(door.x+30,hero.y-60); setTimeout(function(){ li++; show('map') },900) }
+function win(){ state='win'; hero.gone=1; SFX.door(); sparkle(door.x+HW/2,hero.y-60); setTimeout(function(){ li++; show('map') },3000) }
 /* ---------- ציור ---------- */
 /* גודל טבעי לפריטים קטנים, כדי שתאנה או אצטרובל לא ייראו ענקיים ליד הדמות */
 var DSIZE={fig:.42,acorn:.42,pomegranate:.48,grapes:.5,'date-fruit':.45,'boot-red':.5,jacket:.62,'nest-empty':.5,'nest-eggs':.5,pumpkin:.6,'flower-pot':.62,dove:.6,bird:.45,stork:.85,'umbrella-blue':.85,'umbrella-red':.85,'umbrella-pink':.85,mushroom:.7,'olive-branch':.7,wheat:.8,hatzav:.85,garden:.9};
-function img(k){ return IMG[k] }
+function img(k){ var im=IMG[k]; return im&&(im.naturalWidth||im.width)?im:null } /*תמונה שלא נטענה לא מפילה את המשחק*/
 /*חן 1.11.26: גרסת צבע מעט חיה יותר למכשולים, נשמרת לכל איור (עובד גם באייפון)*/var VIV={};function vivid(k){ if(VIV[k]) return VIV[k]; var im=IMG[k]; try{ var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0);var d=x.getImageData(0,0,w,h),a=d.data;for(var i=0;i<a.length;i+=4){var l=.3*a[i]+.59*a[i+1]+.11*a[i+2];for(var j=0;j<3;j++)a[i+j]=Math.max(0,Math.min(255,l+(a[i+j]-l)*1.25))}x.putImageData(d,0,0);VIV[k]=c }catch(e){ VIV[k]=im } return VIV[k] }
 /*חן 31.10.26: "החילזון באוויר": חותכים שוליים שקופים מכל איור כדי שיעמוד על האדמה*/function trimImg(im){ try{ var w=im.naturalWidth,h=im.naturalHeight,cv=document.createElement('canvas');cv.width=w;cv.height=h;var x=cv.getContext('2d');x.drawImage(im,0,0);var d=x.getImageData(0,0,w,h).data,t=h,b=-1,l=w,r=-1;for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++){if(d[(yy*w+xx)*4+3]>16){if(yy<t)t=yy;if(yy>b)b=yy;if(xx<l)l=xx;if(xx>r)r=xx}}if(b<0)return im;var o=document.createElement('canvas');o.width=r-l+1;o.height=b-t+1;o.getContext('2d').drawImage(cv,l,t,o.width,o.height,0,0,o.width,o.height);return o }catch(e){ return im } }
 function draw(){
@@ -220,8 +234,10 @@ function draw(){
     cx.fillStyle=W.ground[0]; cx.beginPath(); cx.moveTo(h.x-62,h.y+15); cx.quadraticCurveTo(h.x-48,h.y+1,h.x-26,h.y); cx.quadraticCurveTo(h.x,h.y-7,h.x+26,h.y); cx.quadraticCurveTo(h.x+48,h.y+1,h.x+62,h.y+15); cx.closePath(); cx.fill() });
   var DY=tiles.length?tiles[tiles.length-1].y:GY;
   // דלת
-  var dw=70, dh=112; if(door.open){ cx.save(); cx.globalAlpha=.35+Math.sin(clock*5)*.15; var rg=cx.createRadialGradient(door.x+dw/2,DY-dh/2,10,door.x+dw/2,DY-dh/2,110); rg.addColorStop(0,'#FFF3B0'); rg.addColorStop(1,'rgba(255,243,176,0)'); cx.fillStyle=rg; cx.fillRect(door.x-80,DY-dh-80,dw+160,dh+120); cx.restore() }
-  dImg('door',door.x,DY-dh,dw,dh,door.open?Math.sin(clock*4)*.03:0);
+  /*חן 30.11.26: "היעד הוא דלת, זה לא מעניין". כל דמות מגיעה למקום שהגיוני לה (דבורה לכוורת, ציפור לקן...), גדול וברור*/
+  var hk=HOME(), dw=HW, dh=HW; if(door.open){ cx.save(); cx.globalAlpha=.35+Math.sin(clock*5)*.15; var rg=cx.createRadialGradient(door.x+dw/2,DY-dh/2,10,door.x+dw/2,DY-dh/2,dw*.95); rg.addColorStop(0,'#FFF3B0'); rg.addColorStop(1,'rgba(255,243,176,0)'); cx.fillStyle=rg; cx.fillRect(door.x-90,DY-dh-90,dw+180,dh+130); cx.restore() }
+  cx.fillStyle='rgba(0,0,0,.08)'; cx.beginPath(); cx.ellipse(door.x+dw/2,DY+4,dw*.42,8,0,0,6.28); cx.fill();
+  dImg(hk,door.x,DY-dh+6,dw,dh,door.open?Math.sin(clock*4)*.03:0);
   // צלילים
   items.forEach(function(o){ if(o.dead) return; var y=o.y+Math.sin(clock*3+o.ph)*5, R=27;
     cx.save(); cx.translate(o.x,y); if(o.hit) cx.rotate(Math.sin(clock*30)*.2);
@@ -233,7 +249,7 @@ function draw(){
   var hw=64, hh=64, bob=hero.on&&!(hero.wait>0)?Math.abs(Math.sin(hero.run))*5:0;
   if(state!=='ouch'||Math.floor(clock*12)%2){
     cx.save(); /*חן 1.11.26: בקפיצה הדמות לא נחתכת ולא יוצאת מהמסך. הקפיצה עצמה לא מתקצרת, רק הציור נעצר בראש המסך*/cx.translate(hero.x,hero.y-bob); cx.scale(((/^(bee|hedgehog)$/.test(W.hero))?-1:1)*(2-hero.sq),hero.sq) /* חן, 30.10.26: הדמות תמיד מסתכלת ימינה (דבורה וקיפוד מצוירים שמאלה) */; cx.rotate(hero.on?0:-hero.face*.12);
-    if(state==='ouch') cx.globalAlpha=.6; var hi=img(W.hero); if(hi) cx.drawImage(hi,-hw/2,-hh,hw,hh); cx.restore() }
+    if(state==='ouch') cx.globalAlpha=.6; if(state==='win'&&hero.gone!=null){ var gz=.35+.65*hero.gone; cx.scale(gz,gz); cx.globalAlpha=Math.min(1,hero.gone*1.6) } var hi=img(W.hero); if(hi) cx.drawImage(hi,-hw/2,-hh,hw,hh); cx.restore() }
   weather();
   // חלקיקים
   parts.forEach(function(p){ cx.globalAlpha=Math.max(0,Math.min(1,p.l*2)); cx.fillStyle=p.c; cx.beginPath(); if(p.star){ star(p.x,p.y,p.r) } else cx.arc(p.x,p.y,p.r,0,6.28); cx.fill() }); cx.globalAlpha=1;
@@ -259,7 +275,16 @@ function loop(t){ var dt=Math.min(.033,(t-(tPrev||t))/1000); tPrev=t; step(dt*.8
 /* ---------- מסכים ---------- */
 var ov=document.getElementById('ov'), card=document.getElementById('card');
 function renderHearts(){ var h=''; for(var i=0;i<5;i++) h+='<i class="'+(i<lives?'':'off')+'"></i>'; document.getElementById('hearts').innerHTML=h }
-function renderGoal(){ document.getElementById('goal').textContent=L?L.goal:''; document.getElementById('lvlTxt').textContent=(W.levelWord||'שלב')+' '+(li+1)+'/'+W.levels.length+(L?' · '+got+'/'+need:'') }
+function renderGoal(){ document.getElementById('goal').textContent=L?L.goal:''; document.getElementById('lvlTxt').textContent=(W.levelWord||'שלב')+' '+(li+1)+'/'+W.levels.length }
+/* חן 30.11.26: שורת משבצות, אחת לכל אות שצריך לאסוף. נבנית בתחילת כל שלב, ומה שכבר נאסף מלא */
+var SL=[];
+function buildSlots(){ var box=document.getElementById('slots'), have=(L.__got||[]).slice(); box.innerHTML=''; SL=[];
+  for(var i=0;i<need;i++){ var t=L.good[i%L.good.length], e=document.createElement('i'), k=have.indexOf(t); e.className='slot'; e.textContent=t; e.style.fontStyle='normal'; if(t.length>2) e.style.fontSize='clamp(13px,3.4vw,18px)'; if(k>=0){ have.splice(k,1); e.classList.add('on') } box.appendChild(e); SL.push({el:e,t:t,full:k>=0}) } }
+function flyTo(t,wx,wy){ var s=null; SL.forEach(function(x){ if(!s&&!x.full&&x.t===t) s=x }); if(!s) SL.forEach(function(x){ if(!s&&!x.full) s=x }); if(!s) return; s.full=true;
+  var r=cv.getBoundingClientRect(), k=r.height/VH, f=document.createElement('div'); f.className='fly'; f.textContent=t; if(t.length>2) f.style.fontSize='16px';
+  f.style.left=(r.left+(wx-cam)*k)+'px'; f.style.top=(r.top+(wy+camY)*k)+'px'; document.body.appendChild(f);
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ var q=s.el.getBoundingClientRect(); f.style.left=(q.left+q.width/2)+'px'; f.style.top=(q.top+q.height/2)+'px'; f.style.transform='scale(.8)' }) });
+  setTimeout(function(){ f.remove(); s.el.classList.add('on') },780) }
 function spkBtn(t){ return '<button class="spk" type="button" data-say="'+t.replace(/"/g,'&quot;')+'" aria-label="להשמיע"><svg viewBox="0 0 24 24" fill="#EF406E"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#EF406E" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' }
 function show(kind){
   state='card'; ov.classList.remove('hidden'); var h='';
@@ -268,7 +293,7 @@ function show(kind){
   /*__MAP4 (חן, 4.11.26): בין שלב לשלב תיבה לבנה עם עיגול לכל שלב, השלמים מלאים, והדמות הולכת לעיגול הבא כמו במפת אוצר*/
   if(kind==='map'){ var nL=W.levels.length, c='';
     for(var mi=0;mi<nL;mi++) c+='<i class="mdot'+(mi<li-1?' on':mi===li-1?' on new':'')+'">'+(mi+1)+'</i><b class="mline'+(mi<li-1||li>=nL?' on':'')+'"></b>';
-    c+='<img class="mfin" src="art/'+(W.trophy||'door')+'.png" alt="">';
+    c+='<img class="mfin" src="art/'+HOME()+'.png" alt="">';
     card.innerHTML='<h2>'+(li>=nL?(W.mapDone||'הִגַּעְתֶּם לַסּוֹף!'):(W.levelWord||'שלב')+' '+li+' '+(W.mapOk||'הֻשְׁלַם'))+'</h2><div class="map" id="map">'+c+'<img class="mhero" id="mhero" src="art/'+W.hero+'.png" alt=""></div>';
     SFX.good(); var map=document.getElementById('map'), mh=document.getElementById('mhero'), pts=map.querySelectorAll('.mdot,.mfin');
     /*חן 4.11.26: מיקום לפי offsetLeft, כי התיבה עוד בהנפשת גדילה ו-getBoundingClientRect נתן עיגול לא נכון*/function at(el){ return (el.offsetLeft+el.offsetWidth/2)+'px' }
@@ -286,8 +311,13 @@ window.__J=function(){return {cam:cam,VW:VW,hero:hero,items:items,pits:pits,tile
 /*__WXLV (חן, 4.11.26): "בכל שלב באותו עולם מזג האוויר ישתנה". שלב 1 כמו העולם, ואחריו מזג אוויר אחר בכל שלב*/
 var WXP={sunny:{weather:null,sky:['#BFE6F7','#FFF6EC'],sun:true,clouds:'cloud'},rain:{weather:'rain',sky:['#B9C8D8','#E8EEF4'],sun:false,clouds:'cloud-rain'},leaves:{weather:'leaves',sky:['#FCD9B8','#FDF0E4'],sun:true,clouds:'cloud'},snow:{weather:'snow',sky:['#DCEAF6','#F7FBFE'],sun:false,clouds:'cloud'},petals:{weather:'petals',sky:['#E9E1F7','#FDF0F6'],sun:true,clouds:'cloud'}};
 function setWx(){ var b=W.__wx0, base=b.weather||(b.sun===false?'':'sunny'), ord=['sunny','rain','leaves','snow','petals'].filter(function(k){return k!==base}), p=li===0?b:WXP[ord[(li-1)%ord.length]];
-  W.weather=p.weather; W.sky=p.sky; W.sun=p.sun; W.clouds=p.clouds===undefined?b.clouds:p.clouds; W.night=li===0?b.night:false; WX=null }
-function start(){ MUS.ended=false; window.__musWant=true; musicStart(); setWx(); build(L); state='play'; renderGoal(); renderHearts() }
+  W.weather=p.weather; W.sky=p.sky; W.sun=p.sun; W.clouds=p.clouds===undefined?b.clouds:p.clouds; W.night=li===0?b.night:false; WX=null;
+  /*חן 30.11.26: "שהעננים יופיעו לא יותר ממחצית השלבים, אחרת זה נראה אותו הדבר". שלב גשום תמיד עם ענני גשם, והשאר משלימים עד חצי, לא שני שלבים צמודים*/
+  if(!cloudPlan()[li]) W.clouds=null }
+function wxOf(i){ var b=W.__wx0, base=b.weather||(b.sun===false?'':'sunny'), ord=['sunny','rain','leaves','snow','petals'].filter(function(k){return k!==base}); return i===0?base:ord[(i-1)%ord.length] }
+function cloudPlan(){ var n=W.levels.length, c=[], i, max=Math.floor(n/2); for(i=0;i<n;i++) c.push(wxOf(i)==='rain'); var cnt=c.filter(Boolean).length; for(i=0;i<n&&cnt<max;i++) if(!c[i]&&!c[i-1]&&!c[i+1]){ c[i]=true; cnt++ } return c }
+window.__Jplan=function(){ return cloudPlan() };
+function start(){ MUS.ended=false; window.__musWant=true; musicStart(); setWx(); build(L); buildSlots(); state='play'; renderGoal(); renderHearts() }
 function confetti(){ for(var i=0;i<70;i++) setTimeout(function(){ sparkle(cam+rnd(40,VW-40),rnd(20,140)) },i*30) }
 var hintT=0; function hideHint(){ if(hintT) return; hintT=1; setTimeout(function(){document.getElementById('hint').classList.add('gone')},4000) }
 document.getElementById('pause').onclick=function(){ if(state!=='play') return; state='pause'; try{aud.pause()}catch(e){} ov.classList.remove('hidden'); card.innerHTML='<h2>'+(W.paused||'הַמִּשְׂחָק עָצוּר')+'</h2><button class="btn" id="go">'+(W.resume||'מַמְשִׁיכִים')+'</button>'; bindCard(function(){ state='play' }) };
@@ -302,7 +332,7 @@ fetch('worlds/'+(Q.get('w')||'dagesh')+'.json?v=1').then(function(r){return r.js
     W.levels=pick.map(function(i){return LV[i]}) }
   W.__wx0={weather:W.weather,sky:W.sky,sun:W.sun,clouds:W.clouds,night:W.night};
   document.title=W.title; document.getElementById('hintUp').textContent=W.hintUp||'נוֹגְעִים בַּמָּסָךְ כְּדֵי לִקְפֹּץ';
-  var ks=['door','flame','cloud','sun','pumpkin','mushroom','flower-pot','acorn',W.hero].concat(W.clouds?[W.clouds]:[]).concat(['leaf-orange','leaf-yellow','leaf-red','leaf-brown','cloud-rain']).concat(W.trophy?[W.trophy]:[]).concat(W.decor), n=0;
+  var ks=['door','flame','cloud','sun','pumpkin','mushroom','flower-pot','acorn',W.hero].concat(W.clouds?[W.clouds]:[]).concat(['leaf-orange','leaf-yellow','leaf-red','leaf-brown','cloud-rain']).concat(W.trophy?[W.trophy]:[]).concat([W.home||HOMES[W.hero]||'medal']).concat(W.decor), n=0;
   ks.forEach(function(k){ var im=new Image(); im.onload=im.onerror=function(){ if(im.naturalWidth) IMG[k]=trimImg(im); if(++n===ks.length){ fit(); show('intro'); requestAnimationFrame(loop) } }; im.src='art/'+k+'.png'; IMG[k]=im });
   renderHearts();
 });
