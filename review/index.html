@@ -94,7 +94,8 @@ function renderType() {
   const st = AG.map(g => ({ g, s: stateOf(g) })), ok = st.filter(x => x.s.status === 'approved').length;
   $('bar').style.width = (AG.length ? 100 * ok / AG.length : 0) + '%';
   $('sum').textContent = AG.length + ' משחקים ב-' + CATS.length + ' סוגים · אושרו ' + ok + ' · בתיקון ' + st.filter(x => x.s.status === 'fixing').length;
-  const only = (new URLSearchParams(location.search).get('only') || '').split(',').filter(Boolean);
+  let only = (new URLSearchParams(location.search).get('only') || '').split(',').filter(Boolean);
+  if (only.length && !AG.some(g => only.includes(g.id))) only = [];
   if (!cat && !only.length) {
     const box = document.createElement('div'); box.className = 'cats';
     CATS.forEach(c => { const list = st.filter(x => x.g.cat === c.id), a = list.filter(x => x.s.status === 'approved').length; const b = document.createElement('button'); b.type = 'button'; if (a === list.length) b.className = 'done';
@@ -127,7 +128,8 @@ function renderType() {
 }
 async function loadType() { const j = await fetch('bytype.json?v=' + Date.now()).then(r => r.json()); const before = AG && JSON.stringify(AG.map(g => [g.id, g.status, g.at])); AG = j.games; CATS = j.cats; if (view === 'type' && before !== JSON.stringify(AG.map(g => [g.id, g.status, g.at]))) renderType() }
 function setView(v) { view = v; [...$('modes').children].forEach(x => x.classList.toggle('on', x.dataset.mode === v)); $('filters').style.display = v === 'type' ? 'none' : ''; if (v === 'type') { cat = null; renderType(); if (!AG) loadType() } else render() }
-$('modes').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.mode) };
+/* מעבר בין המצבים מבטל את הסינון של קישור למשחק בודד (?only=), אחרת הדף נראה ריק (חן, 30.11.26) */
+$('modes').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (/[?&]only=/.test(location.search)) history.replaceState(null, '', location.pathname + (b.dataset.mode === 'type' ? '?view=type' : '')); setView(b.dataset.mode) };
 
 function render() {
   if (view === 'type') return renderType();
