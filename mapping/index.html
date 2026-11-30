@@ -1012,8 +1012,8 @@ function k3Body(m) {
   const low = kbPath(m).low, pl = txPlan(m), st = kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m);
   const note = t => `<div class="card noprint"><p class="note">לבודקת: ${t}</p></div>`;
   const done = m.txh === 'easy' ? note('הילד/ה קרא/ה את הטקסט המנוקד בשטף. בלחיצה על "הבא" אנחנו עולות לטקסט חופשי, בלי ניקוד.') : '';
-  if (!low) return kbSay('קראו לי בקול את הסיפור.', 'אנחנו מתחילות מהטקסט הקשה. הילד/ה התקשה/תה? יופיע מתחת טקסט קל יותר.') + pl.texts.map(i => txCard(m, i)).join('') + (pl.sent ? kbSay('קראו לי בקול את המשפטים.', 'משפטים אמיתיים.') + readSlide(m, 'rs', 'קריאת משפט', 'תיקון עצמי נחשב "בעזרה".') : '') + done + st;
-  return kbSay('קראו לי בקול את המילים.', 'מילים אמיתיות וקצרות.') + readSlide(m, 'rw', 'קריאת מילה קצרה', 'אנחנו מסמנות מתחת לכל מילה.') + rateCard(m, 'wr3', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה']) + (pl.texts.length ? kbSay('קראו לי בקול את הסיפור.', 'אנחנו עולות רמה בהדרגה.') + pl.texts.map(i => txCard(m, i)).join('') : '') + done + st;
+  if (!low) return kbSay('קראו לי בקול את הסיפור.', 'אנחנו מתחילות מהטקסט הקשה. הילד/ה התקשה/תה? יופיע מתחת טקסט קל יותר.') + pl.texts.map(i => txCard(m, i)).join('') + (pl.sent ? kbSay('קראו בקול את המשפטים.', 'משפטים אמיתיים.') + readSlide(m, 'rs', 'קריאת משפט', 'תיקון עצמי נחשב "בעזרה".') : '') + done + st;
+  return kbSay('קראו בקול את המילים.', 'מילים אמיתיות וקצרות.') + readSlide(m, 'rw', 'קריאת מילה קצרה', 'אנחנו מסמנות מתחת לכל מילה.') + rateCard(m, 'wr3', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה']) + (pl.texts.length ? kbSay('קראו לי בקול את הסיפור.', 'אנחנו עולות רמה בהדרגה.') + pl.texts.map(i => txCard(m, i)).join('') : '') + done + st;
 }
 const RLISTS = { nw: [NONSENSE, 'מילת תפל'], rw: [REALW, 'מילה'], rs: [SENT, 'משפט'], te: [TEXTE, 'שורה'], th: [TEXTH, 'שורה'], qe: [QE, 'שאלה'], qh: [QH, 'שאלה'], tf: [TEXTF, 'שורה'], qf: [QF, 'שאלה'] };
 function nwHtml(m, key, rng) {
