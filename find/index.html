@@ -76,7 +76,7 @@ function hit(o){ if(o.done) return; o.done=true; idle=0; clearHint(); o.el.class
 pic.addEventListener('pointerdown',function(e){ touched=true; ac(); idle=0; var r=pic.getBoundingClientRect(), g=document.createElement('div'); g.className='ring'; g.style.left=(e.clientX-r.left)+'px'; g.style.top=(e.clientY-r.top)+'px'; pic.appendChild(g); setTimeout(function(){g.remove()},520); tone(330,300,.1,.05,'triangle') });
 function confetti(){ var c=['#EF406E','#FBC5D6','#9FDCC7','#BFE3F5','#FFE08A']; for(var i=0;i<40;i++){ var d=document.createElement('div'); d.className='conf'; d.style.left=Math.random()*100+'vw'; d.style.background=c[i%5]; d.style.animationDelay=(Math.random()*.6)+'s'; document.body.appendChild(d); setTimeout(function(x){return function(){x.remove()}}(d),3400) } }
 function end(){ [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ tone(f,f*1.003,.45,.07) },i*120) }); confetti();
-  ov.classList.remove('hidden'); card.innerHTML='<h2>'+SET.doneText+'</h2><button class="btn" id="go">מְשַׂחֲקִים שׁוּב</button>';
+  ov.classList.remove('hidden'); card.innerHTML='<h2>'+SET.doneText+'</h2><button class="btn" id="go">לְשַׂחֵק שׁוּב</button>';
   document.getElementById('go').onclick=function(){ ov.classList.add('hidden'); build() }; say(SET.done); try{ window.WGEnd&&(WGEnd.replay=function(){ document.getElementById('go').click() },WGEnd()) }catch(e){} }
 function clearHint(){ hots.forEach(function(o){ o.el.classList.remove('hint') }) }
 setInterval(function(){ if(!SET||!ov.classList.contains('hidden')||!touched) return; idle++; if(idle===8){ var o=hots.filter(function(x){return !x.done})[0]; if(o) o.el.classList.add('hint') } },1000);

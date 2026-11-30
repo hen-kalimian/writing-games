@@ -73,7 +73,7 @@ const sOk=()=>{tone(660,.15);setTimeout(()=>tone(880,.22),110)};
 const sBad=()=>tone(200,.3,'triangle',.1);
 const sHint=()=>tone(520,.12);
 function start(list){order=shuffle(list);if(list===Q){[7,16,25,34].forEach((p,k)=>order.splice(Math.min(p,order.length),0,M[k]))}idx=0;score=0;missed=[];streak=0;show()}
-function home(){app.innerHTML=`<div class="card center"><h1>חידון מדעים לעדן</h1><h2>גוף האדם: מערכות, עור, שלד ושרירים</h2><p style="font-size:17px">${Q.length+M.length} שאלות, כל אחת שווה שתי נקודות, ולכן אפשר להגיע ל-${(Q.length+M.length)*2} (100 וגם בונוס). בחידון יש ארבעה משחקי חיבור שבהם מותחים קו. בכל שאלה אפשר ללחוץ על רמז אחד: לפעמים הוא מוריד שתי תשובות לא נכונות (50-50), ולפעמים הוא כותב רמז במילים.</p><div class="stack"><button class="btn" id="go">מתחילים</button></div></div>`;
+function home(){app.innerHTML=`<div class="card center"><h1>חידון מדעים לעדן</h1><h2>גוף האדם: מערכות, עור, שלד ושרירים</h2><p style="font-size:17px">${Q.length+M.length} שאלות, כל אחת שווה שתי נקודות, ולכן אפשר להגיע ל-${(Q.length+M.length)*2} (100 וגם בונוס). בחידון יש ארבעה משחקי חיבור שבהם מותחים קו. בכל שאלה אפשר ללחוץ על רמז אחד: לפעמים הוא מוריד שתי תשובות לא נכונות (50-50), ולפעמים הוא כותב רמז במילים.</p><div class="stack"><button class="btn" id="go">להתחיל</button></div></div>`;
 document.getElementById('go').onclick=()=>{tone(600,.1);start(Q)}}
 function hdr(){return `<div class="top"><div class="bar"><i style="width:${idx/order.length*100}%"></i></div><span class="chip">${idx+1} מתוך ${order.length}</span><span class="chip">${score} נק'</span><button class="mute" id="mu" >${muted?'שקט':'צליל'}</button></div>`}
 function show(){

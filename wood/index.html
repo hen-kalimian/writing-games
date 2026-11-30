@@ -104,7 +104,7 @@ function drop(P){ if(P.done) return; P.done=true; var el=P.el, sl=slots[P.i]; el
   knock(); var it=SET.boards[bi][P.i], w=document.getElementById('word'); w.textContent=it.word; w.classList.remove('show'); void w.offsetWidth; w.classList.add('show'); say(it.say||it.word); placed++;
   if(placed>=pieces.length) setTimeout(next,1500) }
 function next(){ bi++; [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ tone(f,f*1.003,.45,.07) },i*120) });
-  if(bi>=SET.boards.length){ dots(); ov.classList.remove('hidden'); card.innerHTML='<div class="row">'+SET.boards.map(function(b){return '<img src="art/'+b[0].img+'.png" alt="">'}).join('')+'</div><h2>'+SET.done+'</h2><button class="btn" id="go">מְשַׂחֲקִים שׁוּב</button>';
+  if(bi>=SET.boards.length){ dots(); ov.classList.remove('hidden'); card.innerHTML='<div class="row">'+SET.boards.map(function(b){return '<img src="art/'+b[0].img+'.png" alt="">'}).join('')+'</div><h2>'+SET.done+'</h2><button class="btn" id="go">לְשַׂחֵק שׁוּב</button>';
     document.getElementById('go').onclick=function(){ ov.classList.add('hidden'); bi=0; build() }; say(SET.done); try{ window.WGEnd&&(WGEnd.replay=function(){ document.getElementById('go').click() },WGEnd()) }catch(e){} return }
   build() }
 /* ---------- רמז: אחרי כמה שניות בלי משחק ---------- */

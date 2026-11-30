@@ -9,7 +9,7 @@ if(!loopOn){loopOn=true;try{var a=new Audio(sil);a.loop=true;a.volume=.01;var p=
 var lw=innerWidth,lh=innerHeight;setInterval(function(){if(gest&&S&&S.state==='suspended')try{S.resume()}catch(e){}if(innerWidth!==lw||innerHeight!==lh){lw=innerWidth;lh=innerHeight;try{dispatchEvent(new Event('resize'))}catch(e){}}},400)})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>כותבים ABC באנגלית | חן קלימיאן</title>
+<title>כתיבת ABC באנגלית | חן קלימיאן</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
@@ -127,8 +127,8 @@ button.again{border-color:var(--mint-deep);background:var(--mint-bg);color:var(-
   </div>
 
   <div class="btns">
-    <button id="btn-demo" type="button">הראי לי איך</button>
-    <button id="btn-reset" type="button">מתחילים מחדש</button>
+    <button id="btn-demo" type="button">הראו לי איך</button>
+    <button id="btn-reset" type="button">להתחיל מחדש</button>
     <button id="btn-again" type="button" class="again hidden">לשחק שוב</button>
   </div>
 </main>
@@ -193,7 +193,7 @@ function build(){
   clearTimeout(advTimer);
   layers.innerHTML = ''; markers.innerHTML = ''; S = [];
   const L0 = LETTERS[stage];
-  document.getElementById('title').innerHTML = 'כותבים את האות <span class="hl">' + L0.ch + L0.lo + '</span>';
+  document.getElementById('title').innerHTML = 'כתבו את האות <span class="hl">' + L0.ch + L0.lo + '</span>';
   const all = L0.up.map(d => ({ d: shift(d, STACK ? 0 : -40, 0), letter: 0 })).concat(L0.low.map(d => ({ d: shift(d, STACK ? 0 : 200, STACK ? 245 : 0), letter: 1 })));
   all.forEach((st, i) => {
     const g = el('g', {}, layers);

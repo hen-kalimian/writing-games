@@ -288,8 +288,8 @@ function flyTo(t,wx,wy){ var s=null; SL.forEach(function(x){ if(!s&&!x.full&&x.t
 function spkBtn(t){ return '<button class="spk" type="button" data-say="'+t.replace(/"/g,'&quot;')+'" aria-label="להשמיע"><svg viewBox="0 0 24 24" fill="#EF406E"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#EF406E" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>' }
 function show(kind){
   state='card'; ov.classList.remove('hidden'); var h='';
-  if(kind==='intro'){ h='<img class="hero" src="art/'+W.hero+'.png" alt=""><h2>'+W.title+'</h2><p>'+W.intro+' '+spkBtn(W.intro)+'</p><button class="btn" id="go">'+(W.start||'יוֹצְאִים לַדֶּרֶךְ')+'</button>'; card.innerHTML=h; bindCard(function(){ show('level') }); return }
-  if(kind==='level'){ L=W.levels[li]; L.__got=[]; h='<h2>'+(W.levelWord||'שלב')+' '+(li+1)+'</h2><p>'+L.goal+' '+spkBtn(L.goal)+'</p><div class="big">'+L.show.map(function(t){return '<span data-say="'+t+'">'+t+'</span>'}).join('')+'</div><button class="btn" id="go">'+(W.go||'מַתְחִילִים')+'</button>'; card.innerHTML=h; bindCard(start); speak(L.goalSay||L.goal); return }
+  if(kind==='intro'){ h='<img class="hero" src="art/'+W.hero+'.png" alt=""><h2>'+W.title+'</h2><p>'+W.intro+' '+spkBtn(W.intro)+'</p><button class="btn" id="go">'+(W.start||'קָדִימָה, לַדֶּרֶךְ')+'</button>'; card.innerHTML=h; bindCard(function(){ show('level') }); return }
+  if(kind==='level'){ L=W.levels[li]; L.__got=[]; h='<h2>'+(W.levelWord||'שלב')+' '+(li+1)+'</h2><p>'+L.goal+' '+spkBtn(L.goal)+'</p><div class="big">'+L.show.map(function(t){return '<span data-say="'+t+'">'+t+'</span>'}).join('')+'</div><button class="btn" id="go">'+(W.go||'לְהַתְחִיל')+'</button>'; card.innerHTML=h; bindCard(start); speak(L.goalSay||L.goal); return }
   /*__MAP4 (חן, 4.11.26): בין שלב לשלב תיבה לבנה עם עיגול לכל שלב, השלמים מלאים, והדמות הולכת לעיגול הבא כמו במפת אוצר*/
   if(kind==='map'){ var nL=W.levels.length, c='';
     for(var mi=0;mi<nL;mi++) c+='<i class="mdot'+(mi<li-1?' on':mi===li-1?' on new':'')+'">'+(mi+1)+'</i><b class="mline'+(mi<li-1||li>=nL?' on':'')+'"></b>';
@@ -301,8 +301,8 @@ function show(kind){
     setTimeout(function(){ mh.style.transition=''; mh.classList.add('walk'); mh.style.left=at(pts[Math.min(li,pts.length-1)]) },600);
     setTimeout(function(){ mh.classList.remove('walk'); if(li<nL) pts[li].classList.add('next') },2300);
     setTimeout(function(){ if(state!=='card'||!document.getElementById('map')) return; if(li>=nL) show('trophy'); else show('level') },3400); return }
-  if(kind==='over'){ h='<img class="hero" src="art/'+W.hero+'.png" alt=""><h2>'+(W.again||'נְנַסֶּה שׁוּב')+'</h2><button class="btn" id="go">'+(W.go||'מַתְחִילִים')+'</button>'; card.innerHTML=h; bindCard(resume); say(W.again||'נְנַסֶּה שׁוּב'); return }
-  if(kind==='trophy'){ MUS.ended=true; window.__musWant=false; musicStop(); h='<img class="trophy" src="art/'+(W.trophy||W.hero)+'.png" alt=""><h2>'+W.done+'</h2><button class="btn" id="go">'+(W.replay||'מְשַׂחֲקִים שׁוּב')+'</button>'; card.innerHTML=h; bindCard(function(){ li=0; lives=5; renderHearts(); show('level') }); say(W.done); confetti(); window.WGEnd&&(WGEnd.replay=function(){var g=document.getElementById('go');g&&g.click()},WGEnd()); return }
+  if(kind==='over'){ h='<img class="hero" src="art/'+W.hero+'.png" alt=""><h2>'+(W.again||'נְנַסֶּה שׁוּב')+'</h2><button class="btn" id="go">'+(W.go||'לְהַתְחִיל')+'</button>'; card.innerHTML=h; bindCard(resume); say(W.again||'נְנַסֶּה שׁוּב'); return }
+  if(kind==='trophy'){ MUS.ended=true; window.__musWant=false; musicStop(); h='<img class="trophy" src="art/'+(W.trophy||W.hero)+'.png" alt=""><h2>'+W.done+'</h2><button class="btn" id="go">'+(W.replay||'לְשַׂחֵק שׁוּב')+'</button>'; card.innerHTML=h; bindCard(function(){ li=0; lives=5; renderHearts(); show('level') }); say(W.done); confetti(); window.WGEnd&&(WGEnd.replay=function(){var g=document.getElementById('go');g&&g.click()},WGEnd()); return }
 }
 function bindCard(fn){ card.querySelectorAll('[data-say]').forEach(function(b){ b.onclick=function(e){e.stopPropagation();var t=b.getAttribute('data-say'); if(t===L&&L.goal&&L.goalSay) speak(L.goalSay); else if(L&&t===L.goal&&L.goalSay) speak(L.goalSay); else say(t)} }); document.getElementById('go').onclick=function(){ ov.classList.add('hidden'); fn() } }
 window.__T=function(lv){ L=lv; build(lv); state="play" };
@@ -320,7 +320,7 @@ window.__Jplan=function(){ return cloudPlan() };
 function start(){ MUS.ended=false; window.__musWant=true; musicStart(); setWx(); build(L); buildSlots(); state='play'; renderGoal(); renderHearts() }
 function confetti(){ for(var i=0;i<70;i++) setTimeout(function(){ sparkle(cam+rnd(40,VW-40),rnd(20,140)) },i*30) }
 var hintT=0; function hideHint(){ if(hintT) return; hintT=1; setTimeout(function(){document.getElementById('hint').classList.add('gone')},4000) }
-document.getElementById('pause').onclick=function(){ if(state!=='play') return; state='pause'; try{aud.pause()}catch(e){} ov.classList.remove('hidden'); card.innerHTML='<h2>'+(W.paused||'הַמִּשְׂחָק עָצוּר')+'</h2><button class="btn" id="go">'+(W.resume||'מַמְשִׁיכִים')+'</button>'; bindCard(function(){ state='play' }) };
+document.getElementById('pause').onclick=function(){ if(state!=='play') return; state='pause'; try{aud.pause()}catch(e){} ov.classList.remove('hidden'); card.innerHTML='<h2>'+(W.paused||'הַמִּשְׂחָק עָצוּר')+'</h2><button class="btn" id="go">'+(W.resume||'לְהַמְשִׁיךְ')+'</button>'; bindCard(function(){ state='play' }) };
 document.getElementById('goalSpk').onclick=function(){ L&&speak(L.goalSay||L.goal) };
 document.getElementById('mute').onclick=function(){ muted=!muted; document.getElementById('muteX').style.display=muted?'':'none'; if(muted){musicStop();try{aud.pause()}catch(e){}}else if(window.__musWant)musicStart() };
 document.getElementById('fs').onclick=function(){ var d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d) };
@@ -331,7 +331,7 @@ fetch('worlds/'+(Q.get('w')||'dagesh')+'.json?v=1').then(function(r){return r.js
     if(pick.length>=4) pick=pick.slice(0,4); else { var all=[0,1,LV.length-2,LV.length-1]; all.forEach(function(i){ if(pick.length<4&&pick.indexOf(i)<0) pick.push(i) }); for(var pi=0;pick.length<4&&pi<LV.length;pi++) if(pick.indexOf(pi)<0) pick.push(pi); pick.sort(function(a,b){return a-b}) }
     W.levels=pick.map(function(i){return LV[i]}) }
   W.__wx0={weather:W.weather,sky:W.sky,sun:W.sun,clouds:W.clouds,night:W.night};
-  document.title=W.title; document.getElementById('hintUp').textContent=W.hintUp||'נוֹגְעִים בַּמָּסָךְ כְּדֵי לִקְפֹּץ';
+  document.title=W.title; document.getElementById('hintUp').textContent=W.hintUp||'גְּעוּ בַּמָּסָךְ כְּדֵי לִקְפֹּץ';
   var ks=['door','flame','cloud','sun','pumpkin','mushroom','flower-pot','acorn',W.hero].concat(W.clouds?[W.clouds]:[]).concat(['leaf-orange','leaf-yellow','leaf-red','leaf-brown','cloud-rain']).concat(W.trophy?[W.trophy]:[]).concat([W.home||HOMES[W.hero]||'medal']).concat(W.decor), n=0;
   ks.forEach(function(k){ var im=new Image(); im.onload=im.onerror=function(){ if(im.naturalWidth) IMG[k]=trimImg(im); if(++n===ks.length){ fit(); show('intro'); requestAnimationFrame(loop) } }; im.src='art/'+k+'.png'; IMG[k]=im });
   renderHearts();

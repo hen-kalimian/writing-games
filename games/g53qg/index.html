@@ -381,13 +381,13 @@ function renderV(s, t){
     f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media'); f.setAttribute('allowfullscreen', '');
     f.style.cssText = 'width:100%;height:100%;border:0;border-radius:0;box-shadow:0 10px 30px rgba(46,58,69,.25);background:#000';
     w.appendChild(f);
-    const b2 = document.createElement('button'); b2.className = 'btn vnext'; b2.textContent = 'ממשיכים'; b2.onclick = next; w.appendChild(b2);
+    const b2 = document.createElement('button'); b2.className = 'btn vnext'; b2.textContent = 'להמשיך'; b2.onclick = next; w.appendChild(b2);
     setTimeout(() => { b2.style.display = 'block'; pulseNext(true); }, 6000);
     return;
   }
   const v = document.createElement('video'); v.src = s.video; v.controls = true; v.playsInline = true; v.autoplay = true; v.setAttribute('webkit-playsinline', ''); v.preload = 'auto';
   w.appendChild(v);
-  const b = document.createElement('button'); b.className = 'btn vnext'; b.textContent = 'ממשיכים'; b.onclick = next; w.appendChild(b);
+  const b = document.createElement('button'); b.className = 'btn vnext'; b.textContent = 'להמשיך'; b.onclick = next; w.appendChild(b);
   const um = document.createElement('button'); um.className = 'btn'; um.textContent = 'לחצו להפעלת קול'; um.style.cssText += ';position:absolute;top:22px;left:50%;transform:translateX(-50%);display:none;z-index:4';
   um.onclick = () => { v.muted = false; um.style.display = 'none'; v.play().catch(() => {}); }; w.appendChild(um);
   stopVoice();
@@ -496,7 +496,7 @@ function readGate24(s){
   const ms = window.__READ24 && window.__READ24[s.i]; if (!ms || new URLSearchParams(location.search).has('nogate')) return;
   const g = document.createElement('div'); g.className = 'rgate24';
   g.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:60;background:rgba(253,225,234,.2);cursor:not-allowed;transition:transform .55s ease-in,opacity .55s ease-in';
-  const lb = document.createElement('div'); lb.textContent = 'קוראים את התשובות...';
+  const lb = document.createElement('div'); lb.textContent = 'הקשיבו לתשובות...';
   lb.style.cssText = 'position:absolute;left:50%;top:68%;transform:translateX(-50%);padding:5px 16px;border-radius:20px;background:rgba(255,255,255,.85);border:2px solid #FBC5D6;color:#B8236B;font:800 15px Rubik,sans-serif;white-space:nowrap';
   const b = document.createElement('div'); b.style.cssText = 'position:absolute;left:50%;top:4px;transform:translateX(-50%);width:min(70%,260px);height:7px;border-radius:9px;background:#FBD9D6;overflow:hidden';
   const f = document.createElement('div'); f.style.cssText = 'height:100%;width:100%;background:#EF406E;border-radius:9px;transition:width ' + ms + 'ms linear'; b.appendChild(f);

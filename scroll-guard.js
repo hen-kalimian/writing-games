@@ -1,4 +1,4 @@
-/* מאפשר לגלול את העמוד בנייד מעל אזורי משחקים: כל משחק מכוסה בשכבה שקופה עם "לחצי כדי לשחק".
+/* מאפשר לגלול את העמוד בנייד מעל אזורי משחקים: כל משחק מכוסה בשכבה שקופה עם "לחצו כדי לשחק".
    נגיעה וגרירה על השכבה גוללת את העמוד כרגיל, ונגיעה קצרה מפעילה את המשחק. כפתור "גלילה" מחזיר את הנעילה. */
 (function () {
   var touch = false;
@@ -25,7 +25,7 @@
       if (f.dataset.sg) return; f.dataset.sg = '1';
       var par = f.offsetParent || f.parentNode;
       if (par && par !== document.body && getComputedStyle(par).position === 'static') par.style.position = 'relative';
-      var ov = document.createElement('div'); ov.className = 'sg-ov'; ov.innerHTML = '<span>לחצי כדי לשחק</span>';
+      var ov = document.createElement('div'); ov.className = 'sg-ov'; ov.innerHTML = '<span>לחצו כדי לשחק</span>';
       var lock = document.createElement('button'); lock.type = 'button'; lock.className = 'sg-lock'; lock.textContent = '↕ לגלילה';
       f.parentNode.insertBefore(ov, f.nextSibling); f.parentNode.insertBefore(lock, ov.nextSibling);
       var it = { f: f, ov: ov, lock: lock, on: false }; items.push(it);
