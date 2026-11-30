@@ -72,10 +72,6 @@
      "i": "img/snt/w/sh_arnav.png"
     },
     {
-     "w": "שַׁבְּלוּל",
-     "i": "img/snt/w/u_shablul.png"
-    },
-    {
      "w": "גֶּזֶר",
      "i": "img/snt/w/e_gezer.png"
     },
@@ -152,6 +148,10 @@
     {
      "w": "שׁוֹקוֹלָד",
      "i": "img/snt/w/o_shokolad.png"
+    },
+    {
+     "w": "חִלָּזוֹן",
+     "i": "img/snt/w/u_shablul.png"
     }
    ]
   }
