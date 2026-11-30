@@ -986,31 +986,39 @@ const TXL = { e: { t: 'טקסט: קמץ, פתח ושווא', L: 'te', Q: 'qe', f
 /* אילו טקסטים ומשפטים מוצגים עכשיו, לפי המסלול והסימון */
 function txPlan(m) {
   const low = kbPath(m).low;
-  const free = m.txh === 'easy' ? ['f'] : [];
-  if (!low) return { texts: ['h'].concat(m.txh === 'hard' ? ['e'] : [], free), sent: m.txh === 'hard' && m.txe === 'hard' };
+  if (!low) return { texts: ['h'].concat(m.txh === 'hard' ? ['e'] : []), sent: m.txh === 'hard' && m.txe === 'hard' };
   const e = m.wr3 === 'easy' || !!m.txe, h = e && (m.txe === 'easy' || !!m.txh);
-  return { texts: (e ? ['e'] : []).concat(h ? ['h'] : [], free), sent: false };
+  return { texts: (e ? ['e'] : []).concat(h ? ['h'] : []), sent: false };
 }
 const rsUsed = m => SENT.some((_, i) => mk(m, 'rs' + i) || ((m.rs || [])[i] || '').trim());
 const txUsed = (m, x) => [x.L, x.Q].some(k => RLISTS[k][0].some((_, i) => mk(m, k + i) || ((m[k] || [])[i] || '').trim())) || !!m[x.f];
 function txCard(m, id) {
   const x = TXL[id];
   /* הילד/ה רואה את כל חמש השורות יחד, והסימון לפי שורות בא אחריהן */
-  const story = `<div class="card storycard"><div class="qbox storyx${id === 'f' ? ' free' : ''}">${RLISTS[x.L][0].map(l => `<p>${l}</p>`).join('')}</div></div>`;
-  const up = id === 'f' ? '<div class="card noprint"><p class="note">לבודקת: הילד/ה הצליח/ה בטקסט המנוקד, ולכן אנחנו עולות רמה לטקסט חופשי, בלי ניקוד. אפשר לבקש גם לקרוא עמוד מספר לבחירתך, ולכתוב בהערות.</p></div>' : '';
-  return up + story + readSlide(m, x.L, 'סימון: ' + x.t, 'אנחנו מסמנות ליד כל שורה. תיקון עצמי נחשב "בעזרה". אנחנו לא קוראות לפני הילד/ה.') + kbSay('עכשיו אשאל אתכם כמה שאלות על מה שקראתם.', 'אחרי הקריאה אנחנו מסתירות את הטקסט, שואלות ומסמנות.') + readSlide(m, x.Q, 'שאלות הבנה', 'השאלות לבודקת, להקראה בעל פה.') + rateCard(m, x.f, 'איך היה לילד/ה לקרוא את הטקסט הזה?', ['easy', 'קרא/ה בשטף והבין/ה'], ['hard', 'היה קשה']);
+  const story = `<div class="card storycard"><div class="qbox storyx">${RLISTS[x.L][0].map(l => `<p>${l}</p>`).join('')}</div></div>`;
+  return story + readSlide(m, x.L, 'סימון: ' + x.t, 'אנחנו מסמנות ליד כל שורה. תיקון עצמי נחשב "בעזרה". אנחנו לא קוראות לפני הילד/ה.') + kbSay('עכשיו אשאל אתכם כמה שאלות על מה שקראתם.', 'אחרי הקריאה אנחנו מסתירות את הטקסט, שואלות ומסמנות.') + readSlide(m, x.Q, 'שאלות הבנה', 'השאלות לבודקת, להקראה בעל פה.') + rateCard(m, x.f, 'איך היה לילד/ה לקרוא את הטקסט הזה?', ['easy', 'קרא/ה בשטף והבין/ה'], ['hard', 'היה קשה']);
+}
+/* 30.11.26 (חן): הטקסט החופשי בשלושה עמודים: חצי טקסט, עוד חצי, ואז השאלות. בכל עמוד הסימונים של הבודקת, וההיגדים בעמוד השאלות */
+const freeSlides = m => m.txh === 'easy' ? [['kf1', 'טקסט חופשי: חלק 1'], ['kf2', 'טקסט חופשי: חלק 2'], ['kf3', 'טקסט חופשי: שאלות']] : [];
+function freeBody(m, n) {
+  const x = TXL.f, half = Math.ceil(TEXTF.length / 2), st = kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m);
+  const note = t => `<div class="card noprint"><p class="note">לבודקת: ${t}</p></div>`;
+  if (n === 3) return kbSay('עכשיו אשאל אתכם כמה שאלות על מה שקראתם.', 'הטקסט מוסתר. אנחנו שואלות ומסמנות.') + readSlide(m, x.Q, 'שאלות הבנה', 'השאלות לבודקת, להקראה בעל פה.') + rateCard(m, x.f, 'איך היה לילד/ה לקרוא את הטקסט הזה?', ['easy', 'קרא/ה בשטף והבין/ה'], ['hard', 'היה קשה']) + (m.txf === 'easy' ? note('הילד/ה קרא/ה בשטף גם טקסט חופשי. אם גם מילות התפל נקראו במדויק ובמהירות, כנראה שאין על מה לעבוד בקריאה.') : m.txf === 'hard' ? note('הטקסט החופשי עדיין קשה. הטקסט המנוקד נקרא היטב, ואנחנו ממשיכות במיפוי.') : '') + st;
+  const from = n === 1 ? 0 : half, to = n === 1 ? half : TEXTF.length;
+  const up = n === 1 ? note('הילד/ה הצליח/ה בטקסט המנוקד, ולכן אנחנו עולות רמה לטקסט חופשי, בלי ניקוד. אפשר לבקש גם לקרוא עמוד מספר לבחירתך, ולכתוב בהערות.') : '';
+  return up + kbSay(n === 1 ? 'קראו לי בקול את הסיפור.' : 'המשיכו לקרוא לי בקול.', n === 1 ? 'זה החלק הראשון. אחרי הסימון אנחנו ממשיכות לחלק השני.' : 'זה החלק השני. אחרי הסימון אנחנו ממשיכות לשאלות.') + `<div class="card storycard"><div class="qbox storyx">${TEXTF.slice(from, to).map(l => `<p>${l}</p>`).join('')}</div></div>` + readSlide(m, x.L, 'סימון: ' + x.t, 'אנחנו מסמנות ליד כל שורה. תיקון עצמי נחשב "בעזרה". אנחנו לא קוראות לפני הילד/ה.', [from, to]);
 }
 function k3Body(m) {
   const low = kbPath(m).low, pl = txPlan(m), st = kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m);
   const note = t => `<div class="card noprint"><p class="note">לבודקת: ${t}</p></div>`;
-  const done = m.txf === 'easy' ? note('הילד/ה קרא/ה בשטף גם טקסט חופשי. אם גם מילות התפל נקראו במדויק ובמהירות, כנראה שאין על מה לעבוד בקריאה.') : m.txf === 'hard' ? note('הטקסט החופשי עדיין קשה. הטקסט המנוקד נקרא היטב, ואנחנו ממשיכות למשימה הבאה.') : '';
+  const done = m.txh === 'easy' ? note('הילד/ה קרא/ה את הטקסט המנוקד בשטף. בלחיצה על "הבא" אנחנו עולות לטקסט חופשי, בלי ניקוד.') : '';
   if (!low) return kbSay('קראו לי בקול את הסיפור.', 'אנחנו מתחילות מהטקסט הקשה. הילד/ה התקשה/תה? יופיע מתחת טקסט קל יותר.') + pl.texts.map(i => txCard(m, i)).join('') + (pl.sent ? kbSay('קראו לי בקול את המשפטים.', 'משפטים אמיתיים.') + readSlide(m, 'rs', 'קריאת משפט', 'תיקון עצמי נחשב "בעזרה".') : '') + done + st;
   return kbSay('קראו לי בקול את המילים.', 'מילים אמיתיות וקצרות.') + readSlide(m, 'rw', 'קריאת מילה קצרה', 'אנחנו מסמנות מתחת לכל מילה.') + rateCard(m, 'wr3', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה']) + (pl.texts.length ? kbSay('קראו לי בקול את הסיפור.', 'אנחנו עולות רמה בהדרגה.') + pl.texts.map(i => txCard(m, i)).join('') : '') + done + st;
 }
 const RLISTS = { nw: [NONSENSE, 'מילת תפל'], rw: [REALW, 'מילה'], rs: [SENT, 'משפט'], te: [TEXTE, 'שורה'], th: [TEXTH, 'שורה'], qe: [QE, 'שאלה'], qh: [QH, 'שאלה'], tf: [TEXTF, 'שורה'], qf: [QF, 'שאלה'] };
-function nwHtml(m, key) {
+function nwHtml(m, key, rng) {
   key = key || 'nw'; const L = RLISTS[key][0]; if (!m[key]) m[key] = L.map(() => '');
-  return `<div class="nwgrid kbread${/^(rs|te|th|tf|qe|qh|qf)$/.test(key) ? ' wide' : ''}${key[0] === 't' ? ' story' : key[0] === 'q' ? ' quest' : ''}">${L.map((w, i) => { const v = mk(m, key + i); return `<div class="nwc"><div class="nww">${w}</div><div class="kbopts">${(key[0] === 'q' ? KBQ : KBR).map(o => `<button type="button" class="trk${v === o[0] ? ' on ' + o[2] : ''}" data-act="wzRd" data-k="${key}${i}" data-v="${o[0]}" aria-pressed="${v === o[0]}">${o[1]}</button>`).join('')}</div><input type="text" data-p="${key}.${i}" value="${esc(m[key][i])}" placeholder="הערות"></div>`; }).join('')}</div>`;
+  return `<div class="nwgrid kbread${/^(rs|te|th|tf|qe|qh|qf)$/.test(key) ? ' wide' : ''}${key[0] === 't' ? ' story' : key[0] === 'q' ? ' quest' : ''}">${L.map((w, i) => { const v = mk(m, key + i); return `<div class="nwc"><div class="nww">${w}</div><div class="kbopts">${(key[0] === 'q' ? KBQ : KBR).map(o => `<button type="button" class="trk${v === o[0] ? ' on ' + o[2] : ''}" data-act="wzRd" data-k="${key}${i}" data-v="${o[0]}" aria-pressed="${v === o[0]}">${o[1]}</button>`).join('')}</div><input type="text" data-p="${key}.${i}" value="${esc(m[key][i])}" placeholder="הערות"></div>`; }).slice(...(rng || [0])).join('')}</div>`;
 }
 function kbp(m) {
   if (!m.nw) m.nw = ['', '', '', '', '', ''];
@@ -1564,6 +1572,7 @@ function kbSlides(m) {
   else { s.push(['k2', 'משימה 2: קריאת מילות תפל']); if (!m.kr2) return s.concat(tail); }
   s.push(['k3', p.low ? 'משימה 3: קריאת מילים וטקסט' : 'משימה 3: קריאת טקסט'], ['k4', p.low ? 'משימה 4: קריאת הברות' : 'משימה 4: כתיבה עם ניקוד']);
   const d = kbDown(m); if (d) s.splice(s.findIndex(x => x[0] === d) + 1, 0, ...downSlides(m));
+  s.splice(s.findIndex(x => x[0] === 'k3') + 1, 0, ...freeSlides(m));
   return s.concat(tail);
 }
 const ST = m => (m.kind === 'kb' ? (m.kbv ? kbSlides(m) : KSLIDES) : GSLIDES);
@@ -1672,7 +1681,7 @@ function wizEntry(m) {
 const KBR = [[2, '✓ קרא/ה נכון', 'v1'], [1, '◐ בעזרה', 'v2'], [3, '◇ לא הצליח/ה', 'v3'], [5, 'לא נבדק', 'v5']];
 const kbSay = (say, tip) => `<div class="exbox noprint"><div class="exh">להקריא</div><div class="exq">${say}</div>${tip ? `<div class="exn"><b>לבודקת, לא להקריא:</b> ${tip}</div>` : ''}</div>`;
 const kbStm = (title, list, prefix, m) => `<div class="card noprint"><div class="panel"><h3>${title}</h3>${triList(list, prefix, m)}</div></div>`;
-const readSlide = (m, key, title, note) => `<div class="card"><div class="panel"><h3><span class="num n1">★</span>${title}</h3><div class="note">${note}</div>${nwHtml(m, key)}</div></div>` + wnField(m, 'k' + key);
+const readSlide = (m, key, title, note, rng) => `<div class="card"><div class="panel"><h3><span class="num n1">★</span>${title}</h3><div class="note">${note}</div>${nwHtml(m, key, rng)}</div></div>` + wnField(m, 'k' + key);
 const rateCard = (m, f, q, a, b) => `<div class="card noprint ratecard"><h3>${q}</h3><div class="row">${[a, b].map(x => `<button type="button" class="btn${m[f] === x[0] ? ' solid' : ''}" data-act="wzRate" data-f="${f}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div><p class="note">${m[f] ? 'הבחירה קובעת מה תהיה המשימה הבאה. אפשר לשנות.' : 'הסימון קובע מה תהיה המשימה הבאה.'}</p></div>`;
 function wnField(m, key, label) {
   return '';
@@ -1819,7 +1828,19 @@ function layoutTrail(t, ms) {
 }
 const layoutTrails = () => document.querySelectorAll('.trail').forEach(t => layoutTrail(t));
 addEventListener('resize', layoutTrails);
-function walkTo(t, x, ms) { const h = t.querySelector('.trhero'); t.dataset.x = x; h.classList.add('walk'); h.style.transition = 'left ' + ms + 'ms linear'; h.style.left = (x * 100) + '%'; layoutTrail(t, ms); }
+/* 30.11.26: החלפת תמונת הדמות בזמן הליכה בין 4 פריימים (רגליים זזות), לכל הדמויות: ילד, ילדה, ארנב, כלב */
+const walkTimers = new WeakMap();
+function heroStand(h, m) { const img = h.querySelector('img'); if (img) img.src = heroImg(m); }
+function heroWalk(h, m) {
+  stopHeroWalk(h);
+  const img = h.querySelector('img'), ch = heroOf(m); let i = 0;
+  if (!img) return;
+  const id = setInterval(() => { img.src = '../mapping/img/walk-' + ch + '-' + (i % 4) + '.png'; i++; }, 140);
+  walkTimers.set(h, id);
+}
+function stopHeroWalk(h) { const id = walkTimers.get(h); if (id) { clearInterval(id); walkTimers.delete(h); } }
+function walkTo(t, x, ms, m) { const h = t.querySelector('.trhero'); t.dataset.x = x; h.classList.add('walk'); if (m) heroWalk(h, m); h.style.transition = 'left ' + ms + 'ms linear'; h.style.left = (x * 100) + '%'; layoutTrail(t, ms); }
+function stopWalk(t, m) { const h = t.querySelector('.trhero'); h.classList.remove('walk'); stopHeroWalk(h); heroStand(h, m); }
 function chime() { try { const AC = window.AudioContext || window.webkitAudioContext, c = new AC(); [523, 659, 784, 1047].forEach((f, i) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + i * 0.12; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.55); }); setTimeout(() => c.close(), 1500); } catch (e) {} }
 let VS = { mid: null, seen: false, anim: false, open: false };
 const VKEYS = () => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button type="button" class="vk" data-act="wzKey" data-d="${d}">${d}</button>`).join('') + `<button type="button" class="vk del" data-act="wzKey" data-d="del" aria-label="מחיקה">⌫</button><button type="button" class="vk" data-act="wzKey" data-d="0">0</button><button type="button" class="vk go" data-act="wzKey" data-d="ok" aria-label="פתיחה">✓</button>`;
@@ -1854,15 +1875,15 @@ function showDigit(m, idx, cb) {
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   layoutTrail(t);
   const found = () => {
-    t.querySelector('.trhero').classList.remove('walk');
+    stopWalk(t, m);
     const st = t.querySelectorAll('.trst')[idx]; st.classList.add('done');
     st.insertAdjacentHTML('afterend', trDig(n, idx, v.code[idx], ' new'));
     o.querySelector('.jbox').innerHTML = boxes(-1); title.textContent = 'כל הכבוד! מצאתם את הספרה ' + v.code[idx];
     o.insertAdjacentHTML('afterbegin', `<div class="confetti" aria-hidden="true">${confettiHtml(56)}</div>`); chime();
-    later(() => { const last = idx >= n - 1; title.textContent = last ? 'אנחנו ממשיכים אל תיבת האוצר!' : 'אנחנו ממשיכים אל העיגול הבא...'; walkTo(t, trX(n, idx + 1), last ? 1700 : 1900);
-      later(() => { t.querySelector('.trhero').classList.remove('walk'); title.textContent = last ? 'הגעתם אל תיבת האוצר!' : 'כל הכבוד! מצאתם את הספרה ' + v.code[idx]; go.hidden = false; }, last ? 1730 : 1930); }, 1900);
+    later(() => { const last = idx >= n - 1; title.textContent = last ? 'אנחנו ממשיכים אל תיבת האוצר!' : 'אנחנו ממשיכים אל העיגול הבא...'; walkTo(t, trX(n, idx + 1), last ? 1700 : 1900, m);
+      later(() => { stopWalk(t, m); title.textContent = last ? 'הגעתם אל תיבת האוצר!' : 'כל הכבוד! מצאתם את הספרה ' + v.code[idx]; go.hidden = false; }, last ? 1730 : 1930); }, 1900);
   };
-  if (idx === 0) later(() => { walkTo(t, trX(n, 0), 2200); later(found, 2250); }, 500); else later(found, 700);
+  if (idx === 0) later(() => { walkTo(t, trX(n, 0), 2200, m); later(found, 2250); }, 500); else later(found, 700);
   go.addEventListener('click', () => { timers.forEach(clearTimeout); o.remove(); cb(); });
 }
 
@@ -2073,6 +2094,7 @@ function wizScreen(m) {
   else if (key === 'k1') body = kbSay(EXS.t2[0], EXT) + pwSlide(m) + (m.t2.lv ? kbStm('היגדים לסימון: כתיבה פונטית', T2X, 't2.x', m) : '') + rateCard(m, 'kr1', 'איך היה לילד/ה לכתוב לפי הצלילים?', ['easy', 'הצליח/ה'], ['hard', 'התקשה']);
   else if (key === 'k2') body = kbPath(m).letters ? `<div class="card"><h2>סיימנו את כתיבת האותיות</h2><p class="note">אפשר לקבל ספרה לכספת ולהמשיך למשימה הבאה.</p></div>` : kbSay('כתבתי כאן כמה מילים מצחיקות. אלה מילים קשות, אז לא בטוח שתצליחו לקרוא, אבל בואו ננסה, ואם תנסו תקבלו את הספרה הבאה.', 'מילים שאינן קיימות בשפה. אנחנו מסמנות מתחת לכל מילה איך נקראה.') + readSlide(m, 'nw', 'קריאת מילות תפל', 'תיקון עצמי נחשב "בעזרה".') + kbStm('היגדים לסימון: קריאה', KRX, 'kread.x', m) + rateCard(m, 'kr2', 'איך היה לילד/ה לקרוא את המילים?', ['easy', 'קרא/ה בלי קושי'], ['hard', 'היה קשה מדי']);
   else if (key === 'k3') body = k3Body(m) + downNote(m, 'k3');
+  else if (/^kf[123]$/.test(key)) body = freeBody(m, +key[2]);
   else if (key === 'k4') body = (kbPath(m).low ? sylSlide(m) : bdSlide(m)) + downNote(m, 'k4');
   else if (key === 'kp') body = pwSlide(m);
   else if (key === 'kdp') { if (!m.t2e) m.t2e = { lv: 'easy', w: LVL.easy.w.map(x => x[0]), order: [], cur: null, d: [[], [], []], n: ['', '', ''] }; body = kbSay(EXS.t2[0], EXT) + pwSlide(m, 't2e'); }

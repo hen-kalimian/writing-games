@@ -311,7 +311,7 @@
     if (m) sayMarks();
     saySpeakers(m);
     document.querySelectorAll('.advstage2').forEach(o => { if (!m || o.dataset.k.indexOf(m.id) !== 0) o.remove(); });
-    if (m && key) heroSay(m, TK(m).length && key === TK(m)[TK(m).length - 1] ? 'last' : m.kind === 'kb' && (key === 'k2' || key === 'k3') ? (key === 'k2' && kbPath(m).letters ? '' : 'read') : key === 'knm' ? '' : key, key);
+    if (m && key) heroSay(m, TK(m).length && key === TK(m)[TK(m).length - 1] ? 'last' : m.kind === 'kb' && (key === 'k2' || key === 'k3') ? (key === 'k2' && kbPath(m).letters ? '' : 'read') : key === 'knm' || /^kf/.test(key) ? '' : key, key);
     climb(m, key);
     const wm = document.querySelector('.wzmain'); if (wm) wm.classList.toggle('advhassay', !!wm.querySelector('.advsay')); if (wm) wm.classList.toggle('advt2', key === 't2');
     { const wm1 = document.querySelector('.wzmain'); if (wm1) { wm1.classList.toggle('advone', !!(m && (key === 'fin' || key === 'ln' || key === 'lp' || key === 'k1' || key === 'kdp' || key === 'k2' || key === 'k4' || (key === 'lw' && m.lt && m.lt.rev)))); wm1.dataset.k = key; } }
