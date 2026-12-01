@@ -970,7 +970,7 @@ function kbMatrix(m) {
   const st = STAGES.find(x => x.id === 'rd');
   return `<table class="matrix"><thead><tr><th></th>${st.cols.map(x => `<th>${x[1]}</th>`).join('')}</tr></thead><tbody>${st.signs.map(s => `<tr><td class="sign"><span>${s[1]}</span>${s[0]}</td>${st.cols.map(x => { const k = 'rd.' + s[0] + '.' + x[0], v = mk(m, k); return `<td><button type="button" class="cell s${v}" data-act="kbmark" data-k="${esc(k)}" aria-label="${esc('סימן ' + s[0] + ': ' + x[1] + ': ' + STATES[v])}">${SYM[v] || '○'}</button></td>`; }).join('')}</tr>`).join('')}</tbody></table>`;
 }
-const NONSENSE = ['דִּינֶל', 'מִשֶּׂרִיחַ', 'פְרוֹנִיק', 'סִיגוֹדוֹ', 'עָמְצוּ', 'פֵּרְשׁוּק'];
+const NONSENSE = ['דִּינֶל', 'מִשֶּׂרִיחַ', 'פְרוֹנִיק', 'סִיגוֹדוֹ', 'עָמֻצוּ', 'פֵּרְשׁוּק'];
 const REALW = ['אַבָּא', 'אִמָּא', 'דֶּלֶת', 'גָּמָל', 'שֶׁמֶשׁ', 'רֶגֶל'];
 const SENT = ['אַבָּא רָץ לַגָּן.', 'אִמָּא שָׁרָה שִׁיר.', 'הַגָּמָל שׁוֹתֶה מַיִם.'];
 /* 29.11.26 (חן): טקסט קצר של חמש שורות בשתי רמות (קמץ-פתח ושווא, וכל סימני הניקוד). הצליח, עולים רמה. התקשה, יורדים */
