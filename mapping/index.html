@@ -864,9 +864,9 @@ const cb = (p, t, m) => `<label class="cb"><input type="checkbox" data-p="${p}"$
 const tx = (p, m, ph) => `<input type="text" data-p="${p}" value="${esc(getP(m, p))}"${ph ? ` placeholder="${esc(ph)}"` : ''}>`;
 const ta = (p, m, ruled, ph) => `<textarea data-p="${p}" class="${ruled ? 'ruled' : ''}"${ph ? ` placeholder="${esc(ph)}"` : ''}>${esc(getP(m, p))}</textarea>`;
 const PM = [['draw', 'כתיבה על המסך'], ['photo', 'צילום או העלאת תמונה'], ['note', 'הערה בלבד']];
-/* 29.11.26 (חן): "תיאור ההורים" ואז "דיווח הגננת". בדוח כל סעיף מתחיל ב"לדברי...", ואפשר לבטל סעיף כשלא יודעים */
-const BG = [{ k: 'parents', t: 'תיאור ההורים', pre: 'לדברי ההורים', off: 'parentsOff' }, { k: 'teacher', t: 'דיווח הגננת', pre: 'לדברי הגננת', off: 'teacherOff' }];
-const bgText = (m, b) => { const t = String(m[b.k] || '').trim().replace(/^לדברי (ההורים|הגננת)\s*[,:]?\s*/, ''); return t && !m[b.off] ? b.pre + ', ' + t : ''; };
+/* 29.11.26 (חן): "תיאור ההורים" ואז "דיווח מהמסגרת החינוכית" (חן 1.12.26: גם רב, מחנכת או מלמד). בדוח כל סעיף מתחיל ב"לדברי...", ואפשר לבטל סעיף כשלא יודעים */
+const BG = [{ k: 'parents', t: 'תיאור ההורים', pre: 'לדברי ההורים', off: 'parentsOff' }, { k: 'teacher', t: 'דיווח מהמסגרת החינוכית', pre: 'לפי הדיווח מהמסגרת החינוכית', off: 'teacherOff' }];
+const bgText = (m, b) => { const t = String(m[b.k] || '').trim().replace(/^(לדברי (ההורים|הגננת)|לפי הדיווח מהמסגרת החינוכית)\s*[,:]?\s*/, ''); return t && !m[b.off] ? b.pre + ', ' + t : ''; };
 const bgForm = m => BG.map(b => `<div class="panel bgp"><div class="bghead"><h3>${b.t}</h3><button type="button" class="btn sm quiet noprint" data-act="bgOff" data-k="${b.off}">${m[b.off] ? 'החזרת הסעיף' : 'לא ידוע, ביטול הסעיף'}</button></div>${m[b.off] ? '<div class="bgpre">הסעיף בוטל ולא יופיע בדוח.</div>' : `<div class="bgpre"><b>${b.pre},</b></div>${ta(b.k, m, true)}`}</div>`).join('');
 const bgOut = m => BG.map(b => bgText(m, b) ? `<div class="panel"><h3>${b.t}</h3><div class="sNote">${esc(bgText(m, b))}</div></div>` : '').join('');
 const WRHINT = '<div class="wrhint noprint noexp">מומלץ לכתוב בכלי כתיבה לטאבלט (עט מגע). אם אין, אפשר לכתוב בדף עם עיפרון ולצלם או להעלות את התמונה.</div>';
