@@ -16,7 +16,10 @@
   var isProg = /\/progress\//.test(location.pathname);
   if (isMap) {
     try { ok = localStorage.getItem('wg-owner') === '1' } catch (e) {}
-    if (!ok && !qs.has('wgtest')) {
+    /* חן, 2.12.26 ("גישה רק לנשים שרכשו ספציפית את המיפוי, ועדיין לא חיברנו אותו לתוכניות"): עד שיהיה זיהוי רכישה,
+       הכלי נפתח רק אצל חן (wg-owner). כניסה מתוך עמוד באתר כבר לא מספיקה, כי כל משתתפת יכולה להגיע מעמוד באתר. */
+    var MAP_REFERRER_OK = false;
+    if (!ok && MAP_REFERRER_OK && !qs.has('wgtest')) {
       var mh = [];
       try { mh.push(new URL(document.referrer).hostname) } catch (e) {}
       try { for (var j = 0; j < (location.ancestorOrigins || []).length; j++) mh.push(new URL(location.ancestorOrigins[j]).hostname) } catch (e) {}
