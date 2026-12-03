@@ -24,7 +24,14 @@
     v.push(s.replace(/וֹ/g, 'ֹ')); v.push(s.replace(/([א-ת][ּׁׂ]*)ֹ(?!ו)/g, '$1וֹ'));
     v.push(s.replace(/וּ/g, 'ֻ')); v.push(s.replace(/ֻ/g, 'וּ'));
     return v.filter(function (x) { return x && x !== s }) }
-  function find(text) { var k = find1(text); if (k) return k; var vs = variants(text); for (var i = 0; i < vs.length; i++) { k = find1(vs[i]); if (k) return k } return null }
+  /* __SYLREC (חן, 3.12.26, "תסיק מסקנות גם לגבי משחקים אחרים"): חן הקליטה כל הברה (hen/sda.mp3 = דַ/דָ, sho = הוֹ...),
+     אבל הנחש, הבועות והבלונים לא מצאו אותן והיו שקטים. אותו מיפוי כמו sylKey במנוע play */
+  function sylKey(t) { t = String(t || '').replace(/\s+/g, ''); var m = t.match(/^([א-ת])([֑-ׇ]*)(?:([וי])([֑-ׇ]*))?$/); if (!m) return ''; var L = m[1], d = m[2] || '', V = m[3] || '', vd = m[4] || '', dg = d.indexOf('ּ') >= 0, C;
+    var MP = { 'א': 'q', 'ע': 'q', 'ג': 'g', 'ד': 'd', 'ה': 'h', 'ז': 'z', 'ח': 'x', 'ך': 'x', 'ט': 't', 'ת': 't', 'י': 'y', 'ק': 'k', 'ל': 'l', 'מ': 'm', 'ם': 'm', 'נ': 'n', 'ן': 'n', 'ס': 's', 'צ': 'c', 'ץ': 'c', 'ר': 'r', 'ף': 'f', 'ו': 'v' };
+    if (L === 'ב') C = dg ? 'b' : 'v'; else if (L === 'כ') C = dg ? 'k' : 'x'; else if (L === 'פ') C = dg ? 'p' : 'f'; else if (L === 'ש') C = d.indexOf('ׂ') >= 0 ? 's' : 'w'; else C = MP[L]; if (!C) return '';
+    var v = ''; if (V === 'ו' && /ּ/.test(vd) && !/[ְ-ֻ]/.test(vd)) v = 'u'; else if (V === 'ו' && /ֹ/.test(vd)) v = 'o'; else if (/[ֲֳַָ]/.test(d)) v = 'a'; else if (/[ֱֵֶ]/.test(d)) v = 'e'; else if (/ִ/.test(d)) v = 'i'; else if (/[ֹֺ]/.test(d)) v = 'o'; else if (/ֻ/.test(d)) v = 'u';
+    if (V === 'ו' && v !== 'u' && v !== 'o') return ''; if (V === 'ו' && /[ְ-ֻ]/.test(d)) return ''; if (V === 'י' && v !== 'i' && v !== 'e') return ''; if (!v && (C === 'q' || C === 'h')) return ''; if (!v && !/[ְּ]/.test(d) && !d) return ''; return 's' + C + v }
+  function find(text) { var k = find1(text); if (k) return k; var vs = variants(text); for (var i = 0; i < vs.length; i++) { k = find1(vs[i]); if (k) return k } k = sylKey(String(text || '').normalize('NFC')); if (k && HEN && HEN[k]) return k; return null }
   function key(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 } return ('0000000' + h.toString(16)).slice(-8) }
   var LN = { 'א': 'אָלֶף', 'ב': 'בֵּית', 'ג': 'גִּימֶל', 'ד': 'דָּלֶת', 'ה': 'הֵא', 'ו': 'וָו', 'ז': 'זַיִן', 'ח': 'חֵית', 'ט': 'טֵית', 'י': 'יוֹד', 'כ': 'כָּף', 'ל': 'לָמֶד', 'מ': 'מֵם', 'נ': 'נוּן', 'ס': 'סָמֶךְ', 'ע': 'עַיִן', 'פ': 'פֵּא', 'צ': 'צָדִי', 'ק': 'קוֹף', 'ר': 'רֵישׁ', 'ש': 'שִׁין', 'ת': 'תָּו',
     'ך': 'כָּף סוֹפִית', 'ם': 'מֵם סוֹפִית', 'ן': 'נוּן סוֹפִית', 'ף': 'פֵּא סוֹפִית', 'ץ': 'צָדִי סוֹפִית' };
