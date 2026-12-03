@@ -74,9 +74,11 @@ body.opening .cur.cr,body.opened .cur.cr{transform:translateX(102%)}
 body.opened .cur{display:none}
 /* עלי שלכת */
 .lv{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none}
-.lvrow{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:clamp(4px,1.5vw,10px)}
-.lvrow i{width:clamp(36px,10vw,58px);height:clamp(36px,10vw,58px);background:#E8D7CF;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:.55;transition:.3s}
-.lvrow i.on{background:none;-webkit-mask:none;mask:none;opacity:1;background-image:var(--m);background-size:contain;background-repeat:no-repeat;background-position:center;animation:pop .45s}
+.lvrow{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,clamp(44px,12vw,72px));grid-auto-rows:clamp(44px,12vw,72px);background:#fff;border:3px solid #EF406E;border-radius:14px;overflow:hidden;box-shadow:0 4px 0 #FBC5D6}
+.lvrow i{position:relative;border-inline-start:3px solid #FBC5D6;background:#FFF6F9}
+.lvrow i:first-child{border-inline-start:0}
+.lvrow i:before{content:'';position:absolute;inset:14%;background:#E8D7CF;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:.55;transition:.3s}
+.lvrow i.on:before{background:none;-webkit-mask:none;mask:none;opacity:1;background-image:var(--m);background-size:contain;background-repeat:no-repeat;background-position:center;animation:pop .45s}
 .leaf{position:absolute;left:0;top:0;cursor:pointer;touch-action:none;filter:drop-shadow(0 3px 2px rgba(120,60,20,.2))}
 /* זיכרון */
 .mem{width:100%;max-width:760px;height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,1.6vw,14px)}
@@ -136,7 +138,7 @@ var SUPI={'א':'s_plane','ב':'s_faucet','ג':'s_hero','ד':'s_scarecrow'};
 var SUPN={'א':'אווירון','ב':'ברז','ג':'גיבור','ד':'דחליל'};
 /* השלבים, לפי סדר הסיפור */
 var STAGES=[
- {t:'leaves',q:'עזרו לגיא לאסוף עלי שלכת',n:6},
+ {t:'leaves',q:'עזרו לגיא לאסוף חמישה עלי שלכת',n:5},
  {t:'pics',q:'באיזו עונה גיא פגש את החילזון?',o:[['autumn','autumn'],['summer','summer'],['winter','winter'],['spring','spring']]},
  {t:'pics',q:'מה גיא הרגיש כשכולם אמרו את שמות האותיות, ורק הוא לא ידע?',o:[['f_sad','sadlow'],['f_happy','happy'],['f_angry','angry']],emo:1},
  {t:'pics',q:'איזו ציפור נודדת לישראל בסתיו?',o:[['wagtail'],['penguin'],['chicken']]},
@@ -239,12 +241,12 @@ function leaves(s){var box=document.createElement('div');box.className='lv';var 
   var x0=rnd(5,Math.max(6,R.width-sz-5)),dur=rnd(5200,7400),hit=false;box.appendChild(l);
   var an=l.animate([{transform:'translate('+x0+'px,-'+sz+'px) rotate(0deg)'},{transform:'translate('+(x0+rnd(-40,40))+'px,'+(R.height*.45)+'px) rotate('+rnd(-60,60)+'deg)'},{transform:'translate('+x0+'px,'+(R.height-row.offsetHeight-sz*.6)+'px) rotate('+rnd(-90,90)+'deg)'}],{duration:dur,easing:'linear',fill:'forwards'});
   an.onfinish=function(){if(!hit){l.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=function(){l.remove()}}};
-  l.addEventListener('pointerdown',function(e){if(hit||!live)return;e.preventDefault();hit=true;started=true;ac();var lr=l.getBoundingClientRect();an.pause();var t=row.children[got];var tr=t.getBoundingClientRect();
+  l.addEventListener('pointerdown',function(e){if(hit||!live)return;e.preventDefault();hit=true;started=true;ac();var lr=l.getBoundingClientRect();an.pause();var t=row.children[got];var tr=t.getBoundingClientRect();var ins=Math.min(tr.width,tr.height)*.14;tr={left:tr.left+ins,top:tr.top+ins,width:tr.width-2*ins,height:tr.height-2*ins};
    good();l.style.transform='none';l.style.left=(lr.left-R.left)+'px';l.style.top=(lr.top-R.top)+'px';an.cancel();
    l.animate([{left:(lr.left-R.left)+'px',top:(lr.top-R.top)+'px',width:lr.width+'px',height:lr.height+'px'},{left:(tr.left-R.left)+'px',top:(tr.top-R.top)+'px',width:tr.width+'px',height:tr.height+'px'}],{duration:450,easing:'ease-in',fill:'forwards'}).onfinish=function(){t.classList.add('on');l.remove()};
    got++;if(got>=s.n){live=false;lock=true;setTimeout(function(){confetti(30)},400);setTimeout(next,1300)}});
   setTimeout(drop,rnd(900,1400))}
- setTimeout(drop,200);setTimeout(drop,900)}
+ /*חן 3.12.26: העלים מתחילים לנשור רק אחרי שההוראה נגמרה*/var t0=Date.now();(function st(){if(cur>=STAGES.length||STAGES[cur]!==s)return;if(Date.now()-t0<700||(window.WGInsLock&&WGInsLock.locked())){setTimeout(st,150);return}drop();setTimeout(drop,700)})()}
 /* משחק זיכרון: 4 אותיות ו-4 תמונות, הופכים שני קלפים ומחפשים אות והתמונה שלה */
 function mem(s){var g=document.createElement('div');g.className='mem';var cards=[];
  ['א','ב','ג','ד'].forEach(function(L){cards.push({L:L,h:'<div class="big">'+L+'</div>'});cards.push({L:L,h:'<img src="img/'+SUPI[L]+'.png" alt="'+SUPN[L]+'">'})});
