@@ -3,6 +3,8 @@
    מופעל כשמשחק נגמר: משחק ששולח parent.postMessage({wgDone:1}) נתפס לבד, ומשחק אחר קורא ל-WGEnd().
    מופיע רק במסך מלא (מסך מלא אמיתי, או הלשונית הנפרדת של "משחק במסך מלא" fsm=1).
    X = יציאה מהמסך המלא וחזרה לשיעור באתר. משולש = שחקו שוב (כפתור "שוב" של המשחק אם יש, אחרת טעינה מחדש). */
+/* נעילה בזמן הקראת ההוראה בכל המשחקים (חן, 3.12.26): ins-lock.js נטען מכאן */
+(function () { try { if (window.WGInsLock || document.getElementById('wg-ins-lock')) return; var s = document.currentScript && document.currentScript.src; var u = s && /end-fs\.js/.test(s) ? s.replace(/end-fs\.js.*$/, 'ins-lock.js') : 'https://hen-kalimian.github.io/writing-games/ins-lock.js'; var e = document.createElement('script'); e.id = 'wg-ins-lock'; e.src = u + '?v=1'; (document.head || document.documentElement).appendChild(e) } catch (e) {} })();
 (function () {
   if (window.WGEnd) return;
   var d = document, top = window.self === window.top, FSM = /[?&]fsm=1/.test(location.search);
@@ -74,6 +76,8 @@
     if(b.style.width!=='38px'){ b.style.setProperty('width','38px','important'); b.style.setProperty('min-width','38px','important'); b.style.setProperty('padding','0','important'); b.style.setProperty('border-radius','50%','important') } }) }
   function tick(){ slim();
     var b=document.querySelector('#fs,[data-fsb],button[aria-label="מסך מלא"]:not(#wgfs2)'); if(!b||fsOn()){ if(cl) cl.style.display='none'; return }
+    /* 3.12.26: בלשונית מסך מלא הכפתור הוא "סגירה" (גלולה רחבה): לא מציירים עליו עיגול מסך מלא כפול שמסתיר את המילה */
+    if(/סגירה|יציאה|חזרה/.test((b.textContent||'').trim())){ if(cl) cl.style.display='none'; return }
     var r=b.getBoundingClientRect(), cs=getComputedStyle(b);
     if(!r.width||cs.display==='none'||cs.visibility==='hidden'){ if(cl) cl.style.display='none'; return }
     var x=r.left+r.width/2, y=r.top+r.height/2, top=document.elementFromPoint(x,y);
