@@ -320,7 +320,7 @@ window.__Jplan=function(){ return cloudPlan() };
 function start(){ MUS.ended=false; window.__musWant=true; musicStart(); setWx(); build(L); buildSlots(); state='play'; renderGoal(); renderHearts() }
 function confetti(){ for(var i=0;i<70;i++) setTimeout(function(){ sparkle(cam+rnd(40,VW-40),rnd(20,140)) },i*30) }
 var hintT=0; function hideHint(){ if(hintT) return; hintT=1; setTimeout(function(){document.getElementById('hint').classList.add('gone')},4000) }
-document.getElementById('pause').onclick=function(){ if(state!=='play') return; state='pause'; try{aud.pause()}catch(e){} ov.classList.remove('hidden'); card.innerHTML='<h2>'+(W.paused||'הַמִּשְׂחָק עָצוּר')+'</h2><button class="btn" id="go">'+(W.resume||'לְהַמְשִׁיךְ')+'</button>'; bindCard(function(){ state='play' }) };
+document.getElementById('pause').onclick=function(){ if(state!=='play') return; state='pause'; try{aud.pause()}catch(e){} ov.classList.remove('hidden'); card.innerHTML='<h2>'+(W.paused||'הַמִּשְׂחָק נֶעֱצַר')+'</h2><button class="btn" id="go">'+(W.resume||'לְהַמְשִׁיךְ')+'</button>'; bindCard(function(){ state='play' }) };
 document.getElementById('goalSpk').onclick=function(){ L&&speak(L.goalSay||L.goal) };
 document.getElementById('mute').onclick=function(){ muted=!muted; document.getElementById('muteX').style.display=muted?'':'none'; if(muted){musicStop();try{aud.pause()}catch(e){}}else if(window.__musWant)musicStart() };
 document.getElementById('fs').onclick=function(){ var d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d) };

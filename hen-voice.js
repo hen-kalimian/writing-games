@@ -15,7 +15,16 @@
     var v = Math.floor(Date.now() / 3e5), get = function (u) { return fetch(u + '?v=' + v).then(function (r) { return r.ok ? r.json() : {} }).catch(function () { return {} }) };
     Promise.all([get(base + 'play/assets/hen/index.json'), get(base + 'studio/alias.json')])
       .then(function (j) { HEN = j[0] || {}; ALIAS = j[1] || {}; var w = wait; wait = []; w.forEach(function (f) { f(HEN) }) }) }
-  function find(text) { var k = key(text); if (HEN && HEN[k]) return k; var a = ALIAS[norm(text)] || []; for (var i = 0; i < a.length; i++) if (HEN && HEN[a[i]]) return a[i]; return null }
+  function find1(text) { var k = key(text); if (HEN && HEN[k]) return k; var a = ALIAS[norm(text)] || []; for (var i = 0; i < a.length; i++) if (HEN && HEN[a[i]]) return a[i]; return null }
+  /* __SAMESOUND (חן, 3.12.26: בסנייק חיריק "באיסופים הבאים לא שומעים כלום"): לִי, קִי, גִי לא הוקלטו ולכן היה שקט.
+     הברה שנשמעת בדיוק אותו דבר משתמשת בהקלטה הקיימת: חיריק עם יוד = חיריק, חולם מלא = חולם חסר, שורוק = קובוץ (בשני הכיוונים) */
+  function variants(t) { var s = String(t || '').normalize('NFC'), v = [];
+    if (s.length > 8) return v;
+    v.push(s.replace(/ִי/g, 'ִ'));
+    v.push(s.replace(/וֹ/g, 'ֹ')); v.push(s.replace(/([א-ת][ּׁׂ]*)ֹ(?!ו)/g, '$1וֹ'));
+    v.push(s.replace(/וּ/g, 'ֻ')); v.push(s.replace(/ֻ/g, 'וּ'));
+    return v.filter(function (x) { return x && x !== s }) }
+  function find(text) { var k = find1(text); if (k) return k; var vs = variants(text); for (var i = 0; i < vs.length; i++) { k = find1(vs[i]); if (k) return k } return null }
   function key(t) { t = String(t || '').replace(/\s+/g, ' ').trim(); var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0 } return ('0000000' + h.toString(16)).slice(-8) }
   var LN = { 'א': 'אָלֶף', 'ב': 'בֵּית', 'ג': 'גִּימֶל', 'ד': 'דָּלֶת', 'ה': 'הֵא', 'ו': 'וָו', 'ז': 'זַיִן', 'ח': 'חֵית', 'ט': 'טֵית', 'י': 'יוֹד', 'כ': 'כָּף', 'ל': 'לָמֶד', 'מ': 'מֵם', 'נ': 'נוּן', 'ס': 'סָמֶךְ', 'ע': 'עַיִן', 'פ': 'פֵּא', 'צ': 'צָדִי', 'ק': 'קוֹף', 'ר': 'רֵישׁ', 'ש': 'שִׁין', 'ת': 'תָּו',
     'ך': 'כָּף סוֹפִית', 'ם': 'מֵם סוֹפִית', 'ן': 'נוּן סוֹפִית', 'ף': 'פֵּא סוֹפִית', 'ץ': 'צָדִי סוֹפִית' };

@@ -38,6 +38,11 @@ video{position:absolute;inset:0;width:100%;height:100%;display:block;background:
 .ctl button{width:30px;height:30px;border-radius:50%;border:0;background:var(--pink);color:#fff;font:800 15px/1 Rubik,Arial;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
 .ctl button svg{width:14px;height:14px;fill:#fff}
 .ctl .rt{min-width:44px;text-align:center;font:800 13px Rubik,Arial;color:var(--deep)}
+/*__READFS (חן, 3.12.26: "בסרטוני קריאת משפטי פירמידה אין מסך מלא")*/
+#fsb{position:absolute;top:10px;inset-inline-end:10px;z-index:6;width:44px;height:44px;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.88);color:var(--deep);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 3px 10px -4px rgba(43,49,56,.35)}
+#fsb svg{width:24px;height:24px}
+@media (max-width:520px){#cover,#end{padding-top:60px}}
+#fsb.wide{width:auto;padding:0 12px;gap:6px;font:800 15px Rubik,Arial}
 </style>
 </head>
 <body>
@@ -76,6 +81,26 @@ $('pp').onclick=()=>{v.paused?v.play():v.pause()};
 v.addEventListener('play',ppIcon);v.addEventListener('pause',ppIcon);
 const _start=start;start=function(rate){_start(rate);setRate(rate);live(true)};
 v.addEventListener('ended',()=>live(false));
+/*__READFS: מסך מלא אמיתי כשאפשר; בתוך השיעור בלי הרשאה למסך מלא נפתחת לשונית נפרדת עם הסרטון (כמו במשחקים), והשיעור נשאר פתוח*/
+(function(){
+  const box=$('box'),d=document,FSM=/[?&]fsm=1/.test(location.search),top=window.self===window.top;
+  const ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const ICX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const b=d.createElement('button');b.id='fsb';b.type='button';box.appendChild(b);
+  const fsEl=()=>d.fullscreenElement||d.webkitFullscreenElement;
+  function paint(){const on=!!fsEl()||(FSM&&top);b.innerHTML=on?ICX:ICO;b.setAttribute('aria-label',on?'סגירה':'מסך מלא');b.title=on?'סגירה':'מסך מלא'}
+  paint();d.addEventListener('fullscreenchange',()=>{paint();setTimeout(fit,60)});d.addEventListener('webkitfullscreenchange',()=>{paint();setTimeout(fit,60)});
+  function openTab(){const u=location.href.replace(/#.*$/,'')+(location.search?'&':'?')+'fsm=1';const w=window.open(u,'_blank');if(!w)location.href=u}
+  b.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();
+    if(fsEl()){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
+    if(FSM&&top){window.close();return}
+    const el=d.documentElement,rq=el.requestFullscreen||el.webkitRequestFullscreen;
+    const can=(d.fullscreenEnabled||d.webkitFullscreenEnabled)&&rq;
+    if(can){try{const p=rq.call(el);if(p&&p.catch)p.catch(()=>{if(!top)openTab();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()})}catch(_){if(!top)openTab()}return}
+    if(!top){openTab();return}
+    if(v.webkitEnterFullscreen){try{v.webkitEnterFullscreen()}catch(_){}}
+  });
+})();
 </script>
 </body>
 </html>
