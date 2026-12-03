@@ -56,6 +56,44 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;background:linear-grad
 .piece.in{filter:none;transition:left .25s,top .25s,width .25s,height .25s,filter .3s;cursor:default}
 .piece.in.sink{animation:sink .35s .25s}
 @keyframes sink{50%{transform:scale(.92)}}
+/* פתיחה ווילון */
+#ov{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FDE1EA,#fff 55%,#E3F5EC);cursor:pointer;transition:opacity .35s}
+#ov.gone{opacity:0;pointer-events:none}
+.ovin{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.2vh,10px);height:100%;justify-content:center;padding:10px}
+.ovs{font-weight:700;color:#D14175;font-size:clamp(15px,4vw,22px)}
+.ovt{margin:0;font-weight:800;color:#B8236B;text-align:center;line-height:1.1;font-size:clamp(24px,7vw,44px)}
+.ovc{height:clamp(150px,46vh,330px);max-width:88vw;object-fit:cover;border-radius:22px;border:5px solid #FBC5D6;box-shadow:0 8px 20px rgba(184,35,107,.18)}
+.ovp{width:84px;height:84px;border-radius:50%;background:#EF406E;border:7px solid #FBC5D6;box-shadow:0 10px 24px rgba(184,35,107,.30);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;animation:wgpulse2 1.8s ease-in-out infinite;margin-top:-50px}
+.ovp svg{width:36px;height:36px;margin-left:5px}@keyframes wgpulse2{50%{transform:scale(1.07)}}
+.cur{position:absolute;top:0;bottom:0;width:51%;z-index:35;pointer-events:none;background:repeating-linear-gradient(90deg,#F7A9BF 0 18px,#EF8AA8 18px 24px,#F7A9BF 24px 44px);box-shadow:inset 0 -14px 0 #E57295}
+.cur.cl{left:0;border-right:4px solid #D14175}.cur.cr{right:0;border-left:4px solid #D14175}
+body:not(.opening):not(.opened) .cur{display:block}
+body.opening .cur{transition:transform 1.1s cubic-bezier(.6,.05,.3,1)}
+body.opening .cur.cl,body.opened .cur.cl{transform:translateX(-102%)}
+body.opening .cur.cr,body.opened .cur.cr{transform:translateX(102%)}
+body.opened .cur{display:none}
+/* עלי שלכת */
+.lv{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none}
+.lvrow{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:clamp(4px,1.5vw,10px)}
+.lvrow i{width:clamp(36px,10vw,58px);height:clamp(36px,10vw,58px);background:#E8D7CF;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;opacity:.55;transition:.3s}
+.lvrow i.on{background:none;-webkit-mask:none;mask:none;opacity:1;background-image:var(--m);background-size:contain;background-repeat:no-repeat;background-position:center;animation:pop .45s}
+.leaf{position:absolute;left:0;top:0;cursor:pointer;touch-action:none;filter:drop-shadow(0 3px 2px rgba(120,60,20,.2))}
+/* זיכרון */
+.mem{width:100%;max-width:760px;height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,1.6vw,14px)}
+.mc{perspective:800px;cursor:pointer;min-height:0}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.up .in{transform:rotateY(180deg)}
+.mc .bk,.mc .fr{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.mc .bk{background:repeating-linear-gradient(45deg,#FDE1EA 0 12px,#FBC5D6 12px 24px);border:4px solid #F8B9B6;box-shadow:0 4px 0 #F2A0B8}
+.mc .fr{background:#fff;border:4px solid #CFE3F3;transform:rotateY(180deg);padding:6px}
+.mc .fr img{max-width:100%;max-height:100%;object-fit:contain}
+.mc .fr .big{font-weight:800;color:#B8236B;font-size:clamp(40px,11vw,80px)}
+.mc.ok .fr{border-color:#7FCFA5;box-shadow:0 4px 0 #5DB58A}
+/* שיר */
+.songs{width:100%;max-width:640px;display:flex;flex-direction:column;gap:clamp(8px,1.8vh,14px);justify-content:center;height:100%}
+.songs .card{flex-direction:row;justify-content:flex-start;gap:10px;height:auto;padding:10px 12px;max-height:none}
+.songs .st{font-weight:700;font-size:clamp(15px,4.2vw,22px);color:#4A2C3A;text-align:right;line-height:1.3;flex:1}
+@media (max-width:340px){.q h1{font-size:14px}}
 /* סיום */
 .end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vh,14px);text-align:center;padding:10px;background:linear-gradient(180deg,#fff,#FDE1EA);z-index:20}
 .end.on{display:flex}
@@ -81,6 +119,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;background:linear-grad
  </div>
  <div class="q"><h1 id="qt"></h1><button class="ib" id="spk" type="button" aria-label="השמעת ההנחיה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
  <div id="stage"></div>
+ <div id="ov"><div class="ovin"><div class="ovs">משחק</div><h1 class="ovt">האותיות הסודיות של גיא</h1><img class="ovc" src="img/book-cover.jpg" alt="כריכת הספר"><button class="ovp" type="button" aria-label="התחלה"><svg viewBox="0 0 24 24"><path d="M7 4.8v14.4c0 .8.9 1.3 1.6.8l11-7.2c.6-.4.6-1.2 0-1.6l-11-7.2C7.9 3.5 7 4 7 4.8z" fill="#fff"/></svg></button></div></div><div class="cur cl"></div><div class="cur cr"></div>
  <div class="end" id="end"><img src="img/f_proud.png" alt="גיא גאה"><p>אני רואה שקראתם היטב את הספר<br>"האותיות הסודיות של גיא"</p><h2>אלופים!</h2><button class="btn" id="again" type="button">לשחק שוב</button></div>
 </div>
 <script src="../ios-audio.js"></script>
@@ -91,23 +130,28 @@ var SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-
 /* הקראות: טקסט כפי שמופיע באולפן, וקובץ קול ממוחשב זמני עד שחן מקליטה */
 function key(t){t=String(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
 var LN={'א':'אָלֶף','ב':'בֵּית','ג':'גִּימֶל','ד':'דָּלֶת'},LF={'א':'alef','ב':'bet','ג':'gimel','ד':'dalet'};
-var EMO={happy:'שמח',shy:'מתבייש',angry:'כועס',proud:'גאה',scared:'מפחד',sad:'עצוב'};
+var EMO={happy:'שמח',shy:'מתבייש',sadlow:'עצוב ומדוכדך',angry:'כועס',proud:'גאה',proudself:'גאה בעצמו',scared:'מפחד',sad:'עצוב',autumn:'סתיו',summer:'קיץ',winter:'חורף',spring:'אביב'};
+var SONGS={good:'מנסים, מנסים, ולא מוותרים, ובסוף אולי אפילו מצליחים!',b1:'יונתן הקטן רץ בבוקר אל הגן',b2:'אני פורים, שמח ומבדח'};
 var SUPI={'א':'s_plane','ב':'s_faucet','ג':'s_hero','ד':'s_scarecrow'};
 var SUPN={'א':'אווירון','ב':'ברז','ג':'גיבור','ד':'דחליל'};
 /* השלבים, לפי סדר הסיפור */
 var STAGES=[
- {t:'pics',q:'מה גיא הרגיש כשכולם אמרו את שמות האותיות, ורק הוא לא ידע?',o:[['f_shy','shy'],['f_happy','happy'],['f_angry','angry']],emo:1},
+ {t:'leaves',q:'עזרו לגיא לאסוף עלי שלכת',n:6},
+ {t:'pics',q:'באיזו עונה גיא פגש את החילזון?',o:[['autumn','autumn'],['summer','summer'],['winter','winter'],['spring','spring']]},
+ {t:'pics',q:'מה גיא הרגיש כשכולם אמרו את שמות האותיות, ורק הוא לא ידע?',o:[['f_sad','sadlow'],['f_happy','happy'],['f_angry','angry']],emo:1},
  {t:'pics',q:'איזו ציפור נודדת לישראל בסתיו?',o:[['wagtail'],['penguin'],['chicken']]},
  {t:'pics',q:'ממה עשוי פופקורן?',o:[['corn'],['apple'],['carrot']],top:'popcorn'},
  {t:'sum',q:'כמה זה 2 ועוד 5?',show:'2 + 5 =',o:['7','6','8']},
+ {t:'song',q:'איזה שיר גיא ואמא שרו?',o:['good','b1','b2']},
  {t:'letter',q:'איפה האות',L:'א'},
  {t:'sup',q:'איפה האות',L:'ב'},
  {t:'wood',q:'החזירו כל תמונה למקום שלה'},
+ {t:'mem',q:'מצאו זוגות: אות והתמונה שלה'},
  {t:'letter',q:'איפה האות',L:'ג'},
  {t:'sup',q:'איפה האות',L:'ד'},
  {t:'lines',q:'מתחו קו מכל אות לתמונה שלה'},
  {t:'pics',q:'איזו חיה לא פגשנו בסיפור?',o:[['elephant'],['snail'],['wagtail']]},
- {t:'pics',q:'מה גיא הרגיש כשלימד את החברים את האותיות?',o:[['f_proud','proud'],['f_scared','scared'],['f_sad','sad']],emo:1}
+ {t:'pics',q:'מה גיא הרגיש בסוף הסיפור?',o:[['f_proud','proudself'],['f_scared','scared'],['f_sad','sad']],emo:1}
 ];
 var END='אני רואה שקראתם היטב את הספר האותיות הסודיות של גיא. אלופים!';
 var $=function(id){return document.getElementById(id)};
@@ -130,7 +174,6 @@ function sayOne(t,done){HenVoice.url(t,'aud/'+key(t)+'.mp3',function(u){play(u,d
 function sayLetter(L,done){HenVoice.url(LN[L],'../play/assets/snd/letter-'+LF[L]+'.mp3',function(u){play(u,done)})}
 function sayQ(){var s=STAGES[cur];if(!s)return;var my=++token;if(s.L){sayOne(s.q,function(){if(my===token)sayLetter(s.L)})}else sayOne(s.q)}
 var started=false;
-window.addEventListener('click',function(e){if(started)return;var t=e.target.closest&&e.target.closest('#fs,#mute,#twkmute,[data-fsb],#wgfs2');if(t)return;started=true;ac();setTimeout(sayQ,250)},true);
 $('spk').onclick=function(){started=true;sayQ()};
 /* מהלך המשחק */
 var cur=0,lock=false;
@@ -138,9 +181,9 @@ function dots(){var h='';for(var i=0;i<STAGES.length;i++)h+='<i class="'+(i<cur?
 function title(s){qt.textContent=s.L?s.q+' '+s.L+'?':s.q}
 function next(){cur++;if(cur>=STAGES.length)return finish();show()}
 function show(){var s=STAGES[cur];lock=false;dots();title(s);stage.className='';stage.innerHTML='';
- ({pics:pics,sum:sum,letter:letter,sup:sup,wood:wood,lines:lines})[s.t](s);
- if(started)setTimeout(sayQ,cur===0?250:450)}
-function solved(){lock=true;good();confetti(26);setTimeout(next,1300)}
+ ({pics:pics,sum:sum,letter:letter,sup:sup,wood:wood,lines:lines,leaves:leaves,mem:mem,song:song})[s.t](s);
+ if(started)sayQ()}
+function solved(){lock=true;good();confetti(26);setTimeout(next,1000)}
 function mkCard(html,ok){var c=document.createElement('div');c.className='card';c.innerHTML=html;c.addEventListener('click',function(e){if(lock||c.classList.contains('no'))return;if(e.target.closest('.ib'))return;started=true;if(ok){c.classList.add('ok');solved()}else{bad();c.classList.add('no')}});return c}
 function pics(s){var g=document.createElement('div');g.className='opts n'+s.o.length;
  sh(s.o).forEach(function(o,i){var ok=o===s.o[0];var lb='';if(o[1]){lb='<div class="lb">'+EMO[o[1]]+'<button class="ib" type="button" aria-label="'+EMO[o[1]]+'">'+SPK+'</button></div>'}
@@ -187,6 +230,35 @@ function lines(s){stage.className='gest';var box=document.createElement('div');b
   function up(e){if(id!==e.pointerId)return;id=null;if(live){live.remove();live=null}var P=cardAt(e.clientX,e.clientY);if(P&&done.indexOf(P)<0){a.classList.remove('sel');sel=null;tryPair(L,P)}}
   a.addEventListener('pointerup',up);a.addEventListener('pointercancel',up)});
  Object.keys(pc).forEach(function(P){pc[P].addEventListener('click',function(){if(lock||!sel||done.indexOf(P)>=0)return;var L=sel;lc[L].classList.remove('sel');sel=null;tryPair(L,P)})})}
+/* עלי שלכת: לוחצים על העלים שנופלים ואוספים אותם (פתיחה קלה, כמו בבוקר הסתיו בספר) */
+function leaves(s){var box=document.createElement('div');box.className='lv';var row=document.createElement('div');row.className='lvrow';var got=0,live=true,K=['orange','red','yellow','brown'];
+ for(var i=0;i<s.n;i++){var sl=document.createElement('i');sl.style.setProperty('--m','url(img/leaf-'+K[i%4]+'.png)');row.appendChild(sl)}
+ box.appendChild(row);stage.appendChild(box);
+ function drop(){if(!live||cur>=STAGES.length||STAGES[cur]!==s)return;var R=box.getBoundingClientRect();if(!R.width){setTimeout(drop,300);return}
+  var l=document.createElement('img');l.className='leaf';l.src='img/leaf-'+K[rnd(0,3)]+'.png';l.alt='עלה';l.draggable=false;var sz=Math.max(64,Math.min(110,R.width/5));l.style.width=sz+'px';l.style.height=sz+'px';
+  var x0=rnd(5,Math.max(6,R.width-sz-5)),dur=rnd(5200,7400),hit=false;box.appendChild(l);
+  var an=l.animate([{transform:'translate('+x0+'px,-'+sz+'px) rotate(0deg)'},{transform:'translate('+(x0+rnd(-40,40))+'px,'+(R.height*.45)+'px) rotate('+rnd(-60,60)+'deg)'},{transform:'translate('+x0+'px,'+(R.height-row.offsetHeight-sz*.6)+'px) rotate('+rnd(-90,90)+'deg)'}],{duration:dur,easing:'linear',fill:'forwards'});
+  an.onfinish=function(){if(!hit){l.animate([{opacity:1},{opacity:0}],{duration:400}).onfinish=function(){l.remove()}}};
+  l.addEventListener('pointerdown',function(e){if(hit||!live)return;e.preventDefault();hit=true;started=true;ac();var lr=l.getBoundingClientRect();an.pause();var t=row.children[got];var tr=t.getBoundingClientRect();
+   good();l.style.transform='none';l.style.left=(lr.left-R.left)+'px';l.style.top=(lr.top-R.top)+'px';an.cancel();
+   l.animate([{left:(lr.left-R.left)+'px',top:(lr.top-R.top)+'px',width:lr.width+'px',height:lr.height+'px'},{left:(tr.left-R.left)+'px',top:(tr.top-R.top)+'px',width:tr.width+'px',height:tr.height+'px'}],{duration:450,easing:'ease-in',fill:'forwards'}).onfinish=function(){t.classList.add('on');l.remove()};
+   got++;if(got>=s.n){live=false;lock=true;setTimeout(function(){confetti(30)},400);setTimeout(next,1300)}});
+  setTimeout(drop,rnd(900,1400))}
+ setTimeout(drop,200);setTimeout(drop,900)}
+/* משחק זיכרון: 4 אותיות ו-4 תמונות, הופכים שני קלפים ומחפשים אות והתמונה שלה */
+function mem(s){var g=document.createElement('div');g.className='mem';var cards=[];
+ ['א','ב','ג','ד'].forEach(function(L){cards.push({L:L,h:'<div class="big">'+L+'</div>'});cards.push({L:L,h:'<img src="img/'+SUPI[L]+'.png" alt="'+SUPN[L]+'">'})});
+ var open=[],left=4,busy=false;
+ sh(cards).forEach(function(c){var d=document.createElement('div');d.className='mc';d.innerHTML='<div class="in"><div class="bk"></div><div class="fr">'+c.h+'</div></div>';d._L=c.L;
+  d.addEventListener('click',function(){if(busy||lock||d.classList.contains('up'))return;started=true;ac();click();d.classList.add('up');open.push(d);
+   if(open.length===2){busy=true;var a=open[0],b2=open[1];open=[];
+    if(a._L===b2._L){setTimeout(function(){good();a.classList.add('ok');b2.classList.add('ok');busy=false;left--;if(!left){lock=true;setTimeout(function(){confetti(30)},200);setTimeout(next,1400)}},450)}
+    else setTimeout(function(){bad();a.classList.remove('up');b2.classList.remove('up');busy=false},1100)}});g.appendChild(d)});
+ stage.appendChild(g)}
+/* איזה שיר: שלוש שורות, ליד כל אחת רמקול שמשמיע אותה */
+function song(s){var g=document.createElement('div');g.className='songs';
+ sh(s.o).forEach(function(k){var c=mkCard('<button class="ib" type="button" aria-label="השמעה">'+SPK+'</button><div class="st">'+SONGS[k]+'</div>',k==='good');c.querySelector('.ib').onclick=function(e){e.stopPropagation();started=true;token++;sayOne(SONGS[k])};g.appendChild(c)});
+ stage.appendChild(g)}
 addEventListener('resize',function(){if(stage._fit)setTimeout(stage._fit,60)});
 function finish(){lock=true;dots();cur=STAGES.length;qt.textContent='';endEl.classList.add('on');win();confetti(70);token++;setTimeout(function(){sayOne(END,function(){if(window.WGEnd)try{WGEnd()}catch(e){}})},900)}
 $('again').onclick=function(){endEl.classList.remove('on');cur=0;show()};
@@ -194,7 +266,13 @@ window.__guy={stages:STAGES,go:function(n){cur=n;endEl.classList.remove('on');sh
 /* מסך מלא */
 $('fs').onclick=function(){var d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);return}if(rq){try{var r=rq.call(d);if(r&&r.catch)r.catch(function(){window.open(location.href,'_blank')})}catch(x){window.open(location.href,'_blank')}}else if(window.self!==window.top)window.open(location.href,'_blank')};
 document.addEventListener('fullscreenchange',function(){if(stage._fit)setTimeout(stage._fit,150)});
-show();
+/* מסך פתיחה בהשראת הכריכה, ובלחיצה וילון נפתח והשאלה נשמעת מיד */
+[].concat(['book-cover.jpg','f_sad.png','f_happy.png','f_angry.png','f_proud.png','f_scared.png','autumn.png','summer.png','winter.png','spring.png','wagtail.png','penguin.png','chicken.png','corn.png','apple.png','carrot.png','popcorn.png','elephant.png','snail.png','s_plane.png','s_faucet.png','s_hero.png','s_scarecrow.png','leaf-orange.png','leaf-red.png','leaf-yellow.png','leaf-brown.png']).forEach(function(f){var i=new Image();i.src='img/'+f});
+var ov=$('ov');
+function begin(e){if(e){e.preventDefault();e.stopPropagation()}if(started&&ov.classList.contains('gone'))return;started=true;ac();click();ov.classList.add('gone');document.body.classList.add('opening');show();setTimeout(function(){document.body.classList.remove('opening');document.body.classList.add('opened')},1300)}
+ov.addEventListener('click',begin);
+window.__guy.begin=begin;
+dots();title(STAGES[0]);
 })();
 </script>
 <script src="../end-fs.js"></script>
