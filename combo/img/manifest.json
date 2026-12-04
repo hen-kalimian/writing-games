@@ -1,0 +1,167 @@
+{
+ "he": {
+  "src": "games/g4fs6/lay/s6_2.webp full layer",
+  "ok": true,
+  "note": "ה עם היפופוטם (הופ) | native 493x506"
+ },
+ "vav": {
+  "src": "games/g4fs6/img/s15.jpg crop (285, 410, 485, 760)",
+  "ok": true,
+  "note": "ו בצורת וופל | native 157x320"
+ },
+ "zayin": {
+  "src": "games/g4fs6/img/s24.jpg crop (250, 370, 575, 820)",
+  "ok": true,
+  "note": "ז כמקל עם יד של זקן | native 286x417"
+ },
+ "het": {
+  "src": "games/g4fs6/img/s33.jpg crop (185, 380, 620, 840)",
+  "ok": true,
+  "note": "ח כחדר עם דלת | native 382x423"
+ },
+ "tet": {
+  "src": "games/g4g75/lay/s4_2.webp x(0, 560)",
+  "ok": true,
+  "note": "ט כשפופרת טלפון | native 376x356"
+ },
+ "yod": {
+  "src": "games/g4g75/img/s15.jpg crop (250, 370, 475, 660)",
+  "ok": true,
+  "note": "י כתינוקת קטנה | native 200x262"
+ },
+ "kaf": {
+  "src": "games/g4g75/lay/s25_3.webp full layer",
+  "ok": true,
+  "note": "כ עם כפכף | native 650x508"
+ },
+ "lamed": {
+  "src": "games/g4g75/lay/s36_2.webp x(0, 600)",
+  "ok": true,
+  "note": "ל עם לשון | native 393x458"
+ },
+ "mem": {
+  "src": "games/g4gbm/img/s6.jpg crop (190, 345, 755, 830)",
+  "ok": true,
+  "note": "מ עם משולש | native 531x458"
+ },
+ "nun": {
+  "src": "games/g4gbm/lay/s16_2.webp full layer",
+  "ok": true,
+  "note": "נ כנחש עם אצבע (נו נו נו) | native 627x471"
+ },
+ "samekh": {
+  "src": "games/g4gbm/img/s29.jpg crop (672, 238, 1182, 768)",
+  "ok": true,
+  "note": "ס כסל | native 492x510"
+ },
+ "ayin": {
+  "src": "games/g4gbm/lay/s40_3.webp full layer",
+  "ok": true,
+  "note": "ע כעין | native 743x490"
+ },
+ "pe": {
+  "src": "games/g4fgk/lay/s4_1.webp x(300, 700)",
+  "ok": true,
+  "note": "פ בתוך פרח (ורד) | native 306x427"
+ },
+ "tsadi": {
+  "src": "games/g4fgk/lay/s12_1.webp x(0, 650)",
+  "ok": true,
+  "note": "צ כילד צועק | native 380x372"
+ },
+ "qof": {
+  "src": "games/g4fgk/img/s23.jpg crop (268, 178, 622, 790)",
+  "ok": true,
+  "note": "ק כעץ עם קוף | native 333x589"
+ },
+ "resh": {
+  "src": "games/g4fke/lay/s4_1.webp x(0, 560)",
+  "ok": true,
+  "note": "ר כרגל | native 476x424"
+ },
+ "shin": {
+  "src": "games/g4fke/lay/s12_1.webp x(0, 800)",
+  "ok": true,
+  "note": "ש כשיניים של ארנב | native 670x414"
+ },
+ "tav": {
+  "src": "games/g4fke/img/s23.jpg crop (335, 180, 790, 755)",
+  "ok": true,
+  "note": "ת כילדה מתכופפת (תרימי) | native 435x571"
+ },
+ "mem_s": {
+  "src": null,
+  "ok": false,
+  "note": "לא נמצא ציור תומך זיכרון (נבדקו g63tg, g24cq, g24cr, g4myj, g5pk2 ושאר משחקי האותיות): יש שם רק אותיות מקושטות/שחורות וקליפארט"
+ },
+ "kaf_s": {
+  "src": null,
+  "ok": false,
+  "note": "לא נמצא ציור תומך זיכרון (נבדקו g63tg, g24cq, g24cr, g4myj, g5pk2 ושאר משחקי האותיות): יש שם רק אותיות מקושטות/שחורות וקליפארט"
+ },
+ "nun_s": {
+  "src": null,
+  "ok": false,
+  "note": "לא נמצא ציור תומך זיכרון (נבדקו g63tg, g24cq, g24cr, g4myj, g5pk2 ושאר משחקי האותיות): יש שם רק אותיות מקושטות/שחורות וקליפארט"
+ },
+ "pe_s": {
+  "src": null,
+  "ok": false,
+  "note": "לא נמצא ציור תומך זיכרון (נבדקו g63tg, g24cq, g24cr, g4myj, g5pk2 ושאר משחקי האותיות): יש שם רק אותיות מקושטות/שחורות וקליפארט"
+ },
+ "tsadi_s": {
+  "src": null,
+  "ok": false,
+  "note": "לא נמצא ציור תומך זיכרון (נבדקו g63tg, g24cq, g24cr, g4myj, g5pk2 ושאר משחקי האותיות): יש שם רק אותיות מקושטות/שחורות וקליפארט"
+ },
+ "n0": {
+  "src": "play/assets/img/6cb113fb9392.jpg full",
+  "ok": true,
+  "note": "ספרה 0 | native 260x334"
+ },
+ "n1": {
+  "src": "play/assets/img/349de7e562e0.jpg full",
+  "ok": true,
+  "note": "ספרה 1 | native 136x360"
+ },
+ "n2": {
+  "src": "play/assets/img/98e3698605e0.jpg full",
+  "ok": true,
+  "note": "ספרה 2 | native 279x324"
+ },
+ "n3": {
+  "src": "play/assets/img/f53dd8e94a85.jpg full",
+  "ok": true,
+  "note": "ספרה 3 | native 234x341"
+ },
+ "n4": {
+  "src": "play/assets/img/5af1f720b965.jpg full",
+  "ok": true,
+  "note": "ספרה 4 | native 220x337"
+ },
+ "n5": {
+  "src": "play/assets/img/135f17186f1a.jpg full",
+  "ok": true,
+  "note": "ספרה 5 | native 219x436"
+ },
+ "n6": {
+  "src": "play/assets/img/d6f5918bca2f.jpg full",
+  "ok": true,
+  "note": "ספרה 6 | native 272x342"
+ },
+ "n7": {
+  "src": "play/assets/img/bc690d414d28.jpg full",
+  "ok": true,
+  "note": "ספרה 7 | native 335x353"
+ },
+ "n8": {
+  "src": "play/assets/img/89831f0b8836.jpg full",
+  "ok": true,
+  "note": "ספרה 8 | native 287x376"
+ },
+ "n9": {
+  "src": "play/assets/img/646c27684770.jpg full",
+  "ok": true,
+  "note": "ספרה 9 | native 221x373"
+ }
+}

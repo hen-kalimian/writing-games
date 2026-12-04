@@ -225,6 +225,7 @@ $('spk').onclick=function(){started=true;sayQ()};
 var cur=0,lock=false;
 function dots(){var h='';for(var i=0;i<STAGES.length;i++)h+='<i class="'+(i<cur?'on':i===cur?'now':'')+'"></i>';dotsEl.innerHTML=h}
 function title(s){qt.textContent=s.L?s.q+' '+s.L+'?':s.q}
+function nextOf(c){return function(){if(cur===c)next()}}
 function next(){cur++;if(cur>=STAGES.length)return finish();show()}
 /* חן 4.12.26: כפתור דלג לשאלה הבאה וחזרה לשאלה הקודמת */
 function jump(d){var n=cur+d;if(n<0)n=0;started=true;ac();click();token++;try{if(window.aud&&window.aud.pause)window.aud.pause()}catch(e){}if(n>=STAGES.length){finish();return}endEl.classList.remove('on');cur=n;show()}
@@ -233,7 +234,7 @@ function show(){var s=STAGES[cur];lock=false;dots();title(s);stage.className='';
  stage._fit=null;stage._route=null;
  ({pics:pics,sum:sum,letter:letter,sup:sup,wood:wood,lines:lines,leaves:leaves,mem:mem,song:song,maze:maze,curl:curl,round:roundMaze,hop:hop,name:nameWood})[s.t](s);
  if(started)sayQ()}
-function solved(wait){lock=true;good();confetti(26);var t0=Date.now(),my=cur;function go(){if(cur===my)setTimeout(next,Math.max(250,1000-(Date.now()-t0)))}if(wait)wait(go);else setTimeout(go,0)}
+function solved(wait){lock=true;good();confetti(26);var t0=Date.now(),my=cur;function go(){if(cur===my)setTimeout(nextOf(cur),Math.max(250,1000-(Date.now()-t0)))}if(wait)wait(go);else setTimeout(go,0)}
 /* כרטיס תשובה: בלחיצה שומעים את התשובה (say), ואם היא נכונה עוברים רק אחרי שהיא נגמרה */
 function mkCard(html,ok,say){var c=document.createElement('div');c.className='card';c.innerHTML=html;c.addEventListener('click',function(e){if(lock||c.classList.contains('no'))return;if(e.target.closest('.ib'))return;started=true;var my=++token;
  if(ok){c.classList.add('ok');solved(say?function(go){var d=false;function f(){if(!d){d=true;go()}}say(f);setTimeout(f,6000)}:null)}else{bad();c.classList.add('no');if(say)say()}});return c}
@@ -262,7 +263,7 @@ function wood(s){stage.className='gest';var w=document.createElement('div');w.cl
   p.addEventListener('pointermove',function(e){if(id!==e.pointerId)return;e.preventDefault();var R=stage.getBoundingClientRect();var nx=Math.max(-p.offsetWidth*.4,Math.min(R.width-p.offsetWidth*.6,ox+e.clientX-sx)),ny=Math.max(-p.offsetHeight*.4,Math.min(R.height-p.offsetHeight*.6,oy+e.clientY-sy));p.style.left=nx+'px';p.style.top=ny+'px';o.moved=true});
   function up(e){if(id!==e.pointerId)return;id=null;p.classList.remove('drag');var pr=p.getBoundingClientRect(),cx=pr.left+pr.width/2,cy=pr.top+pr.height/2;
    var hr=slots[o.l].getBoundingClientRect(),hx=hr.left+hr.width/2,hy=hr.top+hr.height/2;
-   if(Math.hypot(cx-hx,cy-hy)<Math.max(hr.width,hr.height)*.55){o.inside=true;p.classList.add('in','sink');place();left--;good();if(!left){lock=true;setTimeout(function(){confetti(30)},300);setTimeout(next,1600)}}
+   if(Math.hypot(cx-hx,cy-hy)<Math.max(hr.width,hr.height)*.55){o.inside=true;p.classList.add('in','sink');place();left--;good();if(!left){lock=true;setTimeout(function(){confetti(30)},300);setTimeout(nextOf(cur),1600)}}
    else{var hit=null;for(var k in slots){var r=slots[k].getBoundingClientRect();if(cx>r.left&&cx<r.right&&cy>r.top&&cy<r.bottom)hit=k}if(hit)bad()}}
   p.addEventListener('pointerup',up);p.addEventListener('pointercancel',up)})}
 /* מתיחת קו: מאות אל התמונה שלה, בגרירה או בשתי נגיעות */
@@ -277,7 +278,7 @@ function lines(s){stage.className='gest';var box=document.createElement('div');b
  function mk(c){var l=document.createElementNS('http://www.w3.org/2000/svg','path');l.setAttribute('fill','none');l.setAttribute('stroke',c);l.setAttribute('stroke-width','7');l.setAttribute('stroke-linecap','round');l.setAttribute('stroke-linejoin','round');svg.appendChild(l);return l}
  var done=[];function redraw(){done.forEach(function(o){o.el.setAttribute('d',dd(o.pts))})}
  stage._fit=redraw;
- function tryPair(L,P,a){if(L===P){var el=mk('#7FCFA5');done.push({L:L,el:el,pts:a});redraw();lc[L].classList.add('done');pc[P].classList.add('done');left--;token++;sayLetSup(L);if(!left){lock=true;good();setTimeout(function(){confetti(30)},200);setTimeout(next,2000)}else good()}else{bad();pc[P].classList.add('no');setTimeout(function(){pc[P].classList.remove('no')},420)}}
+ function tryPair(L,P,a){if(L===P){var el=mk('#7FCFA5');done.push({L:L,el:el,pts:a});redraw();lc[L].classList.add('done');pc[P].classList.add('done');left--;token++;sayLetSup(L);if(!left){lock=true;good();setTimeout(function(){confetti(30)},200);setTimeout(nextOf(cur),2000)}else good()}else{bad();pc[P].classList.add('no');setTimeout(function(){pc[P].classList.remove('no')},420)}}
  function cardAt(x,y){var els=document.elementsFromPoint(x,y);for(var i=0;i<els.length;i++){for(var k in pc)if(els[i]===pc[k]||(els[i].closest&&els[i].closest('.card')===pc[k]))return k}return null}
  var live=null;
  Object.keys(lc).forEach(function(L){var a=lc[L];
@@ -302,7 +303,7 @@ function leaves(s){var box=document.createElement('div');box.className='lv';var 
    good();l.style.transform='none';l.style.left=(lr.left-R.left)+'px';l.style.top=(lr.top-R.top)+'px';an.cancel();
    l.animate([{left:(lr.left-R.left)+'px',top:(lr.top-R.top)+'px',width:lr.width+'px',height:lr.height+'px'},{left:(tr.left-R.left)+'px',top:(tr.top-R.top)+'px',width:tr.width+'px',height:tr.height+'px'}],{duration:450,easing:'ease-in',fill:'forwards'}).onfinish=function(){t.classList.add('on');l.remove()};
    got++;(function(n){var w=HenVoice.numberName(n);HenVoice.number(n,'aud/'+key(w)+'.mp3',function(u){play(u)})})(got);/* חן, 4.12.26: בכל איסוף עלה שומעים אותה סופרת 1, 2, 3... */
-   if(got>=s.n){live=false;lock=true;setTimeout(function(){confetti(30)},400);setTimeout(next,1700)}});
+   if(got>=s.n){live=false;lock=true;setTimeout(function(){confetti(30)},400);setTimeout(nextOf(cur),1700)}});
   if(!pre)setTimeout(drop,rnd(900,1400))}
  /*חן 4.12.26: "שמהרגע הראשון יופיעו על המסך אבל לא תהיה אפשרות לחיצה עד סוף ההוראה" (הנעילה חוסמת את הלחיצה)*/
  (function st(){if(cur>=STAGES.length||STAGES[cur]!==s)return;var R=box.getBoundingClientRect();if(!R.width){setTimeout(st,80);return}drop(.15);drop(.4);drop(.62);drop();setTimeout(drop,700)})()}
@@ -313,7 +314,7 @@ function mem(s){var g=document.createElement('div');g.className='mem';var cards=
  sh(cards).forEach(function(c){var d=document.createElement('div');d.className='mc';d.innerHTML='<div class="in"><div class="bk"></div><div class="fr">'+c.h+'</div></div>';d._L=c.L;d._sp=c.sp;
   d.addEventListener('click',function(){if(busy||lock||d.classList.contains('up'))return;started=true;ac();click();d.classList.add('up');open.push(d);token++;if(d._sp===1)sayLetter(d._L);else sayLetSup(d._L);
    if(open.length===2){busy=true;var a=open[0],b2=open[1];open=[];
-    if(a._L===b2._L){setTimeout(function(){good();a.classList.add('ok');b2.classList.add('ok');busy=false;left--;if(!left){lock=true;setTimeout(function(){confetti(30)},200);setTimeout(next,1400)}},450)}
+    if(a._L===b2._L){setTimeout(function(){good();a.classList.add('ok');b2.classList.add('ok');busy=false;left--;if(!left){lock=true;setTimeout(function(){confetti(30)},200);setTimeout(nextOf(cur),1400)}},450)}
     else setTimeout(function(){bad();a.classList.remove('up');b2.classList.remove('up');busy=false},1100)}});g.appendChild(d)});
  stage.appendChild(g)}
 /* איזה שיר: שלוש שורות, ליד כל אחת רמקול שמשמיע אותה */
@@ -337,7 +338,7 @@ function follow(svg,fn,down){var id=null;
  svg.addEventListener('pointerdown',function(e){if(lock)return;e.preventDefault();started=true;ac();var p=svgPt(svg,e);if(!p)return;if(down&&!down(p))return;id=e.pointerId;try{svg.setPointerCapture(id)}catch(x){}fn(p)});
  svg.addEventListener('pointermove',function(e){if(id!==e.pointerId||lock)return;e.preventDefault();var p=svgPt(svg,e);if(p)fn(p)});
  function up(e){if(id===e.pointerId){id=null;try{svg.releasePointerCapture(e.pointerId)}catch(x){}}}svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
-function reach(L,g,gl){lock=true;good();if(gl)gl.classList.add('win');setTimeout(function(){if(g)g.classList.add('home')},250);setTimeout(function(){confetti(34)},250);setTimeout(function(){token++;sayLetSup(L)},400);setTimeout(next,2600)}
+function reach(L,g,gl){if((g&&!g.isConnected)||(gl&&!gl.isConnected))return;lock=true;good();if(gl)gl.classList.add('win');setTimeout(function(){if(g)g.classList.add('home')},250);setTimeout(function(){confetti(34)},250);setTimeout(function(){token++;sayLetSup(L)},400);setTimeout(nextOf(cur),2600)}
 /* רשת נקודות: edges = [{a:מזהה תא, b:מזהה תא, pts:[[x,y]...]}] */
 function dense(edges,step){var N=[],key={};step=step||5;
  function node(id,x,y){if(id!=null&&key[id]!=null)return key[id];var i=N.length;N.push({x:x,y:y,nb:[],c:id==null?null:id});if(id!=null)key[id]=i;return i}
@@ -446,7 +447,7 @@ function hop(s){var R=stage.getBoundingClientRect(),port=R.height>R.width*1.1,C=
  function tileAt(x,y){var els=document.elementsFromPoint(x,y);for(var i=0;i<els.length;i++){var t=els[i].closest&&els[i].closest('.ht');if(t&&box.contains(t))return t}return null}
  function step(){pos++;var t=tiles[K(path[pos][0],path[pos][1])];if(pos<last)t.classList.add('vis');place();g.classList.remove('jump');void g.offsetWidth;g.classList.add('jump');click();if(pos===last)finale()}
  /* חן 4.12.26: "בסוף שיראו את הילד עובר במסלול שסיימנו" */
- function finale(){lock=true;busy=true;setTimeout(function(){pos=0;place();var k=0;(function walk(){if(k>=last){var gi=tiles[K(path[last][0],path[last][1])].querySelector('img');if(gi)gi.classList.add('gl','win');setTimeout(function(){g.style.opacity='0'},250);reach(s.G,null,null);return}
+ function finale(){lock=true;busy=true;setTimeout(function(){pos=0;place();var k=0;(function walk(){if(!g.isConnected)return;if(k>=last){var gi=tiles[K(path[last][0],path[last][1])].querySelector('img');if(gi)gi.classList.add('gl','win');setTimeout(function(){g.style.opacity='0'},250);reach(s.G,null,null);return}
    k++;pos=k;var t=tiles[K(path[k][0],path[k][1])];t.classList.remove('vis');void t.offsetWidth;t.classList.add('vis');place();g.classList.remove('jump');void g.offsetWidth;g.classList.add('jump');setTimeout(walk,340)})()},500)}
  function touch(t,tap){if(!t||busy||lock)return;if(t===lastT&&!tap)return;lastT=t;var i=t._i;
   if(i==null){bad();t.classList.remove('no');void t.offsetWidth;t.classList.add('no');return}
@@ -476,7 +477,7 @@ function nameWood(s){stage.className='gest';var w=document.createElement('div');
   p.addEventListener('pointermove',function(e){if(id!==e.pointerId)return;e.preventDefault();var R=stage.getBoundingClientRect();var nx=Math.max(-p.offsetWidth*.4,Math.min(R.width-p.offsetWidth*.6,ox+e.clientX-sx)),ny=Math.max(-p.offsetHeight*.4,Math.min(R.height-p.offsetHeight*.6,oy+e.clientY-sy));p.style.left=nx+'px';p.style.top=ny+'px';o.moved=true});
   function up(e){if(id!==e.pointerId)return;id=null;p.classList.remove('drag');var pr=p.getBoundingClientRect(),cx=pr.left+pr.width/2,cy=pr.top+pr.height/2;
    var hr=slots[o.l].getBoundingClientRect(),hx=hr.left+hr.width/2,hy=hr.top+hr.height/2;
-   if(Math.hypot(cx-hx,cy-hy)<Math.max(hr.width,hr.height)*.55){o.inside=true;p.classList.add('in','sink');place();left--;good();if(!left){lock=true;setTimeout(function(){confetti(30)},300);setTimeout(next,1700)}}
+   if(Math.hypot(cx-hx,cy-hy)<Math.max(hr.width,hr.height)*.55){o.inside=true;p.classList.add('in','sink');place();left--;good();if(!left){lock=true;setTimeout(function(){confetti(30)},300);setTimeout(nextOf(cur),1700)}}
    else{var hit=null;for(var k in slots){var r=slots[k].getBoundingClientRect();if(cx>r.left&&cx<r.right&&cy>r.top&&cy<r.bottom)hit=k}if(hit)bad()}}
   p.addEventListener('pointerup',up);p.addEventListener('pointercancel',up)})}
 addEventListener('resize',function(){if(stage._fit)setTimeout(stage._fit,60)});
