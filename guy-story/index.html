@@ -417,17 +417,19 @@ function roundMaze(s){stage.className='gest';var S=10,NR=3,RC=100,W=76,OUT=RC+NR
 /* קו מעוגל ארוך אל האות ב (חן 4.12.26: "צורה אמורפית עם קו מעוגל אחד ארוך"): קו אחד רך עם פיתולים גדולים, גיא הולך עליו עם האצבע */
 function curl(s){stage.className='gest';var R=stage.getBoundingClientRect(),port=R.height>R.width*1.1;
  /* חן 4.12.26: "קצת פיתולים וסלסולים, לא מסובך ולא סיבובים קטנים, שהמוטוריקה העדינה לא תהווה מכשול": גל אחד רחב ורך, שני פיתולים */
- var VW=port?1000:1600,VH=port?1500:900,sg=rnd(0,1)?1:-1,pts=[];
- for(var k=0;k<=160;k++){var t=k/160,w=sg*Math.sin(t*Math.PI*2);pts.push(port?[f1(VW/2+260*w),f1(150+t*(VH-430))]:[f1(VW-150-t*(VW-460)),f1(VH/2-50+220*w)])}
- var e=pts[pts.length-1],pv=pts[pts.length-8],dl=Math.hypot(e[0]-pv[0],e[1]-pv[1])||1,gx=Math.max(110,Math.min(VW-110,e[0]+(e[0]-pv[0])/dl*120)),gy=Math.min(VH-100,e[1]+(e[1]-pv[1])/dl*60);
+ var VW=port?1000:1600,VH=port?1500:900,sg=rnd(0,1)?1:-1,pts=[],HD=typeof CURLS!=='undefined',gx,gy;
+ /* חן 5.12.26 (במשחק המשולב, לפי הציור שלה): קו אחד ארוך שמסתלסל ונחצה בעצמו 5-7 פעמים בלולאות גדולות. 12 קווים שנבדקו בעין (curl_paths.js), נבחר אחד באקראי ולפעמים במראה */
+ if(HD){var A=CURLS[port?'p':'l'],c=A[rnd(0,A.length-1)],mr=rnd(0,1);for(var k=0;k<c.p.length;k+=2){var x=c.p[k],y=c.p[k+1];pts.push(port?[mr?VW-x:x,y]:[x,mr?VH-y:y])}gx=port&&mr?VW-c.g[0]:c.g[0];gy=!port&&mr?VH-c.g[1]:c.g[1]}
+ else{for(var k=0;k<=160;k++){var t=k/160,w=sg*Math.sin(t*Math.PI*2);pts.push(port?[f1(VW/2+260*w),f1(150+t*(VH-430))]:[f1(VW-150-t*(VW-460)),f1(VH/2-50+220*w)])}
+ var e=pts[pts.length-1],pv=pts[pts.length-8],dl=Math.hypot(e[0]-pv[0],e[1]-pv[1])||1;gx=Math.max(110,Math.min(VW-110,e[0]+(e[0]-pv[0])/dl*120));gy=Math.min(VH-100,e[1]+(e[1]-pv[1])/dl*60)}
  var svg=mkSvg(0,0,VW,VH);
  function pd(a){return a.map(function(p,i){return (i?'L':'M')+p[0]+' '+p[1]}).join('')}
  var d=pd(pts);
- E('path',{d:d,fill:'none',stroke:'#FBC5D6','stroke-width':92,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
- E('path',{d:d,fill:'none',stroke:'#FFF6F9','stroke-width':74,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
- E('path',{d:d,fill:'none',stroke:'#F7A9BF','stroke-width':7,'stroke-dasharray':'1 18','stroke-linecap':'round'},svg);
- var tr=E('path',{fill:'none',stroke:'#EF406E','stroke-width':20,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
- var gl=goalImg(svg,s.G,gx,gy,210),g=tokG(svg,50);
+ E('path',{d:d,fill:'none',stroke:'#FBC5D6','stroke-width':HD?58:92,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+ E('path',{d:d,fill:'none',stroke:'#FFF6F9','stroke-width':HD?44:74,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+ E('path',{d:d,fill:'none',stroke:'#F7A9BF','stroke-width':HD?6:7,'stroke-dasharray':HD?'1 14':'1 18','stroke-linecap':'round'},svg);
+ var tr=E('path',{fill:'none',stroke:'#EF406E','stroke-width':HD?15:20,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
+ var gl=goalImg(svg,s.G,gx,gy,HD?200:210),g=tokG(svg,HD?42:50);
  var D=dense([{a:'S',b:'E',pts:pts}],4);
  /* נקודות ציון לאורך הקו בשביל צליל קטן תוך כדי הליכה */
  D.N.forEach(function(n,i){if(n.c==null&&i%40===0)n.c='m'+i});
