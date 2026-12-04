@@ -149,6 +149,15 @@ body.opened .cur{display:none}
 .htok{transition:left .32s ease-in-out,top .32s ease-in-out}
 .leaf{touch-action:none}
 .ovh{display:flex;gap:clamp(6px,2vw,16px);align-items:center;justify-content:center;flex-wrap:nowrap;max-width:92vw;margin-bottom:56px}
+/* חן 4.12.26: ב-Rubik הזנב של ך ן ץ קצר מאוד, וילד רואה ר ו צ. בסופיות האותיות בגופן הכותרות של האתר (Open Sans Extra Bold) עם זנב ברור */
+@font-face{font-family:'HenFin';font-weight:100 900;font-display:block;src:url('../combo/fonts/HenHeading.woff2') format('woff2')}
+.fin #qt,.fin .ovt,.fin .end p{font-family:'HenFin',Rubik,sans-serif}
+.fin .ht b{font-family:'HenFin',Rubik,sans-serif;font-size:calc(var(--s) * .44)}
+.fin .lines .card{container-type:size}
+.fin .lines .card .big{font-family:'HenFin',Rubik,sans-serif;font-size:min(64cqh,42cqw);flex:none}
+/* קו מנוקד על השורה, כמו בקלפי האותיות שלך: הזנב של הסופית יורד מתחתיו */
+.fin .ht b,.fin .lines .card .big{position:relative;display:inline-block;line-height:1;transform:translateY(-18%)}
+.fin .ht b::after,.fin .lines .card .big::after{content:'';position:absolute;top:.89em;left:-.32em;right:-.32em;border-top:max(2px,.045em) dotted rgba(184,35,107,.55)}
 .ovh img{height:clamp(70px,20vh,150px);min-width:0;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(184,35,107,.18))}
 </style>
 </head><body>
@@ -181,7 +190,7 @@ var SUPN={'א':'אווירון','ב':'ברז','ג':'גיבור','ד':'דחליל
 /* השלבים, לפי סדר הסיפור */
 /* משחק משולב (חן 4.12.26): הקבוצה נקבעת בכתובת ?s= */
 var GROUPS={abgd:'אבגד',g4fs6:'הוזח',g4g75:'טיכל',g4gbm:'מנסע',g4fgk:'פצק',g4fke:'רשת',
- g4mgh:'01789',g4une:'23456',g5q0s:'234',g5q8b:'56',g5q8c:'01',g5q8f:'789'};
+ finals:'ךםןףץ',g4mgh:'01789',g4une:'23456',g5q0s:'234',g5q8b:'56',g5q8c:'01',g5q8f:'789'};
 var GK=(new URLSearchParams(location.search).get('s')||'abgd');if(!GROUPS[GK])GK='abgd';
 var ALL=GROUPS[GK].split(''),NUMS=/^\d$/.test(ALL[0]);
 var HELP={'א':'img/s_plane.png','ב':'img/s_faucet.png','ג':'img/s_hero.png','ד':'img/s_scarecrow.png',
@@ -193,7 +202,7 @@ function stagesFor(){var it=sh(ALL),T=['maze','round','curl','hop'],Q={maze:'ע�
  var nM=Math.max(it.length,4),t0=rnd(0,3),M=[];for(var i=0;i<nM;i++){var t=T[(t0+i)%4],g=it[i%it.length];M.push({t:t,q:Q[t],G:g,L:g})}
  var LN2={t:'lines',q:NUMS?'מתחו קו מכל מספר לתמונה שלו':'מתחו קו מכל אות לתמונה שלה',items:ALL.slice()},WD={t:'wood',q:'החזירו כל תמונה למקום שלה',items:ALL.slice()};
  return [M[0],LN2,M[1],M[2],WD].concat(M.slice(3))}
-var STAGES=stagesFor();
+var STAGES=stagesFor();if(GK==='finals')document.body.classList.add('fin');
 document.getElementById('ovt').textContent=TTL;document.getElementById('endp').textContent='תרגלתם את '+TTL;
 ALL.forEach(function(x){var im=document.createElement('img');im.src=SUPI[x];im.alt=SUPN[x];im.style.maxWidth='calc((92vw - '+(ALL.length*14)+'px) / '+ALL.length+')';document.getElementById('ovh').appendChild(im)});
 window.__combo={SUPN:SUPN,SUPI:SUPI,ALL:ALL};
