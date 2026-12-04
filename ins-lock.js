@@ -11,14 +11,17 @@
   var L = location, q = L.search;
   if (window.WG_INS_LOCK === false || /[?&](noinslock|nogate)\b/.test(q) || /\/(mapping|progress|studio|review|prompter|voice-test|lectures|letter-videos|vid|reviews)\//.test(L.pathname)) { window.WGInsLock = { locked: function () { return false } }; return }
   var GAP = 250, CAP = 20000;
-  var firstTap = 0, lastTap = 0, lastUp = 0, pressing = false, firstAudioSeen = false, act = [], blockedSeq = 0;
+  var firstTap = 0, lastTap = 0, lastUp = 0, lastMove = 0, pressing = false, firstAudioSeen = false, act = [], blockedSeq = 0;
   function now() { return Date.now() }
   function isInstr() {
     if (window.WG_INS_LOCK === false) return false;
     if (!firstTap) return true; /* קול לפני כל נגיעה (נדיר) */
     if (!firstAudioSeen) { firstAudioSeen = true; return true }
-    if (pressing && now() - lastTap < 15000) return false; /* האצבע על המסך (ציור, גרירה): הקול הוא תגובה לילד */
-    return now() - Math.max(lastTap, lastUp) > GAP;
+    /* __HOLDFIX (חן, 4.12.26: "כבר ביקשתי, בדוק למה זה לא היה ככה"): אצבע שנשארה על המסך אחרי מבוך או פאזל
+       נחשבה "ציור", והשאלה הבאה לא ננעלה. עכשיו רק אצבע שזזה ממש עכשיו (עד 1.5 שניות) נחשבת תגובה לילד */
+    var act0 = Math.max(lastTap, lastMove);
+    if (pressing && now() - act0 < 1500) return false;
+    return now() - Math.max(act0, lastUp) > GAP;
   }
   function track(o) { act.push(o); upd() }
   function alive(o) {
@@ -72,6 +75,8 @@
     if ((e.type === 'pointerup' || e.type === 'pointercancel' || e.type === 'touchend') && !blockedSeq) { pressing = false; lastUp = now() }
     if (blockedSeq && now() - blockedSeq < 1500) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); if (e.type === 'click') blockedSeq = 0 }
   }
+  function mv(e) { if (e.isTrusted && pressing) lastMove = now() }
+  ['pointermove', 'touchmove'].forEach(function (n) { window.addEventListener(n, mv, { capture: true, passive: true }) });
   ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { window.addEventListener(n, down, { capture: true, passive: false }) });
   ['pointerup', 'pointercancel', 'mouseup', 'touchend', 'click'].forEach(function (n) { window.addEventListener(n, after, { capture: true, passive: false }) });
   var st = document.createElement('style'); st.textContent = 'html.wg-ins-locked,html.wg-ins-locked *{cursor:progress!important}';
