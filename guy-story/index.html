@@ -405,12 +405,9 @@ function roundMaze(s){stage.className='gest';var S=10,NR=3,RC=100,W=76,OUT=RC+NR
  var D=dense(ed);glider({svg:svg,L:s.G,g:g,gl:gl,tr:tr,N:D.N,start:D.key[K(NR-1,0)],goal:D.key.C,grab:W*.9})}
 /* קו מעוגל ארוך אל האות ב (חן 4.12.26: "צורה אמורפית עם קו מעוגל אחד ארוך"): קו אחד רך עם פיתולים גדולים, גיא הולך עליו עם האצבע */
 function curl(s){stage.className='gest';var R=stage.getBoundingClientRect(),port=R.height>R.width*1.1;
- var VW=port?1000:1600,VH=port?1500:900,rows=port?[150,450,750,1050,1330]:[170,450,730],X0=port?150:160,X1=VW-X0,ctl=[];
- rows.forEach(function(y,i){var a=i%2?X0:X1,b=i%2?X1:X0;if(i===0)ctl.push([a,y]);ctl.push([(a+b)/2+rnd(-60,60),y+(i%2?-1:1)*(port?rnd(40,90):rnd(15,45))]);if(i<rows.length-1){ctl.push([b+(i%2?40:-40),y+rnd(20,40)]);ctl.push([b,(y+rows[i+1])/2])}else ctl.push([b+(i%2?-60:60),y])});
- /* קטמול-רום: קו רך שעובר בכל נקודות הבקרה */
- var pts=[];for(var i=0;i<ctl.length-1;i++){var p0=ctl[Math.max(0,i-1)],p1=ctl[i],p2=ctl[i+1],p3=ctl[Math.min(ctl.length-1,i+2)];
-  for(var j=0;j<24;j++){var t=j/24,t2=t*t,t3=t2*t;pts.push([f1(.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3)),f1(.5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3))])}}
- pts.push(ctl[ctl.length-1]);
+ /* חן 4.12.26: "קצת פיתולים וסלסולים, לא מסובך ולא סיבובים קטנים, שהמוטוריקה העדינה לא תהווה מכשול": גל אחד רחב ורך, שני פיתולים */
+ var VW=port?1000:1600,VH=port?1500:900,sg=rnd(0,1)?1:-1,pts=[];
+ for(var k=0;k<=160;k++){var t=k/160,w=sg*Math.sin(t*Math.PI*2);pts.push(port?[f1(VW/2+260*w),f1(150+t*(VH-430))]:[f1(VW-150-t*(VW-460)),f1(VH/2-50+220*w)])}
  var e=pts[pts.length-1],pv=pts[pts.length-8],dl=Math.hypot(e[0]-pv[0],e[1]-pv[1])||1,gx=Math.max(110,Math.min(VW-110,e[0]+(e[0]-pv[0])/dl*120)),gy=Math.min(VH-100,e[1]+(e[1]-pv[1])/dl*60);
  var svg=mkSvg(0,0,VW,VH);
  function pd(a){return a.map(function(p,i){return (i?'L':'M')+p[0]+' '+p[1]}).join('')}
