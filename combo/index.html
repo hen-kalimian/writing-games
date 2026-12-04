@@ -371,10 +371,19 @@ function glider(o){var N=o.N,st=[o.start],lastC=N[o.start].c,grabR=o.grab;
  draw()}
 var DIR4=[[1,0],[-1,0],[0,1],[0,-1]];
 /* מבוך מרובע אל האות א */
+/* בוחר מבוך קשה מספיק: דרך ארוכה מההתחלה אל האות, ולפחות 3 צמתים לאורכה עם הסתעפות לדרך ללא מוצא */
+function mazePick(gen,s0,g0,n){var best=null,bs=-1;for(var t=0;t<60;t++){var op=gen(),adj={};for(var k in op){var ab=k.split('|');(adj[ab[0]]=adj[ab[0]]||[]).push(ab[1])}
+ var pr={},q=[s0];pr[s0]=s0;while(q.length){var u=q.shift();if(u===g0)break;(adj[u]||[]).forEach(function(v){if(!(v in pr)){pr[v]=u;q.push(v)}})}
+ if(!(g0 in pr))continue;var L=0,J=0,u=g0;while(u!==s0){if((adj[u]||[]).length>=3)J++;u=pr[u];L++}if((adj[s0]||[]).length>=2)J++;
+ var sc=L+4*J;if(J>=3&&L>=n*.45)sc+=100;if(sc>bs){bs=sc;best=op}}return best}
 function maze(s){stage.className='gest';var R=stage.getBoundingClientRect(),port=R.height>R.width*1.1,C=port?5:7,N=port?7:5,U=100;
- function K(c,r){return c+','+r}var op={},seen={},st=[[C-1,0]];seen[K(C-1,0)]=1;
+ function K(c,r){return c+','+r}
+ /* חן 5.12.26: 'במבוך של ת אין איך להתבלבל, המסלול מוביל ישירות'. מגרילים כמה מבוכים ובוחרים מבוך עם דרך ארוכה ועם כמה צמתים לאורכה, שבהם צריך לבחור כיוון */
+ function gen(){var op={},seen={},st=[[C-1,0]];seen[K(C-1,0)]=1;
  while(st.length){var cu=st[st.length-1],nb=[];DIR4.forEach(function(d){var c=cu[0]+d[0],r=cu[1]+d[1];if(c>=0&&c<C&&r>=0&&r<N&&!seen[K(c,r)])nb.push([c,r])});
   if(!nb.length){st.pop();continue}var n=nb[rnd(0,nb.length-1)],a=K(cu[0],cu[1]),b=K(n[0],n[1]);seen[b]=1;op[a+'|'+b]=op[b+'|'+a]=1;st.push(n)}
+  return op}
+ var op=mazePick(gen,K(C-1,0),K(0,N-1),C*N);
  var svg=mkSvg(-16,-16,C*U+32,N*U+32);
  E('rect',{x:-8,y:-8,width:C*U+16,height:N*U+16,rx:24,fill:'#FFF6F9'},svg);
  E('rect',{x:8,y:(N-1)*U+8,width:U-16,height:U-16,rx:16,fill:'#E3F5EC'},svg);
@@ -390,11 +399,13 @@ function maze(s){stage.className='gest';var R=stage.getBoundingClientRect(),port
 /* מבוך עגול אל האות ג: הגיבור מחכה במרכז */
 function roundMaze(s){stage.className='gest';var S=10,NR=3,RC=100,W=76,OUT=RC+NR*W,A=360/S;
  function K(r,q){return r+','+q}function P(rad,deg){var a=deg*Math.PI/180;return [f1(rad*Math.cos(a)),f1(rad*Math.sin(a))]}
- var op={},seen={},dep={},st=[[NR-1,0]];seen[K(NR-1,0)]=1;dep[K(NR-1,0)]=0;
+ /* חן 5.12.26: גם במבוך העגול בוחרים מבוך עם דרך ארוכה וצמתים */
+ function gen(){var op={},seen={},dep={},st=[[NR-1,0]];seen[K(NR-1,0)]=1;dep[K(NR-1,0)]=0;
  while(st.length){var cu=st[st.length-1],ck=K(cu[0],cu[1]),nb=[];[[0,1],[0,-1],[1,0],[-1,0]].forEach(function(d){var r=cu[0]+d[0],q=((cu[1]+d[1])%S+S)%S;if(r>=0&&r<NR&&!seen[K(r,q)])nb.push([r,q])});
   if(!nb.length){st.pop();continue}var n=nb[rnd(0,nb.length-1)],nk=K(n[0],n[1]);seen[nk]=1;dep[nk]=dep[ck]+1;op[ck+'|'+nk]=op[nk+'|'+ck]=1;st.push(n)}
  var ex=0,best=-1;for(var q=0;q<S;q++)if(dep[K(0,q)]>best){best=dep[K(0,q)];ex=q}
- op[K(0,ex)+'|C']=op['C|'+K(0,ex)]=1;
+ op[K(0,ex)+'|C']=op['C|'+K(0,ex)]=1;return op}
+ var op=mazePick(gen,K(NR-1,0),'C',NR*S);
  var M=OUT+40,svg=mkSvg(-M,-M,2*M,2*M);
  E('circle',{r:OUT+10,fill:'#FFF6F9'},svg);E('circle',{r:RC-6,fill:'#E3F5EC'},svg);
  var tr=E('path',{fill:'none',stroke:'#FBC5D6','stroke-width':34,'stroke-linecap':'round','stroke-linejoin':'round'},svg);
