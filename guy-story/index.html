@@ -160,7 +160,7 @@ var SPK='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-
 /* הקראות: טקסט כפי שמופיע באולפן, וקובץ קול ממוחשב זמני עד שחן מקליטה */
 function key(t){t=String(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
 var LN={'א':'אָלֶף','ב':'בֵּית','ג':'גִּימֶל','ד':'דָּלֶת'},LF={'א':'alef','ב':'bet','ג':'gimel','ד':'dalet'};
-var EMO={happy:'שמח',shy:'מתבייש',sadlow:'עצוב ומדוכדך',angry:'כועס',proud:'גאה',proudself:'גאה בעצמו',scared:'מפחד',sad:'עצוב',autumn:'סתיו',summer:'קיץ',winter:'חורף',spring:'אביב'};
+var EMO={happy:'הוא שמח',shy:'הוא התבייש',sadlow:'הוא היה עצוב ומדוכדך',angry:'הוא כעס',proud:'הוא היה גאה',proudself:'הוא היה גאה בעצמו',scared:'הוא פחד',sad:'הוא היה עצוב',autumn:'סתיו',summer:'קיץ',winter:'חורף',spring:'אביב'};
 var SONGS={good:'מנסים, מנסים, ולא מוותרים, ובסוף אולי אפילו מצליחים!',b1:'יונתן הקטן רץ בבוקר אל הגן',b2:'אני פורים, שמח ומבדח'};
 var SUPI={'א':'s_plane','ב':'s_faucet','ג':'s_hero','ד':'s_scarecrow'};
 var SUPN={'א':'אווירון','ב':'ברז','ג':'גיבור','ד':'דחליל'};
@@ -278,7 +278,8 @@ function leaves(s){var box=document.createElement('div');box.className='lv';var 
   l.addEventListener('pointerdown',function(e){if(hit||!live)return;e.preventDefault();hit=true;started=true;ac();var lr=l.getBoundingClientRect();an.pause();var t=row.children[got];var tr=t.getBoundingClientRect();var ins=Math.min(tr.width,tr.height)*.14;tr={left:tr.left+ins,top:tr.top+ins,width:tr.width-2*ins,height:tr.height-2*ins};
    good();l.style.transform='none';l.style.left=(lr.left-R.left)+'px';l.style.top=(lr.top-R.top)+'px';an.cancel();
    l.animate([{left:(lr.left-R.left)+'px',top:(lr.top-R.top)+'px',width:lr.width+'px',height:lr.height+'px'},{left:(tr.left-R.left)+'px',top:(tr.top-R.top)+'px',width:tr.width+'px',height:tr.height+'px'}],{duration:450,easing:'ease-in',fill:'forwards'}).onfinish=function(){t.classList.add('on');l.remove()};
-   got++;if(got>=s.n){live=false;lock=true;setTimeout(function(){confetti(30)},400);setTimeout(next,1300)}});
+   got++;(function(n){var w=HenVoice.numberName(n);HenVoice.number(n,'aud/'+key(w)+'.mp3',function(u){play(u)})})(got);/* חן, 4.12.26: בכל איסוף עלה שומעים אותה סופרת 1, 2, 3... */
+   if(got>=s.n){live=false;lock=true;setTimeout(function(){confetti(30)},400);setTimeout(next,1700)}});
   setTimeout(drop,rnd(900,1400))}
  /*חן 3.12.26: העלים מתחילים לנשור רק אחרי שההוראה נגמרה*/var t0=Date.now();(function st(){if(cur>=STAGES.length||STAGES[cur]!==s)return;if(Date.now()-t0<700||(window.WGInsLock&&WGInsLock.locked())){setTimeout(st,150);return}drop();setTimeout(drop,700)})()}
 /* משחק זיכרון: 4 אותיות ו-4 תמונות, הופכים שני קלפים ומחפשים אות והתמונה שלה */
