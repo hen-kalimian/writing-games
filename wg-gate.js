@@ -47,14 +47,14 @@
     'button,a.b{font:800 19px Rubik,Arial;color:#fff;background:#EF406E;border:0;border-radius:99px;padding:12px 30px;box-shadow:0 4px 0 #D14175;cursor:pointer;text-decoration:none;display:inline-block}' +
     'a.b.alt{background:#fff;color:#D14175;border:3px solid #F8B9B6;box-shadow:none;margin-top:12px}#msg{margin-top:14px;font-size:16px;color:#B8236B;min-height:22px}</style>';
   var bodyHtml = '' +
-    '<div class="w"><div class="c"><h1>' + (/\/mapping\//.test(location.pathname) ? 'כלי המיפוי זמין' : 'המשחק הזה זמין') + ' למשתתפים בתוכנית</h1><p id="t">' + (/\/mapping\//.test(location.pathname) ? 'כדי להיכנס' : 'כדי לשחק') + ', התחברי לאתר עם המשתמש של התוכנית. מי שיש לה מנוי פעיל נכנסת מיד.</p>' +
+    '<div class="w"><div class="c"><h1>' + (/\/mapping\//.test(location.pathname) ? 'כלי המיפוי זמין' : 'המשחק הזה זמין') + ' למשתתפים בתוכנית</h1><p id="t">' + (/\/mapping\//.test(location.pathname) ? 'כדי להיכנס' : 'כדי לשחק') + ', התחברו לאתר עם המשתמש של התוכנית. מי שיש לו מנוי פעיל נכנס מיד.</p>' +
     '<button id="go" type="button">התחברות לתוכנית</button><div id="msg"></div><div><a class="b alt" href="https://www.talkwithkids.co.il/">לאתר של חן</a></div></div></div>' +
     '';
   var code = '' +
     'const CLIENT="4eb1ece7-08e9-4d05-9fc7-09c5824b2fc0",BACK=' + JSON.stringify(back) + ',RET="https://hen-kalimian.github.io/writing-games/gate-return.html",OA="wg-gate-oauth";' +
     'const $=id=>document.getElementById(id),msg=t=>{$("msg").textContent=t};' +
     'let sdk=null;async function client(){if(sdk)return sdk;const m=await import("https://esm.sh/@wix/sdk@1.21.16");sdk={m,c:m.createClient({auth:m.OAuthStrategy({clientId:CLIENT})})};return sdk}' +
-    '$("go").onclick=async()=>{$("go").disabled=true;msg("עוברות להתחברות...");try{const s=await client();const od=s.c.auth.generateOAuthData(RET,RET);localStorage.setItem(OA,JSON.stringify(od));localStorage.setItem("wg-gate-back",BACK);const {authUrl}=await s.c.auth.getAuthUrl(od);(window.top||window).location.href=authUrl}catch(e){msg("לא הצלחנו לפתוח את ההתחברות, אפשר לנסות שוב");$("go").disabled=false}};';
+    '$("go").onclick=async()=>{$("go").disabled=true;msg("עוברים להתחברות...");try{const s=await client();const od=s.c.auth.generateOAuthData(RET,RET);localStorage.setItem(OA,JSON.stringify(od));localStorage.setItem("wg-gate-back",BACK);const {authUrl}=await s.c.auth.getAuthUrl(od);(window.top||window).location.href=authUrl}catch(e){msg("לא הצלחנו לפתוח את ההתחברות, אפשר לנסות שוב");$("go").disabled=false}};';
   if (isMap) { bodyHtml = '<div class="w"><div class="c"><h1>כלי המיפוי זמין בפאנל המיפוי בלבד</h1><p>הכלי נפתח מתוך הפאנל באתר של חן. התחברות לתוכנית אינה מספיקה כדי להיכנס אליו.</p><a class="b" href="https://www.talkwithkids.co.il/">לאתר של חן</a></div></div>'; code = ''; }
   if (isProg) { bodyHtml = bodyHtml.replace('המשחק הזה זמין', 'מעקב ההתקדמות זמין').replace('כדי לשחק', 'כדי להיכנס'); }
     /* מחליפים את כל הדף בצומת חדש: שאר הדף המקורי ימשיך להיטען אל עץ מנותק, ולכן קוד המשחק והצלילים שלו לא ירוצו */
