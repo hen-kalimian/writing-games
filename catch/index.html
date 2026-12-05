@@ -29,6 +29,22 @@ html,body{height:100%;overflow:hidden;background:var(--sky);font-family:Rubik,Ar
 .fl .petal{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .disc{position:absolute;left:20%;top:20%;width:60%;height:60%;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(184,35,107,.18);overflow:hidden}
 .disc img{width:78%;height:78%;border-radius:22%;object-fit:contain}
+/* חן 5.12.26: אותה אות (או מספר) ב-12 גופני דפוס שונים */
+@font-face{font-family:cf0;src:url(fonts/OpenSans-400-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf0;src:url(fonts/OpenSans-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf1;src:url(fonts/OpenSans-700-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf1;src:url(fonts/OpenSans-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf2;src:url(fonts/Rubik-500-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf2;src:url(fonts/Rubik-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf3;src:url(fonts/Rubik-800-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf3;src:url(fonts/Rubik-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf4;src:url(fonts/SecularOne-400-hebrew.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf4;src:url(fonts/SecularOne-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf5;src:url(fonts/assist.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf5;src:url(fonts/assist-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf6;src:url(fonts/frank.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf6;src:url(fonts/frank-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf7;src:url(fonts/heebo3.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf7;src:url(fonts/heebo3-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf8;src:url(fonts/heebo9.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf8;src:url(fonts/heebo9-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf9;src:url(fonts/notoserif.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf9;src:url(fonts/notoserif-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf10;src:url(fonts/suez.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf10;src:url(fonts/suez-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:cf11;src:url(fonts/varela.woff2) format('woff2');unicode-range:U+0590-05FF}@font-face{font-family:cf11;src:url(fonts/varela-latin.woff2) format('woff2');unicode-range:U+0000-00FF}
+.gl{font-size:calc(var(--fs,90px) * .4);line-height:1;font-weight:normal;user-select:none}
+.slot.lost{border-color:#d33;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #hero{position:absolute;left:0;bottom:0;z-index:3;will-change:transform}
 #hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #sackmark{position:absolute;display:flex;align-items:center;justify-content:center;gap:2px;direction:rtl}
@@ -75,7 +91,7 @@ html,body{height:100%;overflow:hidden;background:var(--sky);font-family:Rubik,Ar
 <div id="endc"><div id="endt"></div><div id="scene"></div><button id="again" type="button">לשחק שוב</button></div>
 <script src="../ios-audio.js"></script>
 <script src="../hen-voice.js"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=10"></script>
 <script src="../end-fs.js"></script>
 <script src="../first-ins.js"></script>
 </body>

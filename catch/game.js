@@ -1,7 +1,8 @@
 /* אוספים פרחים לזר (רעיון של חן, 29.11.26). דמות מחזיקה שק, על השק הכלל (עיגולים לפי מספר ההברות, אות, תמונה או סימן),
-   מלמעלה נופלים פרחים עם תמונות, ותופסים רק את המתאימים. 8 פרחים = זר. כל שלב חדש = רשומה ב-levels.json (?l=). */
+   מלמעלה נופלים פרחים עם תמונות, ותופסים רק את המתאימים. 10 פרחים = זר (חן 5.12.26). כל שלב חדש = רשומה ב-levels.json (?l=).
+   חן 5.12.26: אות או מספר בגופני דפוס שונים (glyph), טעות מורידה נקודה, אזהרה אחרי ההנחיה, במחשב הדמות זזה אחרי העכבר ימינה ושמאלה. */
 (function () {
-  var Q = new URLSearchParams(location.search), BASE = '../play/', NEED = 8;
+  var Q = new URLSearchParams(location.search), BASE = '../play/', NEED = 10, FONTS = 12, COLS = ['#B8236B', '#EF406E', '#2E7FB8', '#1F8A70', '#7A4FB5', '#D9731F', '#4A2C3A', '#C2185B'];
   var $ = function (id) { return document.getElementById(id) };
   var stage = $('stage'), hero = $('hero'), heroImg = hero.querySelector('img');
   var L, CH, chars, ch, got = [], state = 'wait', muted = false, AC = null;
@@ -40,6 +41,8 @@
     W = stage.clientWidth; H = stage.clientHeight; if (!ch) return;
     hh = Math.round(Math.max(136, Math.min(H * .3, 185))); hw = hh * ch.r; /* חן 29.11.26: דמות קטנה, ושק קטן ביחס אליה */
     fs = Math.round(Math.max(74, Math.min(W * .24, H * .21, 128)));
+    stage.style.setProperty('--fs', fs + 'px');
+    var sw = Math.floor(Math.min(30, (W - 16) / NEED - 4)); [].forEach.call($('slots').children, function (e) { e.style.width = e.style.height = sw + 'px' });
     hero.style.width = hw + 'px'; hero.style.height = hh + 'px'; $('al').style.bottom = $('ar').style.bottom = (hh + 14) + 'px'; /* החצים מעל הדמות, שלא יסתירו אותה */
     var m = $('sackmark'), s = ch.sack;
     m.style.left = s[0] * 100 + '%'; m.style.top = s[1] * 100 + '%'; m.style.width = s[2] * 100 + '%'; m.style.height = s[3] * 100 + '%';
@@ -62,8 +65,16 @@
   /* העיגולים נדלקים אחד אחד, כמו שמוחאים כף לכל הברה */
   function clap() { var c = [].slice.call($('sackmark').querySelectorAll('i')); c.forEach(function (e, i) { setTimeout(function () { e.classList.add('lit'); tone(520 + i * 90, 520 + i * 90, .12, 'sine', .08); setTimeout(function () { e.classList.remove('lit') }, 330) }, i * 380) }) }
 
+  /* אותיות ומספרים: כל צורה בגופן דפוס ובצבע אחרים, כדי שהילד יזהה את האות גם כשהיא נראית אחרת */
+  function glyphs() {
+    var G = L.glyph; if (!G) return; var f = shuffle(Array.from({ length: FONTS }, function (_, i) { return i })), c = shuffle(COLS);
+    L.yes = f.map(function (k, i) { return { t: G.yes, f: k, c: c[i % c.length], w: G.yes + k } });
+    L.no = []; G.no.split('').forEach(function (t, j) { for (var r = 0; r < 3; r++) { var k = (j * 5 + r * 4 + (Math.random() * 3 | 0)) % FONTS; L.no.push({ t: t, f: k, c: COLS[(j + r * 3) % COLS.length], w: t + k + '_' + r }) } });
+  }
+  function face(d) { return d.t ? '<b class="gl" style="font-family:cf' + d.f + ';color:' + d.c + '">' + d.t + '</b>' : '<img src="' + BASE + 'assets/' + d.i + '" alt="">' }
+  function nameOf(d) { return !d.t ? d.w : /^\d$/.test(d.t) ? (HenVoice.numberName(d.t) || d.t) : (HenVoice.letterName(d.t) || d.t) }
   function newGame() {
-    clearTimeout(introT); $('spk').classList.remove('talk');
+    glyphs(); clearTimeout(introT); $('spk').classList.remove('talk');
     hush(); items.forEach(function (f) { f.el.remove() }); items = []; got = []; bagY = []; bagN = []; wrongRun = 0; spawnT = .4; state = 'wait'; x = 0;
     var n = 0; try { n = (+localStorage.getItem('wg-catch-ch') || 0); localStorage.setItem('wg-catch-ch', n + 1) } catch (e) { n = Math.random() * chars.length | 0 }
     ch = chars[n % chars.length]; heroImg.src = ch.img; $('peek').innerHTML = '';
@@ -75,7 +86,7 @@
   var introT = 0;
   function start() {
     if (state !== 'wait') return; state = 'intro'; $('spk').classList.add('talk');
-    hush(); say(L.ins, go); introT = setTimeout(go, 15000);
+    hush(); if (L.warn) { say(L.ins); say(L.warn, go) } else say(L.ins, go); introT = setTimeout(go, 22000);
   }
   function go() { if (state !== 'intro') return; clearTimeout(introT); $('spk').classList.remove('talk'); state = 'play'; last = 0; requestAnimationFrame(loop) }
 
@@ -96,7 +107,7 @@
     var nc = W < 560 ? 3 : 4, ci; do { ci = Math.random() * nc | 0 } while (ci === lastX); lastX = ci;
     var px = Math.max(fs / 2 + 4, Math.min(W - fs / 2 - 4, W / nc * (ci + .5) + (Math.random() - .5) * 24));
     var fi = flowerI++ % 6 + 1, el = document.createElement('div'); el.className = 'fl'; el.style.width = el.style.height = fs + 'px';
-    el.innerHTML = '<img class="petal" src="img/f' + fi + '.png" alt=""><div class="disc"><img src="' + BASE + 'assets/' + p.d.i + '" alt=""></div>';
+    el.innerHTML = '<img class="petal" src="img/f' + fi + '.png" alt=""><div class="disc">' + face(p.d) + '</div>';
     stage.appendChild(el);
     items.push({ el: el, d: p.d, ok: p.ok, x: px, y: -fs / 2, fi: fi, ph: Math.random() * 6.28, done: false });
   }
@@ -131,8 +142,8 @@
     f.el.style.transform = 'translate(' + (x - fs / 2) + 'px,' + (H - hh * (1 - ch.open) - fs * .3) + 'px) scale(.3)'; f.el.style.opacity = 0;
     setTimeout(function () { f.el.remove() }, 380);
     var s = $('slots').children[got.length - 1]; s.className = 'slot on'; s.innerHTML = '<img src="img/f' + f.fi + '.png" alt="">';
-    var im = document.createElement('img'), n = got.length - 1; im.src = 'img/f' + f.fi + '.png'; im.style.left = [33, 8, 58, 20, 46, 0, 66, 33][n] + '%'; im.style.top = (n % 3) * -18 + '%'; $('peek').appendChild(im);
-    clap(); say(f.d.w);
+    var im = document.createElement('img'), n = got.length - 1; im.src = 'img/f' + f.fi + '.png'; im.style.left = [33, 8, 58, 20, 46, 0, 66, 33, 14, 52][n] + '%'; im.style.top = (n % 3) * -18 + '%'; $('peek').appendChild(im);
+    clap(); say(nameOf(f.d));
     if (got.length >= NEED) { state = 'end'; setTimeout(finish, 1500) }
   }
   function bad(f) {
@@ -140,7 +151,8 @@
     f.el.style.transition = 'transform .6s ease-in,opacity .6s';
     f.el.style.transform = 'translate(' + (f.x + (f.x > x ? fs : -fs) - fs / 2) + 'px,' + H + 'px) rotate(200deg) scale(.7)'; f.el.style.opacity = 0;
     setTimeout(function () { f.el.remove() }, 650);
-    /* חן 29.11.26: בטעות לא שומעים את המילה, רק צליל שגיאה */
+    /* חן 29.11.26: בטעות לא שומעים את המילה, רק צליל שגיאה. חן 5.12.26: טעות מורידה נקודה, הפרח האחרון יוצא מהזר */
+    if (got.length) { got.pop(); var s = $('slots').children[got.length]; s.className = 'slot lost'; s.innerHTML = ''; setTimeout(function () { if (s.className === 'slot lost') s.className = 'slot' }, 500); var pk = $('peek').lastChild; if (pk) pk.remove() }
   }
   function sparks(px, py) {
     for (var i = 0; i < 12; i++) { (function (i) {
@@ -158,10 +170,10 @@
     sc.style.width = w + 'px'; sc.style.height = h + 'px';
     var heroH = h * .82, heroW = heroH * ch.r;
     var bw = w * .9, bh = h * .66, fd = bw * .34;
-    var pos = [[33, 0], [8, 8], [58, 8], [0, 27], [66, 27], [21, 22], [46, 22], [33, 39]];
+    var pos = [[33, 0], [8, 8], [58, 8], [0, 27], [66, 27], [21, 22], [46, 22], [33, 39], [10, 42], [56, 42]];
     var html = '<img class="hero" src="' + ch.img + '" style="left:' + (w - heroW) / 2 + 'px;width:' + heroW + 'px;height:' + heroH + 'px" alt="">';
     html += '<div id="bq" style="left:' + (w - bw) / 2 + 'px;bottom:0;width:' + bw + 'px;height:' + bh + 'px"><img src="img/wrap.png" style="height:72%" alt="">';
-    got.forEach(function (g, i) { html += '<div class="bf" style="left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;width:' + fd + 'px;height:' + fd + 'px;transform:rotate(' + [0, -14, 14, -22, 22, -7, 9, 0][i] + 'deg)"><img class="petal" src="img/f' + g.fi + '.png" style="position:absolute;inset:0;width:100%;height:100%" alt=""><div class="disc"><img src="' + BASE + 'assets/' + g.d.i + '" alt=""></div></div>' });
+    got.forEach(function (g, i) { html += '<div class="bf" style="left:' + pos[i][0] + '%;top:' + pos[i][1] + '%;width:' + fd + 'px;height:' + fd + 'px;--fs:' + fd + 'px;transform:rotate(' + [0, -14, 14, -22, 22, -7, 9, 0, -18, 18][i] + 'deg)"><img class="petal" src="img/f' + g.fi + '.png" style="position:absolute;inset:0;width:100%;height:100%" alt=""><div class="disc">' + face(g.d) + '</div></div>' });
     sc.innerHTML = html + '</div>';
     SFX.win(); confetti(); hush(); setTimeout(function () { say(L.end) }, 600);
     try { parent.postMessage({ wgDone: 1 }, '*') } catch (e) {}
@@ -174,6 +186,8 @@
   function point(e) { var r = stage.getBoundingClientRect(); tx = e.clientX - r.left }
   stage.addEventListener('pointerdown', function (e) { if (e.target.closest('.arrow')) return; drag = true; try { stage.setPointerCapture(e.pointerId) } catch (er) {} point(e); e.preventDefault() });
   stage.addEventListener('pointermove', function (e) { if (drag) point(e) });
+  /* חן 5.12.26: במחשב מספיק להזיז את העכבר ימינה ושמאלה, בכל גובה בדף (גם מעל הכותרת או הדמות) */
+  document.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && !drag && state === 'play' && !(keys.l || keys.r)) point(e) });
   ['pointerup', 'pointercancel'].forEach(function (n) { stage.addEventListener(n, function () { drag = false }) });
   stage.addEventListener('touchmove', function (e) { e.preventDefault() }, { passive: false });
   [['al', 'l'], ['ar', 'r']].forEach(function (a) {
@@ -189,7 +203,7 @@
   document.addEventListener('click', function (e) { if (L && !(e.target.closest && e.target.closest('#mute,#fs,#wgfs2,#again'))) start() }, true);
   stage.addEventListener('pointerdown', start);
 
-  $('spk').onclick = function () { if (!L || state === 'intro') return; if (state === 'wait') return start(); hush(); say(L.ins) };
+  $('spk').onclick = function () { if (!L || state === 'intro') return; if (state === 'wait') return start(); hush(); say(L.ins); if (L.warn) say(L.warn) };
   $('mute').onclick = function () { muted = !muted; $('muteX').style.display = muted ? '' : 'none'; if (muted) { hush(); go() } };
   $('fs').onclick = function () { var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen || function () {}).call(d) };
   $('again').onclick = function () { newGame(); start() };
@@ -199,7 +213,7 @@
   window.__C = function () { return { state: state, got: got.length, x: x, W: W, H: H, openY: ch ? H - hh + ch.open * hh : 0, items: items.map(function (f) { return { x: f.x, y: f.y, ok: f.ok, w: f.d.w } }), ch: ch && ch.img } };
   window.__Cx = function (v) { tx = v };
 
-  fetch('levels.json?v=6').then(function (r) { return r.json() }).then(function (j) {
-    chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; $('ins').textContent = L.ins; fit(); newGame();
+  fetch('levels.json?v=10').then(function (r) { return r.json() }).then(function (j) {
+    chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; NEED = L.need || NEED; $('ins').textContent = L.ins; fit(); newGame();
   });
 })();
