@@ -4,14 +4,16 @@ body{margin:0;font-family:Rubik,Arial,sans-serif;background:#fff;color:#5E5A73}
 .wrap{max-width:980px;margin:0 auto;padding:10px 12px 16px}
 p.lead{text-align:center;font-size:17px;margin:4px 0 14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-@media(max-width:520px){.grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:8px;border-radius:14px}.card h2{font-size:16px;margin:8px 0 6px}.btn{font-size:14px;padding:8px 4px;width:96%}p.lead{font-size:15px}}
 .card{background:#FDE1EA;border:2px solid #FBC5D6;border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center}
 .card img{width:100%;max-width:220px;border-radius:10px;box-shadow:0 2px 8px rgba(209,65,117,.18);background:#fff}
 .card h2{color:#B8236B;font-weight:800;font-size:21px;margin:10px 0 8px;text-align:center}
 .btn{display:block;width:88%;text-align:center;background:#EF406E;color:#fff;text-decoration:none;font-weight:800;font-size:16px;padding:10px 8px;border-radius:999px;margin:4px 0}
+/* חן, 5.12.26: בטלפון התצוגה תפסה את כל המסך. כרטיס צר בשורה: שער קטן בצד, כותרת וכפתור לידו */
+.tx{display:flex;flex-direction:column;align-items:center;width:100%}
+@media(max-width:520px){.grid{grid-template-columns:1fr;gap:8px}.card{flex-direction:row;padding:8px 10px;border-radius:14px;gap:12px}.card img{width:84px;flex:none;border-radius:6px}.tx{flex:1}.card h2{font-size:17px;margin:0 0 8px}.btn{font-size:15px;padding:8px 6px;width:100%}p.lead{font-size:15px;margin-bottom:10px}}
 .btn+.btn{background:#fff;color:#B8236B;border:2px solid #EF406E}
 </style></head><body><div class="wrap"><p class="lead">חוברות פעילויות להדפסה לכל תקופה בשנה. בחרו את הגיל, הורידו והדפיסו.</p>
-<div class="grid"><div class="card"><img src="hanukkah-trom.png" alt="חוברת חנוכה לטרום חובה"><h2>חוברת חנוכה לטרום חובה</h2>
-<a class="btn" href="https://www.talkwithkids.co.il/_files/ugd/57b054_802b7ec248374c098c771bd2ab09831f.pdf" target="_blank" rel="noopener">להורדה והדפסה</a></div>
-<div class="card"><img src="hanukkah-gan.png" alt="חוברת חנוכה לגן חובה"><h2>חוברת חנוכה לגן חובה</h2>
-<a class="btn" href="https://www.talkwithkids.co.il/_files/ugd/57b054_da2939b65d034e94a3862c6ef0a99f7f.pdf" target="_blank" rel="noopener">להורדה והדפסה</a></div></div></div></body></html>
+<div class="grid"><div class="card"><img src="hanukkah-trom.png?v=954523032" alt="חוברת חנוכה לטרום חובה"><div class="tx"><h2>חוברת חנוכה לטרום חובה</h2>
+<a class="btn" href="https://www.talkwithkids.co.il/_files/ugd/57b054_e3fc918206364bd6bc035e0e7c7b69ad.pdf" target="_blank" rel="noopener">להורדה והדפסה</a></div></div>
+<div class="card"><img src="hanukkah-gan.png?v=954523023" alt="חוברת חנוכה לגן חובה"><div class="tx"><h2>חוברת חנוכה לגן חובה</h2>
+<a class="btn" href="https://www.talkwithkids.co.il/_files/ugd/57b054_8b294b241ca746b3949ea9b0cbe2667d.pdf" target="_blank" rel="noopener">להורדה והדפסה</a></div></div></div></div></body></html>
