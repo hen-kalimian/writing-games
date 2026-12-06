@@ -149,7 +149,7 @@ function render(m, today, isStale, compact) {
     // one box per date (the nearest three dates); inside it two columns, mom club on the right and the prep-for-first-grade group on the left, each under its own big colored heading
     const groupKey = m => m.kind === 'prep' ? 'prep' : m.kind === 'wednesday' ? 'train' : 'club';
     const GROUPS = { club: ['מועדון האימהות', 'הודעה לקבוצת הוואטסאפ של מועדון האימהות'], prep: ['הכנה לכיתה א\' ולימוד קריאה', 'הודעה לקבוצת הוואטסאפ של מתענייני ההכנה לכיתה א\''], train: ['תוכנית ההכשרה', 'הודעה לקבוצת הוואטסאפ של תוכנית ההכשרה'] };
-    let dates = [...new Set(upcoming.map(m => m.forDate))].slice(0, 3);
+    let dates = [...new Set(upcoming.map(m => m.forDate))].slice(0, 5); // 6.12.26 Hen: Sunday messages were hidden behind two old drafts, so five dates show
     let stale = false;
     if (!dates.length) {
       const last = all.slice().sort((a, b) => b.forDate.localeCompare(a.forDate))[0];
