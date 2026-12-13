@@ -1,0 +1,7 @@
+# קבצי גיבוי נשארים בריפו אבל לא מתפרסמים באתר (13.12.26): הפרסום נתקע בגלל הגודל
+exclude:
+  - "*backup*"
+  - "_wix-backups"
+  - node_modules
+  - Gemfile
+  - Gemfile.lock
