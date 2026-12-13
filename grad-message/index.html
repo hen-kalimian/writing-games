@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>הודעת וואטסאפ לבוגרת</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FEF6F5;color:#5E5A73;font-family:Rubik,Arial,sans-serif;display:flex;justify-content:center;padding:20px}
+main{width:100%;max-width:440px;background:#fff;border:2px solid #FBC5D6;border-radius:24px;padding:22px;text-align:center}
+h1{color:#B8236B;font-size:22px;margin:0 0 14px}
+#msg{background:#FDE1EA;border-radius:16px;padding:16px;text-align:right;white-space:pre-wrap;line-height:1.7;font-size:17px}
+button,a.btn{display:block;width:100%;margin:14px auto 0;padding:14px;border:0;border-radius:999px;font:800 17px Rubik,Arial,sans-serif;cursor:pointer;text-decoration:none;text-align:center}
+button{background:#EF406E;color:#fff}
+a.btn{background:#BFE6D3;color:#2f6b52}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">הודעה לבוגרת</h1>
+<div id="msg"></div>
+<button id="copy" type="button">העתקת ההודעה</button>
+<a class="btn" id="wa" target="_blank" rel="noopener" hidden>פתיחת וואטסאפ עם ההודעה</a>
+</main>
+<script>
+const MSG = 'היי מה שלומך?\nשלחתי לך את העבודה למייל, יש שם גם קישור למילוי פרטים למשלוח התעודה, אל תשכחי למלא, ואשמח אם תכתבי לי בקצרה בהודעה איך היה לך שאוכל לצלם ולשתף ❤️';
+const q = new URLSearchParams(location.hash.slice(1));
+document.getElementById('msg').textContent = MSG;
+if (q.get('n')) document.getElementById('title').textContent = 'הודעה ל' + q.get('n');
+const phone = (q.get('p') || '').replace(/\D/g, '');
+if (/^972\d{8,9}$/.test(phone)) { const a = document.getElementById('wa'); a.href = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(MSG); a.hidden = false; }
+document.getElementById('copy').onclick = async e => {
+  try { await navigator.clipboard.writeText(MSG); }
+  catch { const t = document.createElement('textarea'); t.value = MSG; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  e.target.textContent = 'ההודעה הועתקה ✓';
+};
+</script>
+</body>
+</html>
