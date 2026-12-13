@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>הודעה מוכנה להעתקה ללקוחה</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Rubik,"Open Sans",Arial,sans-serif;background:linear-gradient(180deg,#FEF6F5,#FDE1EA);color:#5E5A73;line-height:1.7;min-height:100vh}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 16px 40px}
+  .card{background:#fff;border:2px solid #FBC5D6;border-radius:20px;padding:18px 18px;margin-bottom:16px;box-shadow:0 4px 14px rgba(239,64,110,.08)}
+  h1{margin:0 0 10px;font-size:22px;color:#B8236B;text-align:center}
+  #intro{font-size:17px}
+  #intro a{color:#D14175;font-weight:700;text-decoration:underline;white-space:nowrap}
+  #msg{white-space:pre-wrap;font-size:17px;background:#F4FBF8;border:2px solid #BFE6D3;border-radius:16px;padding:16px;direction:rtl}
+  .btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button,.wa{border:0;border-radius:999px;padding:14px 26px;font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+  #copy{background:#EF406E;color:#fff}
+  #copy.done{background:#4FB38C}
+  .wa{background:#BFE6D3;color:#2f6f56}
+  #err{display:none;text-align:center;color:#B8236B;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card"><h1>הודעה מוכנה להעתקה ללקוחה</h1><div id="intro">טוענת…</div></div>
+  <div class="card"><div id="msg"></div></div>
+  <div class="btns"><button id="copy" type="button">העתקת ההודעה ללקוחה</button><a id="wa" class="wa" href="#" style="display:none">פתיחת וואטסאפ ללקוחה</a></div>
+  <p id="err">הקישור לא תקין. בקשי מחן קישור חדש.</p>
+</div>
+<script>
+(async function () {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function b64uToBytes(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  try {
+    const raw = location.hash.slice(1);
+    if (!raw) throw new Error('empty');
+    const bytes = b64uToBytes(raw);
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const data = JSON.parse(await new Response(stream).text());
+    const digits = String(data.p || '').replace(/\D/g, '');
+    const intl = digits.startsWith('972') ? digits : digits.replace(/^0/, '972');
+    const phoneHtml = digits ? `<a href="https://wa.me/${intl}">${esc(data.p)}</a>` : '(לא נמצא מספר טלפון' + (data.e ? ', כתובת מייל: ' + esc(data.e) : '') + ')';
+    $('intro').innerHTML = `הודעה מוכנה להעתקה ללקוחה <b>${esc(data.n)}</b> מספר טלפון: ${phoneHtml} ששלחה את העבודה לבדיקה בתאריך ${esc(data.d)}, עברו יומיים לפחות ולכן ניתן להעביר ללקוחה את ההודעה הבאה:`;
+    $('msg').textContent = data.t;
+    if (digits) { const w = $('wa'); w.href = 'https://wa.me/' + intl; w.style.display = ''; }
+    $('copy').addEventListener('click', async () => {
+      const t = data.t; let ok = false;
+      try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+      if (!ok) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); }
+      const b = $('copy'); b.textContent = ok ? 'ההודעה הועתקה' : 'לא הצלחתי להעתיק, סמני את הטקסט והעתיקי'; b.classList.toggle('done', ok);
+      setTimeout(() => { b.textContent = 'העתקת ההודעה ללקוחה'; b.classList.remove('done'); }, 2500);
+    });
+  } catch (e) {
+    document.querySelectorAll('.card,.btns').forEach(x => x.style.display = 'none');
+    $('err').style.display = 'block';
+  }
+})();
+</script>
+</body>
+</html>
