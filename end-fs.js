@@ -3,6 +3,8 @@
    מופעל כשמשחק נגמר: משחק ששולח parent.postMessage({wgDone:1}) נתפס לבד, ומשחק אחר קורא ל-WGEnd().
    מופיע רק במסך מלא (מסך מלא אמיתי, או הלשונית הנפרדת של "משחק במסך מלא" fsm=1).
    X = יציאה מהמסך המלא וחזרה לשיעור באתר. משולש = שחקו שוב (כפתור "שוב" של המשחק אם יש, אחרת טעינה מחדש). */
+/* האות והספרה בהנחיה: סימן גדול על רקע ורוד בהיר (חן, 13.12.26): ins-show.js נטען מכאן */
+(function () { try { if (window.InsShow || document.getElementById('wg-ins-show')) return; var s = document.currentScript && document.currentScript.src; var u = s && /end-fs\.js/.test(s) ? s.replace(/end-fs\.js.*$/, 'ins-show.js') : 'https://hen-kalimian.github.io/writing-games/ins-show.js'; var e = document.createElement('script'); e.id = 'wg-ins-show'; e.src = u + '?v=1'; (document.head || document.documentElement).appendChild(e) } catch (e) {} })();
 /* נעילה בזמן הקראת ההוראה בכל המשחקים (חן, 3.12.26): ins-lock.js נטען מכאן */
 (function () { try { if (window.WGInsLock || document.getElementById('wg-ins-lock')) return; var s = document.currentScript && document.currentScript.src; var u = s && /end-fs\.js/.test(s) ? s.replace(/end-fs\.js.*$/, 'ins-lock.js') : 'https://hen-kalimian.github.io/writing-games/ins-lock.js'; var e = document.createElement('script'); e.id = 'wg-ins-lock'; e.src = u + '?v=1'; (document.head || document.documentElement).appendChild(e) } catch (e) {} })();
 (function () {

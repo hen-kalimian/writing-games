@@ -199,7 +199,7 @@ var HELP={'א':'img/s_plane.png','ב':'img/s_faucet.png','ג':'img/s_hero.png','
  'ה':'he','ו':'vav','ז':'zayin','ח':'het','ט':'tet','י':'yod','כ':'kaf','ל':'lamed','מ':'mem','ם':'mem_s','נ':'nun','ס':'samekh','ע':'ayin','פ':'pe','צ':'tsadi','ק':'qof','ר':'resh','ש':'shin','ת':'tav','ך':'kaf_s','ן':'nun_s','ף':'pe_s','ץ':'tsadi_s'};
 LF={'א':'alef','ב':'bet','ג':'gimel','ד':'dalet','ה':'he','ו':'vav','ז':'zayin','ח':'het','ט':'tet','י':'yod','כ':'kaf','ל':'lamed','מ':'mem','נ':'nun','ס':'samekh','ע':'ayin','פ':'pe','צ':'tsadi','ק':'qof','ר':'resh','ש':'shin','ת':'tav'};
 SUPI={};SUPN={};ALL.forEach(function(x){var h=NUMS?'n'+x:HELP[x];SUPI[x]=/\//.test(h)?h:'../combo/img/'+h+'.png';SUPN[x]=(HenVoice.letterSupport(x)||'').split(' - ').pop()||x});
-var WORD=NUMS?'המספר':'האות',TTL=NUMS?'הספרות '+ALL.join(' '):(GK==='finals'?'האותיות הסופיות':'האותיות '+ALL.join(' '));
+var WORD=NUMS?'הספרה':'האות',TTL=NUMS?'הספרות '+ALL.join(' '):(GK==='finals'?'האותיות הסופיות':'האותיות '+ALL.join(' '));
 function stagesFor(){var it=sh(ALL),T=['maze','round','curl','hop'],Q={maze:'עזרו לגיא לעבור במבוך עד '+WORD,round:'עזרו לגיא לעבור במבוך העגול עד '+WORD,curl:'עזרו לגיא ללכת על הקו המסולסל עד '+WORD,hop:'עזרו לגיא לקפוץ רק על '+WORD};
  var nM=Math.max(it.length,4),t0=rnd(0,3),M=[];for(var i=0;i<nM;i++){var t=T[(t0+i)%4],g=it[i%it.length];M.push({t:t,q:Q[t],G:g,L:g})}
  var LN2={t:'lines',q:NUMS?'מתחו קו מכל מספר לתמונה שלו':'מתחו קו מכל אות לתמונה שלה',items:ALL.slice()},WD={t:'wood',q:'החזירו כל תמונה למקום שלה',items:ALL.slice()};

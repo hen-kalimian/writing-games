@@ -207,13 +207,13 @@
   $('mute').onclick = function () { muted = !muted; $('muteX').style.display = muted ? '' : 'none'; if (muted) { hush(); go() } };
   $('fs').onclick = function () { var d = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen || d.webkitRequestFullscreen || function () {}).call(d) };
   $('again').onclick = function () { newGame(); start() };
-  function fit() { var e = $('ins'), s = 20; e.style.fontSize = s + 'px'; while (s > 12 && e.scrollHeight > s * 2.5 + 2) e.style.fontSize = --s + 'px' }
+  function fit() { var e = $('ins'), s = 20; e.style.fontSize = s + 'px'; while (s > 12 && e.scrollHeight > s * 3.2 + 2) { e.style.fontSize = --s + 'px'; window.InsShow && InsShow.apply(e) } }
   addEventListener('resize', fit); if (document.fonts) { document.fonts.ready.then(fit); document.fonts.addEventListener('loadingdone', fit) }
 
   window.__C = function () { return { state: state, got: got.length, x: x, W: W, H: H, openY: ch ? H - hh + ch.open * hh : 0, items: items.map(function (f) { return { x: f.x, y: f.y, ok: f.ok, w: f.d.w } }), ch: ch && ch.img } };
   window.__Cx = function (v) { tx = v };
 
-  fetch('levels.json?v=10').then(function (r) { return r.json() }).then(function (j) {
-    chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; NEED = L.need || NEED; $('ins').textContent = L.ins; fit(); newGame();
+  fetch('levels.json?v=11').then(function (r) { return r.json() }).then(function (j) {
+    chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; NEED = L.need || NEED; $('ins').textContent = L.ins; window.InsShow && InsShow.apply($('ins')); fit(); newGame();
   });
 })();
