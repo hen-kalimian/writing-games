@@ -30,6 +30,9 @@ h2{margin:0;font-size:clamp(18px,4.4vw,26px);font-weight:800;color:#B8236B;text-
 #player{max-width:min(1400px,100%)!important}
 #player video,#player #yt{width:min(100%,calc((100vh - 120px) * 16 / 9))!important}
 #player .bar{padding:0 46px}
+.grid.many .card{font-size:clamp(28px,7.6vw,44px);border-radius:14px;box-shadow:0 3px 0 #FBC5D6}
+.grid.many .card.done{box-shadow:0 3px 0 #BFE8D6}
+.grid.many .card .tick{top:2px;left:4px;font-size:13px}
 </style>
 </head>
 <body>
@@ -53,11 +56,12 @@ h2{margin:0;font-size:clamp(18px,4.4vw,26px);font-weight:800;color:#B8236B;text-
   $('fs').onclick = function(){ var d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
     if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
     if (rq) { try { var r = rq.call(d); if (r && r.catch) r.catch(function(){ window.open(location.href, '_blank'); }); } catch (x) { window.open(location.href, '_blank'); } } };
-  fetch('sets.json?v=1').then(function(r){ return r.json(); }).then(function(all){
+  fetch('sets.json?v=2').then(function(r){ return r.json(); }).then(function(all){
     var S = all[key]; if (!S) { $('h').textContent = 'לא נמצאו סרטונים'; return; }
     var nums = S.kind === 'numbers';
     $('h').textContent = nums ? 'בחרו ספרה לצפייה בסרטון' : 'בחרו אות לצפייה בסרטון';
-    var grid = $('grid'); grid.style.gap = '10px'; grid.style.setProperty('--per', Math.min(S.items.length, 5));
+    var grid = $('grid'); grid.style.gap = '10px'; var many = S.items.length > 12; if (many) grid.classList.add('many'); if (S.ltr) grid.dir = 'ltr';
+    grid.style.setProperty('--per', many ? (window.innerWidth >= 520 ? 8 : 6) : Math.min(S.items.length, 5));
     S.items.forEach(function(it){
       if (!it.v) return;
       var c = document.createElement('button'); c.className = 'card'; c.type = 'button'; c.setAttribute('aria-label', (nums ? 'הספרה ' : 'האות ') + it.l);
