@@ -1,0 +1,52 @@
+/* הסגנון של "הקיצורים של חן" לכל דפי הקיצורים (חן, 14.12.26): מעודן, אוורירי, פסטל בהיר, איורים, גופן בינוני */
+body.hs{background:#FFFAF9!important;color:#3A2225;font-family:'Open Sans','Rubik',sans-serif}
+body.hs h1.page-title{font-family:'Rubik',sans-serif;font-weight:700;color:#D14175;font-size:clamp(28px,6vw,40px);line-height:1.2;text-align:center}
+body.hs .page-sub{color:#7A5A60;font-size:14px;text-align:center}
+body.hs .hs-art{width:100%;height:100%;object-fit:contain;display:block}
+
+/* אזורים */
+body.hs .hs-panel{border-radius:24px;padding:16px 12px;margin:0 0 18px;border:0}
+body.hs .hs-pink{background:#FEF0F4}
+body.hs .hs-mint{background:#F0F9F5}
+body.hs .hs-blue{background:#F0F7FC}
+body.hs .hs-butter{background:#FEFAEB}
+body.hs .hs-panel .group-title,body.hs .hs-panel>h2{justify-content:center;text-align:center;font-family:'Rubik',sans-serif;font-size:20px;font-weight:700;margin:0 0 12px}
+body.hs .hs-panel .group-title .dot{display:none}
+
+/* כרטיסים: לבנים, רכים, עם איור */
+body.hs .card{background:#fff!important;border:0!important;border-radius:18px;box-shadow:0 2px 10px rgba(184,35,107,.08);color:#3A2225}
+body.hs .card .label{color:#3A2225!important;font-family:'Rubik',sans-serif;font-weight:500;font-size:16px;line-height:1.3}
+body.hs .card .chip{color:#6E5A62;font-family:'Open Sans',sans-serif;font-size:13px;font-weight:400;opacity:1}
+body.hs .card .icon{background:none!important;width:52px;height:52px;flex:none;border-radius:0}
+body.hs .card .icon[data-hs=logo]{width:44px;height:44px}
+body.hs .card:hover{transform:translateY(-2px)}
+
+/* אריחים (דפים בלי קבוצות) */
+body.hs .grid.hs-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:#FEF0F4;border-radius:24px;padding:12px;margin-bottom:18px}
+body.hs .hs-tiles .card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:6px;padding:12px 8px 14px;aspect-ratio:auto;min-height:0}
+body.hs .hs-tiles .card .icon{width:88px;height:88px}
+body.hs .hs-tiles .card:first-child:nth-last-child(odd),body.hs .hs-tiles .card:last-child:nth-child(odd){grid-column:1/-1}
+
+/* כרטיסים רחבים: חיפוש, מפגשים, שאלות, חתימה */
+body.hs .search-card,body.hs .wide-card{border:0;border-radius:24px;box-shadow:none;padding:18px 14px;margin-bottom:18px}
+body.hs .search-card{background:#F0F9F5}
+body.hs .wide-card{background:#F0F7FC}
+body.hs .wide-card~.wide-card{background:#F0F9F5}
+body.hs .wide-card .head{justify-content:center}
+body.hs .wide-card .head .icon{background:none!important;width:52px;height:52px}
+body.hs .wide-card h2,body.hs .search-card h2{font-family:'Rubik',sans-serif;font-weight:700}
+body.hs .footer-card{background:#FEFAEB;border:0;border-radius:24px}
+body.hs .search input,body.hs .search-card input{border-radius:999px;border:1px solid #FBC5D6;background:#fff}
+body.hs .next-meet{background:#F0F7FC;border:0;border-radius:24px}
+body.hs .nm-btn,body.hs .cal-btn{border-radius:999px}
+body.hs .zoom-btn{border-radius:999px}
+body.hs .date-chip{border-radius:999px;background:#fff;border:1px solid #DCEAF2}
+body.hs .date-chip.next{background:#FDE1EA;border-color:#FBC5D6}
+body.hs .doc-link{border-radius:999px;background:#fff}
+body.hs .footer-note{border-top:0;color:#7A5A60}
+
+/* רשימת ההודעות המוכנות (קיצורי מקלדת) */
+body.hs .item{border:0;border-radius:20px;box-shadow:0 2px 10px rgba(184,35,107,.08)}
+body.hs .item .box{border:0;border-radius:14px}
+body.hs .back{border:1px solid #FBC5D6;border-radius:999px;color:#B8236B}
+@media (max-width:370px){body.hs .grid.hs-tiles{grid-template-columns:1fr}}
