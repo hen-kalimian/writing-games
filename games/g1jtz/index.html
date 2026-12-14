@@ -109,7 +109,8 @@ body.framed #app .top .brand{display:none}
 #app.side #main{position:absolute;inset:0;flex:none}#app.side .bottom{position:absolute;left:0;right:0;bottom:8px;height:48px;z-index:6;pointer-events:none;justify-content:space-between}#app.side .bottom .bar{display:none}#app.side .bottom .nav{pointer-events:auto}
 .vwrap video{max-width:100%!important;max-height:100%!important;width:100%;height:100%;object-fit:contain;border-radius:0!important;box-shadow:none!important;background:#000}
 </style>
-<style>/*__SPKCSS*/#spk{border-color:var(--pink);color:var(--pink);background:#FDE1EA}#spk[hidden]{display:none}#spk.need{animation:pulse 1.2s infinite}#app.compact #spk{pointer-events:auto}</style><style>/*__NAVSIDE*/.nav::before{content:none!important}.nav.side{position:absolute!important;z-index:15;margin:0!important}</style><script>/*__HENTT: ההנחיה בקול של חן כשהקליטה (25.10.26)*/window.__HENT={};fetch('../../play/assets/hen/index.json?v='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():{}}).then(function(j){window.__HENT=j}).catch(function(){});window.__henTT=function(a){if(!a||!a.ttsT)return null;var t=a.ttsT.replace(/\s+/g,' ').trim(),h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}var k=('0000000'+h.toString(16)).slice(-8);return window.__HENT[k]?'../../play/assets/hen/'+k+'.mp3?v='+window.__HENT[k]:null}</script><style>/*__NAVCORNER*/.nav.side,#app.compact .bottom .nav,.bottom .nav{width:32px!important;height:32px!important;border-width:2px!important;box-shadow:0 2px 6px rgba(0,0,0,.12)}.nav.side svg,.bottom .nav svg{width:16px!important;height:16px!important}</style></head>
+<style>/*__SPKCSS*/#spk{border-color:var(--pink);color:var(--pink);background:#FDE1EA}#spk[hidden]{display:none}#spk.need{animation:pulse 1.2s infinite}#app.compact #spk{pointer-events:auto}</style><style>/*__NAVSIDE*/.nav::before{content:none!important}.nav.side{position:absolute!important;z-index:15;margin:0!important}</style><script>/*__HENTT: ההנחיה בקול של חן כשהקליטה (25.10.26)*/window.__HENT={};fetch('../../play/assets/hen/index.json?v='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():{}}).then(function(j){window.__HENT=j}).catch(function(){});window.__henTT=function(a){if(!a||!a.ttsT)return null;var t=a.ttsT.replace(/\s+/g,' ').trim(),h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}var k=('0000000'+h.toString(16)).slice(-8);return window.__HENT[k]?'../../play/assets/hen/'+k+'.mp3?v='+window.__HENT[k]:null}</script><style>/*__NAVCORNER*/.nav.side,#app.compact .bottom .nav,.bottom .nav{width:32px!important;height:32px!important;border-width:2px!important;box-shadow:0 2px 6px rgba(0,0,0,.12)}.nav.side svg,.bottom .nav svg{width:16px!important;height:16px!important}</style><style>/*__VNEXTBIG: כפתורי הסרטון גדולים גם כשהמשחק מוקטן בנייד (14.12.26)*/.vwrap .btn{font:800 46px Rubik,Arial,sans-serif!important;padding:20px 60px!important;background:#EF406E!important;border:6px solid #FBC5D6!important;color:#fff!important;white-space:nowrap}.vwrap .vnext{bottom:84px}.vwrap .vnext.done{bottom:auto;top:50%;transform:translate(-50%,-50%);font-size:64px!important;padding:28px 90px!important}</style>
+</head>
 <body>
 <div id="app">
   <div class="top">
@@ -393,7 +394,10 @@ function renderV(s, t){
   stopVoice();
   const p = v.play();
   if (p && p.catch) p.catch(() => { v.muted = true; v.play().then(() => { um.style.display = 'block'; }).catch(() => {}); });
-  v.onended = () => { b.style.display = 'block'; pulseNext(true); };
+  v.onended = () => { b.style.display = 'block'; b.classList.add('done'); pulseNext(true);
+    // __VAUTO (14.12.26, משתתפת: "שומעים 'היום נלמד' ואין המשך"): בסוף הסרטון עוברים לבד לשלב הבא. לשיר לא נכנסים לבד (11.10.26)
+    const n = s.next != null ? SL[s.next] : SL[cur + 1];
+    if (!s.song && n && !n.song) setTimeout(() => { if (t === token) next(); }, 1500); };
   setTimeout(() => { b.style.display = 'block'; }, 15000);
 }
 
