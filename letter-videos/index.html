@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
+<script>/*__NOLEAVE2: משחק במסך מלא בלשונית נפרדת, יציאה מחזירה לשיעור (חן, 19.10.26)*/(function(){var d=document,e=d.documentElement,ua=navigator.userAgent,top=window.self===window.top,apple=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),can=!apple&&!!(e.requestFullscreen||e.webkitRequestFullscreen)&&(d.fullscreenEnabled||d.webkitFullscreenEnabled||top),FSM=/[?&]fsm=1/.test(location.search),SEL='#fs,#gofs,#full,#btn-fs,button[aria-label="מסך מלא"],button[aria-label="מסך מלא לרוחב"]';window.__fsOK=can;var o=window.open;window.open=function(u,t){try{if(!window.__fsmOpen&&String(u||'').split(/[?#]/)[0]===location.href.split(/[?#]/)[0])return null}catch(x){}return o.apply(window,arguments)};function fsEl(){return d.fullscreenElement||d.webkitFullscreenElement}function css(t){var s=d.createElement('style');s.textContent=t;(d.head||e).appendChild(s)}function label(t){var fsm=/סגירה|יציאה/.test(t),txt=fsm?'סגירה':'מסך מלא',ic=fsm?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';[].forEach.call(d.querySelectorAll(SEL+',[data-fsb]'),function(b){if(!b.hasAttribute('data-fsb')){b.setAttribute('data-fsb','1');var tx=(b.textContent||'').replace(/[☀-⟿\s]/g,'');b.setAttribute('data-fsw',tx.length>2?'1':'0')}var wide=fsm||b.getAttribute('data-fsw')==='1',want=ic+(wide?'<span>'+txt+'</span>':'');if(b.getAttribute('data-fsk')!==t){b.setAttribute('data-fsk',t);b.innerHTML=want;b.setAttribute('aria-label',fsm?'סגירה':'מסך מלא');b.title=fsm?'סגירה':'מסך מלא';if(wide){b.style.setProperty('width','auto','important');b.style.setProperty('padding','0 12px','important');b.style.setProperty('gap','6px','important');b.style.setProperty('border-radius','20px','important');b.style.setProperty('white-space','nowrap','important')}b.style.setProperty('display','inline-flex','important');b.style.setProperty('align-items','center','important');b.style.setProperty('justify-content','center','important')}})}function ready(f){if(d.readyState!=='loading')f();else d.addEventListener('DOMContentLoaded',f)}if(FSM&&top){/* הלשונית של המסך המלא: יציאה סוגרת אותה וחוזרים לשיעור שנשאר פתוח */  function exit(){try{if(fsEl())(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(x){}    try{window.close()}catch(x){}setTimeout(function(){if(window.closed)return;if(history.length>1){history.back();return}      var m=d.getElementById('fsmmsg');if(!m){m=d.createElement('div');m.id='fsmmsg';m.textContent='אפשר לסגור את הלשונית הזאת. השיעור פתוח בלשונית הקודמת';d.body.appendChild(m)}},350)}  css('[data-fsb].hidden{display:inline-flex!important}#back,#closebtn,#cl{display:none!important}'+SEL+'{display:flex!important;visibility:visible!important}'+      '#fsmmsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#fff;border:2.5px solid #F8B9B6;border-radius:16px;padding:16px 20px;font:700 17px Rubik,Arial;color:#B8236B;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.15)}');  ready(function(){label('סגירה');var lt=0;new MutationObserver(function(){if(lt)return;lt=setTimeout(function(){lt=0;label('סגירה')},300)}).observe(d.body,{childList:true,subtree:true})});  d.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('button,a');if(!t)return;    if(t.matches(SEL+',[data-fsb]')||/^(חזרה לשיעור|סגירה)$/.test((t.textContent||'').trim())){ev.preventDefault();ev.stopImmediatePropagation();exit()}},true);  if(can)d.addEventListener('pointerdown',function f(){d.removeEventListener('pointerdown',f,true);try{if(!fsEl())(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(x){}},true);  return}if(can)return;if(!top){/* בתוך השיעור בלי מסך מלא אמיתי: פותחים את המשחק בלשונית נפרדת, השיעור נשאר פתוח */  css('[data-fsb].hidden{display:inline-flex!important}');ready(function(){label('מסך מלא')});  d.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest(SEL+',[data-fsb]');if(!t)return;ev.preventDefault();ev.stopImmediatePropagation();    var u=location.href.split('#')[0];u+=(u.indexOf('?')<0?'?':'&')+'fsm=1'+(t.id==='gofs'?'&autostart=1':'');window.__fsmOpen=1;try{o.call(window,u,'_blank')}catch(x){}window.__fsmOpen=0},true);  return}css(SEL+'{display:none!important}')})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>סרטוני האותיות והספרות | חן קלימיאן</title>
@@ -25,15 +26,20 @@ h2{margin:0;font-size:clamp(18px,4.4vw,26px);font-weight:800;color:#B8236B;text-
 #player video,#player #yt{width:100%;max-height:calc(100vh - 110px);aspect-ratio:16/9;background:#000;border-radius:18px;border:3px solid #FBC5D6}
 #yt iframe{width:100%;height:100%;border:0;border-radius:15px}
 .bar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#fs{position:fixed;top:8px;left:8px;z-index:20;width:38px;height:38px;border-radius:50%;border:2.5px solid #FBC5D6;background:#FDE1EA;color:#B8236B;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font:800 14px Rubik,Arial,sans-serif}
+#player{max-width:min(1400px,100%)!important}
+#player video,#player #yt{width:min(100%,calc((100vh - 120px) * 16 / 9))!important}
+#player .bar{padding:0 46px}
 </style>
 </head>
 <body>
 <div id="app">
+  <button type="button" id="fs" aria-label="מסך מלא" title="מסך מלא"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <div id="choose"><h2 id="h"></h2></div>
   <div class="grid" id="grid"></div>
   <div class="bar" id="fullbar" style="display:none"><button class="pink" id="fullbtn"></button></div>
   <div id="player">
-    <div class="bar"><button class="pink soft" id="back">חזרה לבחירה</button></div>
+    <div class="bar"><button class="pink soft" id="lvback">חזרה לבחירה</button></div>
     <video id="vid" controls playsinline preload="metadata"></video>
     <div id="yt" style="display:none"></div>
   </div>
@@ -44,6 +50,9 @@ h2{margin:0;font-size:clamp(18px,4.4vw,26px);font-weight:800;color:#B8236B;text-
   var base = location.href.replace(/letter-videos\/.*$/, '');
   var $ = function(i){ return document.getElementById(i); };
   var done = {}, ytp = null, ytReady = null;
+  $('fs').onclick = function(){ var d = document.documentElement, rq = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if (rq) { try { var r = rq.call(d); if (r && r.catch) r.catch(function(){ window.open(location.href, '_blank'); }); } catch (x) { window.open(location.href, '_blank'); } } };
   fetch('sets.json?v=1').then(function(r){ return r.json(); }).then(function(all){
     var S = all[key]; if (!S) { $('h').textContent = 'לא נמצאו סרטונים'; return; }
     var nums = S.kind === 'numbers';
@@ -56,11 +65,11 @@ h2{margin:0;font-size:clamp(18px,4.4vw,26px);font-weight:800;color:#B8236B;text-
       c.onclick = function(){ playFile(it, c); };
       grid.appendChild(c);
     });
-    if (S.yt) { $('fullbar').style.display = ''; $('fullbtn').textContent = S.fullLabel || (nums ? 'כל הספרות ברצף' : 'כל האותיות ברצף'); if (!S.items.length) $('h').textContent = ''; $('fullbtn').onclick = playYT; }
+    if (S.yt) { $('fullbar').style.display = ''; $('fullbtn').textContent = S.fullLabel || ('כל ' + S.items.length + (nums ? ' הספרות ברצף' : ' האותיות ברצף')); if (!S.items.length) $('h').textContent = ''; $('fullbtn').onclick = playYT; }
     function show(playing){ $('player').style.display = playing ? 'flex' : 'none'; $('choose').style.display = $('grid').style.display = playing ? 'none' : ''; $('fullbar').style.display = (!playing && S.yt) ? '' : 'none'; $('grid').style.display = playing ? 'none' : 'flex'; }
     function stopAll(){ var v = $('vid'); try { v.pause(); } catch (e) {} v.removeAttribute('src'); v.load(); if (ytp && ytp.stopVideo) { try { ytp.stopVideo(); } catch (e) {} } $('yt').style.display = 'none'; }
     function backToChoose(){ stopAll(); show(false); }
-    $('back').onclick = backToChoose;
+    $('lvback').onclick = backToChoose;
     function playFile(it, card){
       var v = $('vid'); $('yt').style.display = 'none'; v.style.display = ''; show(true);
       v.src = base + it.v; v.onended = function(){ done[it.l] = 1; card.classList.add('done'); backToChoose(); };
