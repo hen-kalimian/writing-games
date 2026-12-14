@@ -33,7 +33,11 @@
   }
   var root = document.documentElement;
   function locked() { act = act.filter(alive); return act.length > 0 }
-  function upd() { var on = locked(); root.classList.toggle('wg-ins-locked', on); if (on) setTimeout(upd, 150) }
+  /* __VEIL (חן, 14.12.26: "אני רוצה מסך עם שקיפות בזמן ההנחיה, אחרת הילד מנסה ללחוץ שוב ושוב"): כל עוד המשחק נעול רואים
+     מעליו מסך בהיר שקוף, וכשהוא נעלם אפשר לשחק. קול קצר (שם של אות, משוב) לא מקפיץ מסך: רק קול שנשאר לו יותר מ-0.9 שניות */
+  function longOne() { return act.some(function (o) { if (o.v) return true; var left = o.k === 'a' ? (o.a.duration || 0) - (o.a.currentTime || 0) : o.k === 'b' ? (o.end - now()) / 1000 : 1; if (left > .9) o.v = 1; return !!o.v }) }
+  var veilOff = 0;
+  function upd() { var on = locked(); root.classList.toggle('wg-ins-locked', on); if (on && longOne()) { clearTimeout(veilOff); veilOff = 0; root.classList.add('wg-ins-veil') } else if (!on && !veilOff) veilOff = setTimeout(function () { veilOff = 0; if (!locked()) root.classList.remove('wg-ins-veil') }, 180); if (on) setTimeout(upd, 80) }
   /* קול רגיל */
   try {
     var P = HTMLMediaElement.prototype.play;
@@ -79,7 +83,7 @@
   ['pointermove', 'touchmove'].forEach(function (n) { window.addEventListener(n, mv, { capture: true, passive: true }) });
   ['pointerdown', 'mousedown', 'touchstart'].forEach(function (n) { window.addEventListener(n, down, { capture: true, passive: false }) });
   ['pointerup', 'pointercancel', 'mouseup', 'touchend', 'click'].forEach(function (n) { window.addEventListener(n, after, { capture: true, passive: false }) });
-  var st = document.createElement('style'); st.textContent = 'html.wg-ins-locked,html.wg-ins-locked *{cursor:progress!important}';
+  var st = document.createElement('style'); st.textContent = 'html.wg-ins-locked,html.wg-ins-locked *{cursor:progress!important}body::after{content:"";position:fixed;inset:0;z-index:2147482000;pointer-events:none;background:rgba(255,255,255,0);transition:background .22s}html.wg-ins-veil body::after{background:rgba(255,250,252,.62)}';
   (document.head || root).appendChild(st);
   window.WGInsLock = { locked: locked };
 })();
