@@ -67,3 +67,4 @@ body.hs .grid.hs-tiles{display:flex!important;flex-wrap:wrap;justify-content:cen
 body.hs .grid.hs-tiles>.card{flex:0 0 calc(50% - 5px);width:auto}
 body.hs .grid.hs-tiles>#opening-video{flex-basis:100%}
 @media (max-width:370px){body.hs .grid.hs-tiles>.card{flex-basis:100%}}
+html body.hs .card.card.card{justify-content:center!important}
