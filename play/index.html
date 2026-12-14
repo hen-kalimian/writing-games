@@ -1047,16 +1047,17 @@ new MutationObserver(ask).observe(document.documentElement,{childList:true,subtr
 <style>/*__FILL*/.arena.a-balloon,.arena.a-fly,.arena.multi.a-balloon,.arena.multi.a-fly,.arena.a-plane,.arena.multi.a-plane{flex:1 1 auto!important;height:auto!important;min-height:270px;max-width:none!important}#stage.rfwait .arena{display:none!important}#stage.filled{justify-content:center!important}#stage.rfwait .card.rfq{padding:26px 14px}.rrbtn{white-space:nowrap}</style><script>/*__FILL (חן, 14.12.26: "אני לא רוצה שטחים מתים במשחקים"): במשחקים של לחיצה (שאלה ותשובות, טלוויזיה, מצאו, גלגל) התוכן גדל עד שהוא ממלא את המסך.
  קודם מגדילים הכול יחד, ואם הרוחב כבר מלא ונשאר גובה, מגביהים את כרטיסי התשובה. לא נוגעים במשחקי גרירה (החישובים שלהם תלויים בגודל) */
 (function(){var st=document.getElementById('stage');if(!st)return;var OK='.arena.a-quiz,.arena.a-tv,.arena.a-find,.arena.a-box,.wheelbox',KD=/^(order|reread|cloze|anagram)$/,busy=0,tm=0;
- function over(){return st.scrollHeight>st.clientHeight+2||st.scrollWidth>st.clientWidth+2}
+ function ln(){var b=st.querySelector('.card.fixed[style*="ltr"]');if(!b||b.children.length<2)return 1;var t={};[].forEach.call(b.children,function(c){var q=c.getBoundingClientRect();t[Math.round((q.top+q.height/2)/(parseFloat(st.style.zoom)||1)/14)]=1});return Object.keys(t).length}
+ var L1=1;function over(){return ln()>L1||st.scrollHeight>st.clientHeight+2||st.scrollWidth>st.clientWidth+2}
  function used(){var b=0,t=1e9,r=st.getBoundingClientRect();[].forEach.call(st.children,function(c){var q=c.getBoundingClientRect();if(!q.height||getComputedStyle(c).position==='absolute')return;b=Math.max(b,q.bottom);t=Math.min(t,q.top)});return {free:r.height-(b-t),h:b-t}}
  function cards(){return [].slice.call(st.querySelectorAll('.arena .it.q>.card.opt'))}
  function fill(){if(busy)return;busy=1;try{
   var DD=window.__ww&&__ww.D&&__ww.D(),md=new URLSearchParams(location.search).get('m'),kd=DD&&KD.test(DD.kind||'')&&(!md||md===DD.kind)&&!st.querySelector('.arena');if(!st.querySelector(OK)&&!kd&&!st.classList.contains('rfwait')){if(st.style.zoom)st.style.zoom='';st.classList.remove('filled');return}
-  st.style.zoom='';cards().forEach(function(c){if(c.__xh){c.style.removeProperty('height');c.__xh=0}});st.classList.add('filled');
+  st.style.zoom='';cards().forEach(function(c){if(c.__xh){c.style.removeProperty('height');c.__xh=0}});st.classList.add('filled');L1=99;
   if(over()){st.classList.remove('filled');return}
-  var k=1,KM=kd?2.6:1.9;while(k<KM){st.style.zoom=k+.05;if(over()||used().free<6){st.style.zoom=k===1?'':k;break}k=Math.round((k+.05)*100)/100}
+  L1=99;L1=ln();if(L1>1){var fb0=st.querySelector('.card.fixed[style*="ltr"]');for(var fz=34;fz>=20&&ln()>1;fz-=2){fb0.style.fontSize=fz+'px';[].forEach.call(fb0.children,function(c){c.style.minWidth='34px';c.style.padding='0 2px'});fb0.style.gap='4px'}L1=ln()}var k=1,KM=kd?2.6:1.9;while(k<KM){st.style.zoom=k+.05;if(over()||used().free<6){st.style.zoom=k===1?'':k;break}k=Math.round((k+.05)*100)/100}
   if(st.classList.contains('rfwait'))return;
-  var f=used().free/k,C=cards();if(f>26&&C.length){var tops={};C.forEach(function(c){tops[Math.round(c.getBoundingClientRect().top)]=1});var n=Object.keys(tops).length,add=Math.floor((f-8)/n);
+  var f=used().free/k,C=cards();if(kd&&DD.kind==='cloze'&&f>40){var bx=st.querySelector('.card.fixed'),cs=st.querySelectorAll('.row>.card');if(bx&&cs.length&&cs.length<4&&!bx.__gr){bx.__gr=1;var h0=bx.offsetHeight,c0=cs[0].offsetHeight;f=Math.min(f-14,h0+c0);bx.style.minHeight=Math.round(bx.offsetHeight+f*.4)+'px';[].forEach.call(cs,function(c){c.style.minHeight=Math.round(c.offsetHeight+f*.45)+'px';c.style.minWidth=Math.floor(Math.min((st.clientWidth-16)/cs.length-4,c.offsetHeight*1.2))+'px';c.style.fontSize='58px'});return}}if(f>26&&C.length){var tops={};C.forEach(function(c){tops[Math.round(c.getBoundingClientRect().top)]=1});var n=Object.keys(tops).length,add=Math.floor((f-8)/n);
    for(;add>6;add=Math.floor(add*.7)){C.forEach(function(c){if(!c.__b)c.__b=c.offsetHeight;c.__xh=1;c.style.setProperty('height',Math.min(c.offsetWidth*1.25,c.__b+add)+'px','important')});if(!over())break}
    C.forEach(function(c){c.__b=0})}
  }finally{setTimeout(function(){busy=0},0)}}
