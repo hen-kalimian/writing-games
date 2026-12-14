@@ -60,3 +60,10 @@ body.hs .card{justify-content:center;text-align:center}
 body.hs .card .label{flex:0 1 auto;text-align:center}
 body.hs .img-actions,body.hs .nm-row{justify-content:center}
 body.hs .back{display:flex;width:max-content;margin-left:auto;margin-right:auto}
+body.hs .card{justify-content:center!important;align-items:center}
+body.hs .card .label{flex:0 1 auto!important;text-align:center!important;width:auto}
+/* כרטיס שנשאר לבד בשורה עומד באמצע */
+body.hs .grid.hs-tiles{display:flex!important;flex-wrap:wrap;justify-content:center}
+body.hs .grid.hs-tiles>.card{flex:0 0 calc(50% - 5px);width:auto}
+body.hs .grid.hs-tiles>#opening-video{flex-basis:100%}
+@media (max-width:370px){body.hs .grid.hs-tiles>.card{flex-basis:100%}}
