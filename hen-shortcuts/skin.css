@@ -50,3 +50,13 @@ body.hs .item{border:0;border-radius:20px;box-shadow:0 2px 10px rgba(184,35,107,
 body.hs .item .box{border:0;border-radius:14px}
 body.hs .back{border:1px solid #FBC5D6;border-radius:999px;color:#B8236B}
 @media (max-width:370px){body.hs .grid.hs-tiles{grid-template-columns:1fr}}
+
+/* הכול ממורכז (חן, 14.12.26) */
+body.hs .cal-btn,body.hs .zoom-btn{display:flex!important;width:max-content;max-width:100%;margin-left:auto!important;margin-right:auto!important;justify-content:center;text-align:center}
+body.hs .search-card,body.hs .wide-card,body.hs .footer-card,body.hs .footer-note,body.hs .meeting-note,body.hs .signature,body.hs .next-meet{text-align:center}
+body.hs .search-card input,body.hs .search input{text-align:center}
+body.hs .search-card li,body.hs .search-card li a{text-align:center}
+body.hs .card{justify-content:center;text-align:center}
+body.hs .card .label{flex:0 1 auto;text-align:center}
+body.hs .img-actions,body.hs .nm-row{justify-content:center}
+body.hs .back{display:flex;width:max-content;margin-left:auto;margin-right:auto}
