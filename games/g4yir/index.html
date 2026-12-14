@@ -204,6 +204,11 @@ function say(src, cb){
     if (voiceCb){ const c = voiceCb; voiceCb = null; setTimeout(c, 600); }
   });
 }
+/*__SAYTHEN: ממשיכים גם כשההקלטה נתקעה או נקטעה, אחרי 6 שניות בלי שום התקדמות בקול (חן, 14.12.26)*/
+function sayThen(t, src, fn){ let fired = false, last = -1, idle = 0;
+  const run = () => { if (fired || t !== token) return; fired = true; clearInterval(iv); fn(); };
+  const iv = setInterval(() => { if (fired || t !== token){ clearInterval(iv); return; } const now = voice.currentTime; if (!voice.paused && now !== last) idle = 0; else idle += 500; last = now; if (idle >= 6000) run(); }, 500);
+  say(src, run); }
 function stopVoice(){ voice.pause(); voiceCb = null; }
 let ac;
 function tone(freqs, dur, vol){
@@ -340,7 +345,7 @@ function renderR(s, t){
   if (s.layers) renderLayers(s, t); else img(s);
   const a = s.acts[0];
   const stk = (s.layers || []).filter(l => l.show === 2 || l.hot || l.snd);
-  if (!stk.length){ say(introOf(a), () => finishStep(t, a.intro ? 700 : 3000)); stage.addEventListener('pointerdown', ev => { if (t !== token) return; try { ding(); const pt = toStage(ev); popAt(pt.x, pt.y); } catch (x) {} }); return; }   /*__TAPFB: לחיצה על שקף בלי פעילות נותנת צליל וניצוץ במקום שקט (חן, 29.10.26)*/   // שקף בלי פעילות: בסוף ההקלטה עוברים לבד (חן, 11.10.26)
+  if (!stk.length){ sayThen(t, introOf(a), () => finishStep(t, a.intro ? 700 : 3000)); stage.addEventListener('pointerdown', ev => { if (t !== token) return; try { ding(); const pt = toStage(ev); popAt(pt.x, pt.y); } catch (x) {} }); return; }   /*__TAPFB: לחיצה על שקף בלי פעילות נותנת צליל וניצוץ במקום שקט (חן, 29.10.26)*/   // שקף בלי פעילות: בסוף ההקלטה עוברים לבד (חן, 11.10.26)
   /*__STKWAIT: שקף עם מדבקות שלוחצים עליהן לא עובר לבד אחרי ההוראה; ממשיכים רק אחרי שנלחצו כולן (חן, 29.10.26) */
   const seen = new Set();
   stkHook = (l, e) => { if (t !== token) return; if (e.__hint){ try { e.__hint.cancel(); } catch (x) {} e.__hint = null; } seen.add(l); if (seen.size >= stk.length) setTimeout(() => finishStep(t, 700), 2600); };
@@ -783,7 +788,7 @@ function renderA(s, t){
     });
     ov.appendChild(p);
   });
-  say(introOf(a), () => { if (!n) finishStep(t, a.intro ? 700 : 3000); });
+  if (!n) sayThen(t, introOf(a), () => finishStep(t, a.intro ? 700 : 3000)); else say(introOf(a));
   if (!n) return;
   setTimeout(() => { if (t === token) pulseNext(true); }, 12000);
 }
@@ -880,7 +885,7 @@ function finish(){
 
 /* ---------- כפתורים ---------- */
 $('mute').onclick = () => { muted = !muted; voice.volume = muted ? 0 : 1; $('waves').style.display = muted ? 'none' : ''; };
-$('spk').onclick = () => { const src = spkSrc(); if (!src) return; $('spk').classList.remove('need'); if (!voice.paused && voice.src && voice.src.split('/').pop() === src.split('/').pop()){ voice.currentTime = 0; return; } if (muted){ muted = false; $('waves').style.display = ''; } say(src); };
+$('spk').onclick = () => { const src = spkSrc(); if (!src) return; $('spk').classList.remove('need'); if (!voice.paused && voice.src && voice.src.split('/').pop() === src.split('/').pop()){ voice.currentTime = 0; return; } if (muted){ muted = false; $('waves').style.display = ''; } say(src, voiceCb); };
 
 const fsEl = document.documentElement;
 const canFs = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
