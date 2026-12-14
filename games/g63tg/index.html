@@ -305,6 +305,13 @@ function layerEl(l, pointer){
   e.style.cssText = 'position:absolute;left:' + (512 - l.w / 2) + 'px;top:' + (384 - l.h / 2) + 'px;width:' + l.w + 'px;height:' + l.h + 'px;transform-origin:50% 50%;transform:translate(' + inSlide(l, 0) + 'px,' + inSlide(l, 1) + 'px) matrix(' + l.m.slice(0, 4).join(',') + ',0,0);pointer-events:' + (pointer ? 'auto' : 'none');
   return e;
 }
+/*__HIDETAP: ציור שמסומן "נעלם בלחיצה" במקור נעלם כשלוחצים עליו, והלחיצה נספרת לציור שנגעו בו ולא למסגרת השקופה שלו (חן, 14.12.26)*/
+function layerAlpha(e, l, pt){ try { if (!e.naturalWidth) return 255; if (!e.__cv){ const k = Math.min(1, 400 / Math.max(e.naturalWidth, e.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(e.naturalWidth * k)); c.height = Math.max(1, Math.round(e.naturalHeight * k)); c.getContext('2d', { willReadFrequently: true }).drawImage(e, 0, 0, c.width, c.height); e.__cv = c; }
+    const p = new DOMMatrix([l.m[0], l.m[1], l.m[2], l.m[3], 512 + inSlide(l, 0), 384 + inSlide(l, 1)]).inverse().transformPoint(new DOMPoint(pt.x, pt.y)); const x = Math.floor((p.x / l.w + .5) * e.__cv.width), y = Math.floor((p.y / l.h + .5) * e.__cv.height);
+    if (x < 0 || y < 0 || x >= e.__cv.width || y >= e.__cv.height) return -1; return e.__cv.getContext('2d').getImageData(x, y, 1, 1).data[3]; } catch (x) { return 255; } }
+function pickLayer(ev){ const pt = toStage(ev), els = document.elementsFromPoint(ev.clientX, ev.clientY).filter(x => x.__lay && !x.__gone); const hit = els.find(x => layerAlpha(x, x.__lay, pt) > 25); if (hit) return hit;
+  const near = els.filter(x => { const r = x.getBoundingClientRect(), q = stage.getBoundingClientRect(); return r.width * r.height < q.width * q.height * .4; }).map(x => [x, Math.hypot(512 + x.__lay.m[4] - pt.x, 384 + x.__lay.m[5] - pt.y)]).sort((a, b) => a[1] - b[1]); return near.length ? near[0][0] : null; }
+function hideSticker(e){ e.__gone = true; e.style.pointerEvents = 'none'; if (e.__hint){ try { e.__hint.cancel(); } catch (x) {} e.__hint = null; } const T = e.style.transform; e.animate([{ transform: T, opacity: 1 }, { transform: T + ' scale(1.15)', opacity: 1, offset: .35 }, { transform: T + ' scale(.3)', opacity: 0 }], { duration: 420, easing: 'ease-in' }); e.style.opacity = 0; popSnd(); }
 function popSticker(e, l){
   e.style.transition = 'none'; e.style.opacity = 1;
   e.animate([{ transform: e.style.transform + ' scale(.2)', opacity: 0 }, { transform: e.style.transform + ' scale(1.12)', opacity: 1, offset: .7 }, { transform: e.style.transform + ' scale(1)', opacity: 1 }], { duration: 480, easing: 'ease-out' });
@@ -313,17 +320,18 @@ const HUES = [0, 130, 215, 295];   // כל מדבקת ד בצבע אחר
 function renderLayers(s, t){ __sh = slideShift(s);
   let ci = 0;
   s.layers.forEach(l => {
-    const interactive = l.show === 2 || !!l.snd;
+    const hide = s.t === 'R' && l.show === 1, interactive = l.show === 2 || hide || !!l.snd;
     const e = layerEl(l, interactive);
     if (interactive){
       if (l.show === 2) e.style.opacity = 0;
       if (s.i === 38 && l.show === 2) e.style.filter = 'hue-rotate(' + HUES[ci++ % 4] + 'deg)';
-      e.style.cursor = 'pointer';
+      e.style.cursor = 'pointer'; if (s.t === 'R') e.__lay = l;
       e.addEventListener('pointerdown', ev => {
-        if (t !== token) return; ev.preventDefault();
+        if (t !== token) return; ev.preventDefault(); if (s.t === 'R' && !ev.__fwd){ const h = pickLayer(ev); if (!h) return; if (h !== e){ const n = new PointerEvent('pointerdown', { clientX: ev.clientX, clientY: ev.clientY, pointerId: ev.pointerId, bubbles: false, cancelable: true }); n.__fwd = true; h.dispatchEvent(n); return; } }
         const shown = e.style.opacity === '1';
         if (l.show === 2 && shown && l.tog){ e.style.opacity = 0; return; }
         if (l.show === 2 && !shown){ popSticker(e, l); cheer(); if (typeof stkHook === 'function') stkHook(l, e); }
+        if (hide){ if (e.__gone) return; hideSticker(e); if (!l.snd && typeof stkHook === 'function') stkHook(l, e); }
         if (l.snd) say(l.snd);
         if (l.hot){ try { const pt = toStage(ev); popAt(pt.x, pt.y); } catch (x) {} cheer(); if (typeof stkHook === 'function') stkHook(l, e); } else if (l.snd && l.show !== 2 && typeof stkHook === 'function') stkHook(l, e);   /*__HOT: אזור לחיצה שמחזיר צליל במקום ציור שנעלם בעיצוב מחדש (חן, 29.10.26)*/
       });
@@ -336,13 +344,13 @@ function renderR(s, t){
   stkHook = null;
   if (s.layers) renderLayers(s, t); else img(s);
   const a = s.acts[0];
-  const stk = (s.layers || []).filter(l => l.show === 2 || l.hot || l.snd);
+  const stk = (s.layers || []).filter((l, _, A) => A.some(q => q.show === 2 || q.show === 1) ? (l.show === 2 || l.show === 1) : (l.hot || l.snd));
   if (!stk.length){ sayThen(t, introOf(a), () => finishStep(t, a.intro ? 700 : 3000)); stage.addEventListener('pointerdown', ev => { if (t !== token) return; try { ding(); const pt = toStage(ev); popAt(pt.x, pt.y); } catch (x) {} }); return; }   /*__TAPFB: לחיצה על שקף בלי פעילות נותנת צליל וניצוץ במקום שקט (חן, 29.10.26)*/   // שקף בלי פעילות: בסוף ההקלטה עוברים לבד (חן, 11.10.26)
   /*__STKWAIT: שקף עם מדבקות שלוחצים עליהן לא עובר לבד אחרי ההוראה; ממשיכים רק אחרי שנלחצו כולן (חן, 29.10.26) */
   const seen = new Set();
-  stkHook = (l, e) => { if (t !== token) return; if (e.__hint){ try { e.__hint.cancel(); } catch (x) {} e.__hint = null; } seen.add(l); if (seen.size >= stk.length) setTimeout(() => finishStep(t, 700), 2600); };
+  stkHook = (l, e) => { if (t !== token) return; if (e.__hint){ try { e.__hint.cancel(); } catch (x) {} e.__hint = null; } if (stk.includes(l)) seen.add(l); if (stk.includes(l) && seen.size >= stk.length) setTimeout(() => finishStep(t, 700), 2600); };
   say(introOf(a), () => { if (t !== token) return;
-    setTimeout(() => { if (t !== token) return; [...stage.querySelectorAll('img')].forEach(e => { if (e.style.opacity === '0' && e.style.cursor === 'pointer' && !e.__hint) e.__hint = e.animate([{ opacity: 0 }, { opacity: .38 }, { opacity: 0 }], { duration: 1600, iterations: Infinity, easing: 'ease-in-out' }); }); }, 3000);
+    setTimeout(() => { if (t !== token) return; [...stage.querySelectorAll('img')].forEach(e => { if (e.__lay && e.__lay.show === 1 && !e.__gone && !e.__hint) e.__hint = e.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(1.18)' }, { filter: 'brightness(1)' }], { duration: 1400, iterations: Infinity, easing: 'ease-in-out' }); if (!e.__gone && e.style.opacity === '0' && e.style.cursor === 'pointer' && !e.__hint) e.__hint = e.animate([{ opacity: 0 }, { opacity: .38 }, { opacity: 0 }], { duration: 1600, iterations: Infinity, easing: 'ease-in-out' }); }); }, 3000);
     setTimeout(() => { if (t === token) pulseNext(true); }, 15000);
   });
 }
