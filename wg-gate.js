@@ -27,6 +27,22 @@
     }
     if (ok) return;
   }
+  /* קישור אישי (חן, 16.12.26): מי שלא בתוכנית (למשל מישהי מהצוות) מקבלת קישור עם k=<קוד סודי>, שפותח רק את התיקייה שלו.
+     כאן שמור רק "טביעת אצבע" של הקוד, לא הקוד עצמו. לביטול גישה: למחוק את השורה שלה. הקוד נשמר במכשיר שלה, ונמחק מהכתובת כדי שלא יועתק בטעות. */
+  var KEYS = [
+    { who: 'דניאלה מהצוות', path: '/mult/', h: '1b17e6jwg6x' }
+  ];
+  var hk = function (k) { var h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (var i = 0; i < k.length; i++) { var c = k.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677) } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36) };
+  var keyOk = function (k) { if (!k) return false; var x = hk(k); return KEYS.some(function (e) { return e.h === x && location.pathname.indexOf(e.path) !== -1 }) };
+  if (!isMap) {
+    var kq = qs.get('k');
+    if (kq) {
+      if (keyOk(kq)) { try { localStorage.setItem('wg-key', kq) } catch (e) {} ok = true }
+      try { qs.delete('k'); var ns = qs.toString(); history.replaceState(null, '', location.pathname + (ns ? '?' + ns : '') + location.hash) } catch (e) {}
+    }
+    if (!ok) { try { ok = keyOk(localStorage.getItem('wg-key')) } catch (e) {} }
+    if (ok) return;
+  }
   if (!isMap) { try { ok = sessionStorage.getItem('wgok') === '1' } catch (e) {} }
   if (!ok && !isMap) { try { ok = (+localStorage.getItem('wg-member-until') || 0) > Date.now() } catch (e) {} }
   if (!ok && !isMap && !qs.has('wgtest')) {
