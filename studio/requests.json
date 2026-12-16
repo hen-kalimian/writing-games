@@ -9473,5 +9473,21 @@
   "title": "פרפרים",
   "when": "פעוטות: הנחיה בקול שמח ומזמין, לאט",
   "sec": "tod"
+ },
+ {
+  "text": "כִּבְשָׂה",
+  "nik": "כִּבְשָׂה",
+  "game": "../play/index.html?g=shin_train",
+  "title": "שין וסין",
+  "when": "המילה שברכבת, עם סין",
+  "sec": "shin"
+ },
+ {
+  "text": "סִין",
+  "nik": "סִין",
+  "game": "../play/index.html?g=shin_train",
+  "title": "שין וסין",
+  "when": "שם הקרון ברכבת: סין",
+  "sec": "shin"
  }
 ]
