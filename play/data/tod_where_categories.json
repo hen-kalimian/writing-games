@@ -1,0 +1,108 @@
+{
+ "id": "tod_where_categories",
+ "title": "איפה החיה? איפה האוכל?",
+ "ins": "",
+ "kind": "quiz",
+ "tpl": 5,
+ "tod": true,
+ "keep": true,
+ "opts": 2,
+ "qs": [
+  {
+   "q": {
+    "t": "אֵיפֹה הַחַיָּה?"
+   },
+   "a": [
+    {
+     "i": "img/tod/dog.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/banana.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הָאֹכֶל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/cat.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/apple.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה יֵשׁ חַיָּה?"
+   },
+   "a": [
+    {
+     "i": "img/tod/fish.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/grapes.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה יֵשׁ אֹכֶל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/bird.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/strawberry.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַחַיָּה?"
+   },
+   "a": [
+    {
+     "i": "img/tod/cat.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/apple.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הָאֹכֶל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/dog.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/banana.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  }
+ ]
+}

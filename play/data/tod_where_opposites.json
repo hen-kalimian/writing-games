@@ -1,0 +1,140 @@
+{
+ "id": "tod_where_opposites",
+ "title": "איפה הגדול? איפה הקטן?",
+ "ins": "",
+ "kind": "quiz",
+ "tpl": 5,
+ "tod": true,
+ "keep": true,
+ "opts": 2,
+ "qs": [
+  {
+   "q": {
+    "t": "אֵיפֹה הַכַּדּוּר הַגָּדוֹל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/ball-big.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/ball-small.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַדֻּבִּי הַקָּטָן?"
+   },
+   "a": [
+    {
+     "i": "img/tod/teddy-big.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/teddy-small.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַתַּפּוּחַ הַגָּדוֹל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/apple-big.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/apple-small.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַכֶּלֶב הַקָּטָן?"
+   },
+   "a": [
+    {
+     "i": "img/tod/dog-big.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/dog-small.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַכַּדּוּר הַקָּטָן?"
+   },
+   "a": [
+    {
+     "i": "img/tod/ball-small.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/ball-big.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַדֻּבִּי הַגָּדוֹל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/teddy-small.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/teddy-big.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַתַּפּוּחַ הַקָּטָן?"
+   },
+   "a": [
+    {
+     "i": "img/tod/apple-small.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/apple-big.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַכֶּלֶב הַגָּדוֹל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/dog-small.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/dog-big.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  }
+ ]
+}

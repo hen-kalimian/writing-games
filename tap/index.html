@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><script src="https://hen-kalimian.github.io/writing-games/wg-gate.js?v=4"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>פוצצו והקשיבו</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* פיצוץ בלונים לפעוטות (חן, 16.12.26): תמונה על בלון, לחיצה = הבלון מתפוצץ, התמונה גדלה, המילה נשמעת, והתמונה נעלמת מהמסך.
+   כתובת: ?set=<שם> (הסטים ב-tap/sets). */
+:root{--pink:#FDE1EA;--pink2:#FBC5D6;--fuchsia:#EF406E;--deep:#B8236B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:8px;gap:8px}
+.hud{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.goal{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;color:var(--deep);font-size:clamp(15px,3.8vw,20px);text-align:center}
+.spk,.mute,.fs{width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 0 3px var(--pink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
+.spk svg,.mute svg,.fs svg{width:21px;height:21px}
+#stage{position:relative;flex:1;min-height:0;width:100%;max-width:1100px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#DFF1FA 0%,#FDE1EA 100%);box-shadow:0 0 0 3px var(--pink);touch-action:none}
+.bal{position:absolute;cursor:pointer;animation:bob var(--d) ease-in-out infinite alternate;transition:opacity .25s}
+@keyframes bob{from{transform:translate(0,-6px) rotate(-3deg)}to{transform:translate(0,8px) rotate(3deg)}}
+.bal .b{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bal .p{position:absolute;left:9%;width:82%;top:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bal .p img{width:88%;height:88%;object-fit:contain;pointer-events:none}
+.bal.fly{animation:none;left:0;top:0}
+.bal.fly .b{inset:auto;left:0;top:0;width:100%;height:auto;animation:flap 1.5s ease-in-out infinite}
+@keyframes flap{50%{transform:scaleX(.82)}}
+.bal.fly .p{left:17%;width:66%;top:44%;box-shadow:0 0 0 3px #FBC5D6}
+.bal.fly.pop{animation:pop .28s ease-out forwards}
+.bal.pop{animation:pop .28s ease-out forwards;pointer-events:none}
+@keyframes pop{40%{transform:scale(1.22)}to{transform:scale(1.5);opacity:0}}
+.bit{position:absolute;width:12px;height:12px;border-radius:50%;pointer-events:none;transition:transform .7s ease-out,opacity .7s}
+#big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+#big img{width:min(62%,300px);max-height:66%;object-fit:contain}
+#big b{margin-top:8px;background:#fff;border-radius:999px;padding:6px 26px;color:var(--deep);font-size:clamp(24px,6.5vw,40px);box-shadow:0 0 0 4px var(--pink2)}
+#big.show{animation:grow .5s cubic-bezier(.3,1.5,.5,1) forwards}
+#big.bye{animation:bye .7s ease-in forwards}
+@keyframes grow{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+@keyframes bye{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-45%) scale(.2) rotate(8deg)}}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(254,246,245,.88);z-index:20}
+.overlay.hidden{display:none}
+.card{background:#fff;border-radius:28px;padding:20px 22px;text-align:center;box-shadow:0 0 0 4px var(--pink2);max-width:92%}
+.card h2{margin:10px 0 16px;color:var(--deep);font-size:26px}
+.card .row{display:flex;gap:10px;justify-content:center}
+.card .row img{width:92px;height:92px;object-fit:contain}
+.btn{display:block;margin:0 auto;border:0;border-radius:999px;background:var(--fuchsia);color:#fff;font:700 19px Rubik,Arial,sans-serif;padding:12px 28px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="hud">
+  <span class="goal"><span id="ins"></span><button class="spk" id="spk" type="button" aria-label="להשמיע את ההנחיה"><svg viewBox="0 0 24 24" fill="#EF406E"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="#EF406E" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button></span>
+  <button class="mute" id="mute" type="button" aria-label="קול"><svg viewBox="0 0 24 24"><path d="M9 17V5l10-2v12" stroke="#EF406E" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="17" r="2.6" fill="#EF406E"/><circle cx="16.5" cy="15" r="2.6" fill="#EF406E"/><path id="muteX" d="M3 3l18 18" stroke="#B8236B" stroke-width="2.4" stroke-linecap="round" style="display:none"/></svg></button>
+  <button class="fs" id="fs" type="button" aria-label="מסך מלא"><svg viewBox="0 0 24 24" fill="none" stroke="#EF406E" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+ </div>
+ <div id="stage"><div id="big"><img alt=""><b></b></div></div>
+</div>
+<div class="overlay hidden" id="ov"><div class="card" id="card"></div></div>
+<script src="../ios-audio.js"></script>
+<script src="../hen-voice.js"></script>
+<script>
+(function(){
+var Q=new URLSearchParams(location.search), SET=null, si=0, left=0, busy=false, muted=false, AC=null, aud=new Audio(), touched=false;
+var stage=document.getElementById('stage'), big=document.getElementById('big'), ov=document.getElementById('ov'), card=document.getElementById('card');
+function key(t){t=String(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return('0000000'+h.toString(16)).slice(-8)}
+/* קודם ההקלטה לפעוטות של חן (הטקסט עם סימן הקריאה), אחריה הקלטה רגילה שלה של אותה מילה, ורק אז קול ממוחשב */
+function say(t,plain,cb){ var fired=false, fin=function(){ if(fired)return; fired=true; cb&&cb() };
+  if(muted||!t||!touched){ setTimeout(fin,900); return }
+  HenVoice.url(t,null,function(u){ u=u||(plain&&HenVoice.urlSync(plain,null))||'../play/assets/tts/'+key(t)+'.mp3';
+    try{aud.pause()}catch(e){} aud=WGAudio.play(u); aud.onended=fin; aud.onerror=fin; aud.play().catch(fin) });
+  setTimeout(fin,4500) }
+function ac(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume() }catch(e){} return AC }
+function tone(f1,f2,d,vol,type){ if(muted||!ac())return; var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime; o.type=type||'sine'; o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.02) }
+function layout(){ var R=stage.getBoundingClientRect(), bs=[].slice.call(stage.querySelectorAll('.bal')), n=+stage.dataset.n||1;
+  var cols=R.width>R.height*1.25?n:(n<=2?1:2); if(n===2&&R.width>R.height*.95) cols=2; var rows=Math.ceil(n/cols), cw=R.width/cols, ch=R.height/rows;
+  var w=Math.min(cw*.88,(ch-22)*.66), h=w/.607; if(h>ch-22){ h=ch-22; w=h*.607 }
+  if(SET.skin==='fly'){ var fw=Math.min(R.width*(R.width<600?.4:.21),R.height*.34); bs.forEach(function(b){ var i=+b.dataset.i, fc=R.width<600?2:n, fr=Math.ceil(n/fc);
+    b._w=fw; b._h=fw*1.12; if(b._x==null){ b._x=(i%fc+.5)*R.width/fc-fw/2; b._y=(Math.floor(i/fc)+.5)*R.height/fr-b._h/2; b._a=Math.random()*6.28; b._ph=Math.random()*6.28 }
+    b.style.width=fw+'px'; b.style.height=b._h+'px' }); return }
+  bs.forEach(function(b){ var i=+b.dataset.i, r=Math.floor(i/cols), inRow=Math.min(cols,n-r*cols), c=i%cols, off=(R.width-inRow*cw)/2;
+    Object.assign(b.style,{left:(off+c*cw+(cw-w)/2)+'px',top:(r*ch+(ch-h)/2)+'px',width:w+'px',height:h+'px'}) }) }
+function build(){ var S=SET.screens[si]; [].slice.call(stage.querySelectorAll('.bal,.bit')).forEach(function(e){e.remove()}); left=S.length; busy=false; stage.dataset.n=S.length; big.className='';
+  var off=Math.floor(Math.random()*6);
+  S.forEach(function(it,i){ var b=document.createElement('div'); b.className='bal'+(SET.skin==='fly'?' fly':''); b.dataset.i=i; b.style.setProperty('--d',(2.6+i*.37)+'s');
+    b.innerHTML='<img class="b" src="../play/assets/'+(SET.skin==='fly'?'bfly/b'+((off+i*2)%7+1):'balloons/b'+((off+i)%6+1))+'.png" alt=""><span class="p"><img src="art/'+it.img+'.png" alt="'+it.word+'"></span>';
+    if(it.scale) b.querySelector('.p img').style.transform='scale('+it.scale+')';
+    b.addEventListener('click',function(){ hit(b,it) }); stage.appendChild(b) });
+  layout() }
+/* פרפרים לפעוטות: עפים לאט מאוד ומשנים כיוון בהדרגה, כדי שאצבע קטנה תספיק לתפוס */
+var tPrev=0;
+function roam(ts){ var dt=Math.min(.05,(ts-tPrev)/1000||.016); tPrev=ts; if(SET&&SET.skin==='fly'&&!busy){ var R=stage.getBoundingClientRect();
+  [].forEach.call(stage.querySelectorAll('.bal.fly:not(.pop)'),function(b){ if(b._x==null) return; b._ph+=dt*.6; b._a+=Math.sin(b._ph)*dt*.8;
+    var v=Math.max(18,Math.min(32,R.width*.035)); b._x+=Math.cos(b._a)*v*dt; b._y+=Math.sin(b._a)*v*dt;
+    var mx=Math.max(0,R.width-b._w), my=Math.max(0,R.height-b._h);
+    if(b._x<0||b._x>mx){ b._a=3.14159-b._a; b._x=Math.max(0,Math.min(mx,b._x)) }
+    if(b._y<0||b._y>my){ b._a=-b._a; b._y=Math.max(0,Math.min(my,b._y)) }
+    b.style.transform='translate('+b._x+'px,'+b._y+'px)' }) }
+  requestAnimationFrame(roam) }
+requestAnimationFrame(roam);
+function bits(b){ var r=b.getBoundingClientRect(), s=stage.getBoundingClientRect(), C=['#FBC5D6','#EF406E','#A9E2D8','#BFE3F3','#FFD97A'];
+  for(var k=0;k<14;k++){ (function(k){ var e=document.createElement('i'); e.className='bit'; e.style.background=C[k%5]; e.style.left=(r.left-s.left+r.width/2)+'px'; e.style.top=(r.top-s.top+r.height*.35)+'px'; stage.appendChild(e);
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ var a=k/14*6.28, d=60+Math.random()*90; e.style.transform='translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px)'; e.style.opacity=0 }) }); setTimeout(function(){ e.remove() },800) })(k) } }
+function hit(b,it){ if(busy||b.classList.contains('pop')) return; busy=true; touched=true; ac();
+  tone(900,160,.14,.16,'triangle'); bits(b); if(SET.skin==='fly'){ b.style.left=b._x+'px'; b.style.top=b._y+'px'; b.style.transform='' } b.classList.add('pop'); setTimeout(function(){ b.remove() },320);
+  var im=big.querySelector('img'); im.src='art/'+it.img+'.png'; im.style.transform=it.scale?'scale('+it.scale+')':''; big.querySelector('b').textContent=it.word;
+  [].forEach.call(stage.querySelectorAll('.bal'),function(o){ if(o!==b) o.style.opacity='.12' });
+  big.className=''; void big.offsetWidth; big.className='show';
+  setTimeout(function(){ var t0=Date.now(); say(it.say,it.plain,function(){ setTimeout(function(){
+    big.className='bye'; tone(520,900,.3,.06);
+    setTimeout(function(){ big.className=''; [].forEach.call(stage.querySelectorAll('.bal'),function(o){ o.style.opacity='' }); left--; busy=false; if(left<=0) next() },750) },Math.max(500,1900-(Date.now()-t0))) }) },330) }
+function next(){ si++; [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ tone(f,f*1.003,.45,.07) },i*120) });
+  if(si>=SET.screens.length){ ov.classList.remove('hidden'); card.innerHTML='<div class="row">'+SET.screens[0].slice(0,3).map(function(x){return '<img src="art/'+x.img+'.png" alt="">'}).join('')+'</div><h2>כל הכבוד!</h2><button class="btn" id="go">לְשַׂחֵק שׁוּב</button>';
+    document.getElementById('go').onclick=function(){ ov.classList.add('hidden'); si=0; build() }; try{ window.WGEnd&&(WGEnd.replay=function(){ document.getElementById('go').click() },WGEnd()) }catch(e){} return }
+  build() }
+document.getElementById('spk').onclick=function(){ touched=true; ac(); say(SET.insSay||SET.ins,null) };
+document.getElementById('mute').onclick=function(){ muted=!muted; document.getElementById('muteX').style.display=muted?'':'none'; if(muted) try{aud.pause()}catch(e){} };
+document.getElementById('fs').onclick=function(){ var d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d) };
+addEventListener('pointerdown',function(){ touched=true },true);
+addEventListener('resize',function(){ SET&&layout() });
+window.__T=function(){ return {si:si,screens:SET?SET.screens.length:0,left:left,busy:busy,over:!ov.classList.contains('hidden')} };
+fetch('sets/'+(Q.get('set')||'expand')+'.json?v=1').then(function(r){return r.json()}).then(function(s){ SET=s; document.title=s.title; document.getElementById('ins').textContent=s.ins; build() });
+})();
+</script>
+<script src="../end-fs.js"></script><script src="../first-ins.js"></script>
+</body>
+</html>

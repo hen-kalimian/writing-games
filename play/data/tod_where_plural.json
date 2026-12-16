@@ -1,0 +1,140 @@
+{
+ "id": "tod_where_plural",
+ "title": "איפה הבננה? איפה הבננות?",
+ "ins": "",
+ "kind": "quiz",
+ "tpl": 5,
+ "tod": true,
+ "keep": true,
+ "opts": 2,
+ "qs": [
+  {
+   "q": {
+    "t": "אֵיפֹה הַבָּנָנוֹת?"
+   },
+   "a": [
+    {
+     "i": "img/tod/banana3.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/banana.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַתַּפּוּחַ?"
+   },
+   "a": [
+    {
+     "i": "img/tod/apple3.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/apple.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַדָּגִים?"
+   },
+   "a": [
+    {
+     "i": "img/tod/fish3.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/fish.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַכַּדּוּר?"
+   },
+   "a": [
+    {
+     "i": "img/tod/ball3.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/ball.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַבָּנָנָה?"
+   },
+   "a": [
+    {
+     "i": "img/tod/banana.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/banana3.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַתַּפּוּחִים?"
+   },
+   "a": [
+    {
+     "i": "img/tod/apple.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/apple3.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַדָּג?"
+   },
+   "a": [
+    {
+     "i": "img/tod/fish.jpg",
+     "ok": true
+    },
+    {
+     "i": "img/tod/fish3.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֵיפֹה הַכַּדּוּרִים?"
+   },
+   "a": [
+    {
+     "i": "img/tod/ball.jpg",
+     "ok": false
+    },
+    {
+     "i": "img/tod/ball3.jpg",
+     "ok": true
+    }
+   ],
+   "n": 1
+  }
+ ]
+}
