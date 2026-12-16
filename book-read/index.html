@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:transparent;font-family:Rubik,Arial,sans-serif;color:#5E5A73}
-#app{max-width:860px;margin:0 auto;padding:6px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#app{max-width:860px;margin:0 auto;padding:6px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #stage{position:relative;width:100%;aspect-ratio:1280/808;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #FBC5D6,0 10px 26px rgba(184,35,107,.14);-webkit-user-select:none;user-select:none;touch-action:pan-y;overflow:hidden;cursor:grab}
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
@@ -17,40 +17,43 @@ html,body{margin:0;background:transparent;font-family:Rubik,Arial,sans-serif;col
 #endrow.on{display:flex}
 .big{display:flex;align-items:center;gap:10px;border:0;border-radius:18px;background:linear-gradient(135deg,#EF406E,#F27A9B);color:#fff;font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(16px,4.4vw,22px);padding:11px 26px;box-shadow:0 8px 22px rgba(239,64,110,.3);cursor:pointer}
 .rot{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
-#musicBtn{border:2px solid #FBC5D6;background:#fff;color:#B8236B;font-family:Rubik,sans-serif;font-weight:700;font-size:14px;border-radius:30px;padding:6px 16px;cursor:pointer}
-#bar{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+#musicBtn{position:absolute;top:6px;left:6px;z-index:10;width:26px;height:26px;border-radius:50%;border:1.5px solid #FBC5D6;background:rgba(255,255,255,.88);color:#B8236B;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(184,35,107,.18)}
+#musicBtn svg{width:14px;height:14px}
+#musicBtn .x{display:none}#musicBtn.off .x{display:inline}#musicBtn.off{opacity:.75}
+#bar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
 .nav{border:2px solid #FBC5D6;background:#fff;color:#B8236B;font-family:Rubik,sans-serif;font-weight:700;font-size:16px;border-radius:30px;padding:8px 18px;cursor:pointer}
+.ico{width:32px;height:32px;flex:0 0 32px;border-radius:50%;border:1.5px solid #FBC5D6;background:#fff;color:#B8236B;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.ico svg{width:16px;height:16px}
+.ico:disabled{opacity:.35;cursor:default}
+#next{flex:0 1 auto;font-size:14px;font-weight:700;padding:6px 16px;white-space:nowrap}
 .nav:disabled{opacity:.35;cursor:default}
 .nav.main{background:#EF406E;border-color:#EF406E;color:#fff}
 #dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:100%}
 #dots i{width:9px;height:9px;border-radius:50%;background:#F5D3DC}
 #dots i.on{background:#EF406E;transform:scale(1.25)}
 #dots i.done{background:#F8A7BC}
-#audioRow{display:flex;justify-content:center;width:100%}
-#abtn{border:2px solid #EF406E;background:#fff;color:#B8236B;font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(16px,4.4vw,20px);border-radius:30px;padding:10px 26px;cursor:pointer;display:flex;align-items:center;gap:10px}
-#abtn.on{background:#EF406E;color:#fff}
-#abtn svg{width:20px;height:20px;fill:currentColor}
+#abtn.on{background:#EF406E;border-color:#EF406E;color:#fff}
+#abtn svg{fill:currentColor}
 </style></head><body>
 <div id="app">
   <div id="stage">
     <video id="v" playsinline preload="auto"></video>
     <canvas id="cv" width="1280" height="808"></canvas>
     <div id="hint"></div>
+    <button id="musicBtn" type="button" aria-label="מוזיקת רקע" title="מוזיקת רקע"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="x" d="M3 3l18 18"/></svg></button>
     <div id="endrow"><button class="big" id="againBtn" type="button"><svg class="rot" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5V8h-4.5"/></svg><span>לקריאה נוספת</span></button></div>
   </div>
   <div id="dots"></div>
-  <div id="bar"><button class="nav" id="prev" type="button">לעמוד הקודם</button><button class="nav main" id="next" type="button">פתחו את הספר</button></div>
-  <div id="audioRow"><button id="abtn" type="button"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span id="alabel">להאזנה רציפה</span></button></div>
-  <div id="audioRow2" style="display:flex;justify-content:center"><button id="musicBtn" type="button">מוזיקת רקע: פועלת</button></div>
+  <div id="bar"><button class="ico" id="prev" type="button" aria-label="לעמוד הקודם" title="לעמוד הקודם"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button><button class="nav main" id="next" type="button">פתחו את הספר</button><button class="ico" id="abtn" type="button" aria-label="להאזנה רציפה" title="להאזנה רציפה"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button></div>
   <audio id="aud" preload="none"></audio>
   <audio id="bgm" preload="auto" loop></audio>
 </div>
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},stage=$('stage'),v=$('v'),cv=$('cv'),cx=cv.getContext('2d'),aud=$('aud'),VER='5',AUTO_MS=8000,W=1280,H=808;
-var bgm=$('bgm'),musicOn=true,musicStarted=false;bgm.volume=.13;
-function startMusic(){if(musicStarted||!musicOn)return;musicStarted=true;if(!bgm.src)bgm.src='bgmusic.mp3?v='+VER;var p=bgm.play();if(p&&p.catch)p.catch(function(){musicStarted=false})}
-$('musicBtn').onclick=function(){musicOn=!musicOn;if(musicOn){musicStarted=false;startMusic()}else bgm.pause();$('musicBtn').textContent='מוזיקת רקע: '+(musicOn?'פועלת':'כבויה')};
+var bgm=$('bgm'),musicOn=true,musicStarted=false;bgm.volume=1;
+function startMusic(){if(musicStarted||!musicOn)return;musicStarted=true;if(!bgm.src)bgm.src='bgmusic-soft.mp3?v='+VER;var p=bgm.play();if(p&&p.catch)p.catch(function(){musicStarted=false})}
+$('musicBtn').onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();musicOn=!musicOn;if(musicOn){musicStarted=false;startMusic()}else bgm.pause();$('musicBtn').classList.toggle('off',!musicOn)};
 var clips=[],imgs={},cover=new Image(),idx=-1,busy=false,ended=false,timer=0,hintRaf=0,drag=null,AC=null,wasPlaying=false;
 var off=document.createElement('canvas');off.width=W;off.height=H;var ocx=off.getContext('2d');
 cover.src='cover.jpg?v='+VER;
@@ -78,7 +81,7 @@ function render(A,B,xf){
 }
 function animate(from,to,ms,step,done){var t0=null;(function f(ts){if(t0===null)t0=ts;var k=Math.min(1,(ts-t0)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;step(from+(to-from)*e);if(k<1)requestAnimationFrame(f);else done&&done()})(performance.now())}
 function dots(){var h='';for(var i=0;i<clips.length;i++)h+='<i class="'+(i===idx?'on':(i<idx?'done':''))+'"></i>';$('dots').innerHTML=h}
-function ui(){$('prev').disabled=idx<0;var last=idx>=clips.length-1;$('next').disabled=last;$('next').textContent=idx<0?'פתחו את הספר':(last?'הגענו לסוף הספר':'דפדפו לעמוד הבא');dots()}
+function ui(){$('prev').disabled=idx<0;var last=idx>=clips.length-1;$('next').disabled=last;$('next').textContent=idx<0?'פתחו את הספר':(last?'הגענו לסוף הספר':'לעמוד הבא');dots()}
 function stopHint(){clearTimeout(timer);timer=0;cancelAnimationFrame(hintRaf);hintRaf=0;$('hint').classList.remove('on')}
 /* hint: the page corner lifts a little and peeks at the next page, then (after 8s) turns by itself */
 function startHint(text,auto){stopHint();if(busy)return;var A=idx<0?cover:snapshot(),B=poster(idx+1);if(!B)return;var A2=A;if(A===off){var c2=document.createElement('canvas');c2.width=W;c2.height=H;c2.getContext('2d').drawImage(off,0,0);A2=c2}
@@ -119,7 +122,7 @@ stage.addEventListener('pointerup',endDrag);stage.addEventListener('pointercance
 document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')turn(1);if(e.key==='ArrowRight')turn(-1)});
 $('next').onclick=function(){startMusic();turn(1)};$('prev').onclick=function(){startMusic();turn(-1)};
 $('againBtn').onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();if(busy)return;stopHint();$('endrow').classList.remove('on');v.pause();aud.pause();setA(false);ended=false;idx=-1;ui();v.removeAttribute('src');v.load();startHint('לחצו על הספר כדי לפתוח אותו',false)};
-function setA(on){$('abtn').classList.toggle('on',on);$('alabel').textContent=on?'עצירת ההאזנה':'להאזנה רציפה';$('abtn').querySelector('path').setAttribute('d',on?'M6 5h4v14H6zm8 0h4v14h-4z':'M8 5v14l11-7z')}
+function setA(on){$('abtn').classList.toggle('on',on);$('abtn').setAttribute('aria-label',on?'עצירת ההאזנה':'להאזנה רציפה');$('abtn').title=on?'עצירת ההאזנה':'להאזנה רציפה';$('abtn').querySelector('path').setAttribute('d',on?'M6 5h4v14H6zm8 0h4v14h-4z':'M8 5v14l11-7z')}
 $('abtn').onclick=function(){if(aud.paused){v.pause();stopHint();if(!aud.src)aud.src=window.__AUDIO;aud.play();setA(true)}else{aud.pause();setA(false);if(ended&&idx>=0&&idx<clips.length-1&&!busy)startHint('משכו את הדף ימינה, או חכו רגע',true)}};
 aud.addEventListener('ended',function(){setA(false)});
 fetch('clips.json?v='+VER).then(function(r){return r.json()}).then(function(j){clips=j.clips;window.__AUDIO=j.audio+'?v='+VER;for(var i=0;i<3;i++)poster(i);ui();var go=function(){startHint('לחצו על הספר כדי לפתוח אותו',false)};if(cover.complete)go();else cover.onload=go});

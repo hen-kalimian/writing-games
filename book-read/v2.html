@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:transparent;font-family:Rubik,Arial,sans-serif;color:#5E5A73}
-#app{max-width:860px;margin:0 auto;padding:6px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#app{max-width:860px;margin:0 auto;padding:6px 8px 6px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #stage{position:relative;width:100%;aspect-ratio:1280/808;border-radius:18px;background:#fff;box-shadow:0 0 0 3px #FBC5D6,0 10px 26px rgba(184,35,107,.14);-webkit-user-select:none;user-select:none;touch-action:pan-y;overflow:hidden;cursor:grab}
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;pointer-events:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
@@ -17,15 +17,15 @@ html,body{margin:0;background:transparent;font-family:Rubik,Arial,sans-serif;col
 #endrow.on{display:flex}
 .big{display:flex;align-items:center;gap:10px;border:0;border-radius:18px;background:linear-gradient(135deg,#EF406E,#F27A9B);color:#fff;font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(16px,4.4vw,22px);padding:11px 26px;box-shadow:0 8px 22px rgba(239,64,110,.3);cursor:pointer}
 .rot{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
-#musicBtn{position:absolute;top:8px;left:8px;z-index:10;width:34px;height:34px;border-radius:50%;border:2px solid #FBC5D6;background:rgba(255,255,255,.88);color:#B8236B;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(184,35,107,.18)}
-#musicBtn svg{width:18px;height:18px}
+#musicBtn{position:absolute;top:6px;left:6px;z-index:10;width:26px;height:26px;border-radius:50%;border:1.5px solid #FBC5D6;background:rgba(255,255,255,.88);color:#B8236B;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 2px 8px rgba(184,35,107,.18)}
+#musicBtn svg{width:14px;height:14px}
 #musicBtn .x{display:none}#musicBtn.off .x{display:inline}#musicBtn.off{opacity:.75}
 #bar{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
 .nav{border:2px solid #FBC5D6;background:#fff;color:#B8236B;font-family:Rubik,sans-serif;font-weight:700;font-size:16px;border-radius:30px;padding:8px 18px;cursor:pointer}
-.ico{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:2px solid #FBC5D6;background:#fff;color:#B8236B;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
-.ico svg{width:22px;height:22px}
+.ico{width:32px;height:32px;flex:0 0 32px;border-radius:50%;border:1.5px solid #FBC5D6;background:#fff;color:#B8236B;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.ico svg{width:16px;height:16px}
 .ico:disabled{opacity:.35;cursor:default}
-#next{flex:0 1 auto;font-size:clamp(15px,4.2vw,18px);font-weight:800;padding:10px 22px;white-space:nowrap}
+#next{flex:0 1 auto;font-size:14px;font-weight:700;padding:6px 16px;white-space:nowrap}
 .nav:disabled{opacity:.35;cursor:default}
 .nav.main{background:#EF406E;border-color:#EF406E;color:#fff}
 #dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;max-width:100%}
@@ -51,8 +51,8 @@ html,body{margin:0;background:transparent;font-family:Rubik,Arial,sans-serif;col
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)},stage=$('stage'),v=$('v'),cv=$('cv'),cx=cv.getContext('2d'),aud=$('aud'),VER='5',AUTO_MS=8000,W=1280,H=808;
-var bgm=$('bgm'),musicOn=true,musicStarted=false;bgm.volume=.13;
-function startMusic(){if(musicStarted||!musicOn)return;musicStarted=true;if(!bgm.src)bgm.src='bgmusic.mp3?v='+VER;var p=bgm.play();if(p&&p.catch)p.catch(function(){musicStarted=false})}
+var bgm=$('bgm'),musicOn=true,musicStarted=false;bgm.volume=1;
+function startMusic(){if(musicStarted||!musicOn)return;musicStarted=true;if(!bgm.src)bgm.src='bgmusic-soft.mp3?v='+VER;var p=bgm.play();if(p&&p.catch)p.catch(function(){musicStarted=false})}
 $('musicBtn').onclick=function(e){if(e&&e.stopPropagation)e.stopPropagation();musicOn=!musicOn;if(musicOn){musicStarted=false;startMusic()}else bgm.pause();$('musicBtn').classList.toggle('off',!musicOn)};
 var clips=[],imgs={},cover=new Image(),idx=-1,busy=false,ended=false,timer=0,hintRaf=0,drag=null,AC=null,wasPlaying=false;
 var off=document.createElement('canvas');off.width=W;off.height=H;var ocx=off.getContext('2d');
