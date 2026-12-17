@@ -61,6 +61,7 @@
   #lres li:last-child a{border-bottom:0;}
   #lres .t{font-weight:600;font-size:15px;line-height:1.4;}
   #lres .w{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  #lres .nw{display:inline-block;background:#FDE1EA;color:#B8236B;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;}
   #lres .none{padding:10px 4px;font-size:14px;color:var(--muted);}
   #lres .where{display:inline-block;font-size:12px;font-weight:600;background:var(--mint-tint);color:var(--mint-dark);border-radius:999px;padding:1px 10px;margin-inline-start:6px;}
   .date-chip.next{background:var(--rose-tint);border-color:#fbd9e4;color:var(--rose-dark);}
@@ -263,14 +264,14 @@ html body .grid .card.wide,html body .grid .card:last-child:nth-child(odd){grid-
     function norm(t){return String(t||'').replace(/[֑-ׇ]/g,'').replace(/[׳״"'`]/g,'').toLowerCase().trim();}
     function stem(w){ w=norm(w); if(w.length>4&&/(ים|ות)$/.test(w)) w=w.slice(0,-2); else if(w.length>3&&/[הי]$/.test(w)) w=w.slice(0,-1); if(w.length>3&&/^[בלהוכמש]/.test(w)&&w.length>4) return [w,w.slice(1)]; return [w]; }
     function words(t){ return norm(t).split(/[\s\-–,.:;()\/]+/).filter(Boolean).map(function(x){ return stem(x)[0]; }); }
-    fetch('data.json?v='+Date.now()).then(function(r){return r.json();}).then(function(j){ L=(j.items||[]).map(function(x){ var i={title:x.title||'',section:x.section||'',program:'פורטל המועדון',url:(/^https?:/.test(x.link||'')?x.link:'https://www.talkwithkids.co.il'+(x.link||'/mom-club')),kw:(x.tags||[]).join(' ')}; i._w=words(i.title+' '+(i.section||'')+' '+(i.program||'')+' '+(i.kw||'')); i._t=norm(i.title+' '+i.section+' '+i.program+' '+(i.kw||'')); return i; }); }).catch(function(){});
+    fetch('data.json?v='+Date.now()).then(function(r){return r.json();}).then(function(j){ L=(j.items||[]).map(function(x){ var i={title:x.title||'',section:x.section||'',program:'פורטל המועדון',url:(/^https?:/.test(x.link||'')?x.link:'https://www.talkwithkids.co.il'+(x.link||'/mom-club')),kw:(x.tags||[]).join(' '),news:x.news||0}; i._w=words(i.title+' '+(i.section||'')+' '+(i.program||'')+' '+(i.kw||'')); i._t=norm(i.title+' '+i.section+' '+i.program+' '+(i.kw||'')); return i; }); }).catch(function(){});
     function run(){
       var v=norm(q.value); if(v.length<2){res.innerHTML='';return;}
       var toks=v.split(/\s+/).filter(Boolean).map(function(t){return stem(t);});
-      var out=[]; L.forEach(function(i){ var sc=0, ok=true; toks.forEach(function(forms){ var best=0; forms.forEach(function(f){ if(f.length<2) return; if(i._w.some(function(w){return w.indexOf(f)===0;})) best=Math.max(best,3); else if(i._t.indexOf(f)>=0) best=Math.max(best,1); }); if(!best) ok=false; sc+=best; }); if(ok){ if(norm(i.title).indexOf(v)>=0) sc+=3; if(i.type==='section') sc+=1; if(i.program==='בונוסים') sc+=3; out.push([sc,i]); } });
+      var out=[]; L.forEach(function(i){ var sc=0, ok=true; toks.forEach(function(forms){ var best=0; forms.forEach(function(f){ if(f.length<2) return; if(i._w.some(function(w){return w.indexOf(f)===0;})) best=Math.max(best,3); else if(i._t.indexOf(f)>=0) best=Math.max(best,1); }); if(!best) ok=false; sc+=best; }); if(ok){ if(norm(i.title).indexOf(v)>=0) sc+=3; if(i.type==='section') sc+=1; if(i.program==='בונוסים') sc+=3; if(i.news&&Date.now()-i.news<60*864e5) sc+=2; out.push([sc,i]); } });
       out.sort(function(a,b){return b[0]-a[0];});
       var seen={}; out=out.filter(function(o){var k=o[1].url; if(seen[k]) return false; seen[k]=1; return true;});
-      res.innerHTML=out.length?out.slice(0,8).map(function(o){var i=o[1];return '<li><a href="'+esc(i.url)+'" target="_blank" rel="noopener"><div class="t">'+esc(i.title)+'</div><div class="w">'+esc(i.program)+(i.section&&i.section!==i.title?' › '+esc(i.section):'')+' · לחצי כדי לפתוח</div></a></li>';}).join(''):'<li class="none">לא נמצא. אפשר לנסות מילה אחרת.</li>';
+      res.innerHTML=out.length?out.slice(0,8).map(function(o){var i=o[1];return '<li><a href="'+esc(i.url)+'" target="_blank" rel="noopener"><div class="t">'+(i.news&&Date.now()-i.news<60*864e5?'<span class="nw">חדש</span>':'')+esc(i.title)+'</div><div class="w">'+esc(i.program)+(i.section&&i.section!==i.title?' › '+esc(i.section):'')+' · לחצי כדי לפתוח</div></a></li>';}).join(''):'<li class="none">לא נמצא. אפשר לנסות מילה אחרת.</li>';
     }
     q.addEventListener('input',run);
   })();
