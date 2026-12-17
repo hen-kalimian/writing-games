@@ -10,7 +10,7 @@
 (function () {
   if (window.WGEnd) return;
   var d = document, top = window.self === window.top, FSM = /[?&]fsm=1/.test(location.search);
-  function inFs() { return !!(d.fullscreenElement || d.webkitFullscreenElement) || (FSM && top) }
+  function inFs() { return !!(d.fullscreenElement || d.webkitFullscreenElement) || (FSM && top) || !!window.__wgInOverlay }
   function css() {
     if (d.getElementById('wgend-css')) return;
     var s = d.createElement('style'); s.id = 'wgend-css';
@@ -24,6 +24,7 @@
   }
   function close() {
     var o = d.getElementById('wgend'); if (o) o.remove();
+    if (window.__wgInOverlay && window.__wgOvExit) { window.__wgOvExit(); return } // מסך מלא בשכבה מעל השיעור (fs-top.js)
     try { if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d) } catch (e) {}
     if (FSM && top) { // הלשונית הנפרדת: סוגרים אותה, והשיעור פתוח בלשונית הקודמת
       var b = [].filter.call(d.querySelectorAll('button,[role=button],a'), function (x) { return /סגירה|יציאה/.test(x.textContent || x.getAttribute('aria-label') || '') })[0];

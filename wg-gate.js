@@ -1,7 +1,39 @@
 /* שער כניסה למשחקים (חן, 4.11.26): המשחק נפתח בלי בעיה כשהוא בתוך האתר של חן או התוכנית (הטמעה, או כפתור מסך מלא שנפתח משם).
    מי שפותח קישור ישיר שהועבר אליה חייבת להתחבר לאתר, ורק מי שיש לה מנוי פעיל בתוכנית נכנסת.
    שימו לב (גילוי נאות): הדף סטטי, ולכן זו הגנה מפני העברת קישורים, לא הגנה מוחלטת מפני מי שמתעקש ויודע לערוך קוד בדפדפן. */
+/* שינה של משחקים רחוקים (חן, 18.12.26: בטאבלט "נתקע, איטי, התוכנית נעלמה"): בשלב אחד יש עד 25 משחקים, וכולם נטענו יחד
+   עד שלטאבלט נגמר הזיכרון. משחק בתוך האתר מתחיל "ישן" (דף קל), והאתר (lazy-games.js) מעיר אותו כשמתקרבים אליו
+   ומרדים אותו כשמתרחקים מאוד. בלי האתר (אין תשובה תוך 2.5 שניות) המשחק מתעורר לבד. */
 (function () {
+  try {
+    if (window.top === window.self) return;
+    var q = location.search;
+    if (/[?&](wgov|fsm)=1/.test(q) || /[?&]nosleep/.test(q)) return;
+    var T = window.top, woke = /[?&]wgwake=1/.test(q);
+    var withWake = function (u) { var h = u.split('#'); return h[0] + (h[0].indexOf('?') < 0 ? '?' : '&') + 'wgwake=1' + (h.length > 1 ? '#' + h.slice(1).join('#') : '') };
+    var strip = function (u) { return u.replace(/([?&])wgwake=1(&|(?=#)|$)/, function (m, a, b) { return b === '&' ? a : '' }) };
+    var go = function (u) { if (window.__wgNav) return; window.__wgNav = 1; location.replace(u) };
+    addEventListener('message', function (e) {
+      if (e.source !== T || !e.data || typeof e.data !== 'object') return;
+      window.__wgGotTop = 1;
+      if (e.data.wgWake && !woke) go(withWake(location.href));
+      else if (e.data.wgSleep && woke) go(strip(location.href));
+    });
+    if (woke) return;
+    window.__wgSleeping = 1;
+    try { window.stop() } catch (x) {}
+    var paint = function () {
+      document.documentElement.innerHTML = '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+        '<body dir="rtl" style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:#FDF5F8;font:700 18px Rubik,Arial,sans-serif;color:#B8236B">המשחק נטען...</body>';
+      document.addEventListener('click', function () { go(withWake(location.href)) });
+    };
+    paint();
+    try { T.postMessage({ wgHello: 1 }, '*') } catch (x) {}
+    setTimeout(function () { if (!window.__wgGotTop) go(withWake(location.href)) }, 2500);
+  } catch (x) {}
+})();
+(function () {
+  if (window.__wgSleeping) return;
   var H = location.hostname;
   var qs = new URLSearchParams(location.search);
   if (/^(localhost|127\.0\.0\.1)$/.test(H) && !qs.has('wgtest')) return;
@@ -120,3 +152,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   } catch (e) {}
 })();
+
+/* מסך מלא בתוך אותו עמוד באייפד ובאייפון (18.12.26): fs-top.js */
+(function () { try { if (window.__wgSleeping || window.__wgFsTop || document.getElementById('wg-fs-top')) return; var e = document.createElement('script'); e.id = 'wg-fs-top'; e.src = 'https://hen-kalimian.github.io/writing-games/fs-top.js?v=1'; (document.head || document.documentElement).appendChild(e) } catch (x) {} })();
