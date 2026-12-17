@@ -15,7 +15,9 @@
     var v = Math.floor(Date.now() / 3e5), get = function (u) { return fetch(u + '?v=' + v).then(function (r) { return r.ok ? r.json() : {} }).catch(function () { return {} }) };
     Promise.all([get(base + 'play/assets/hen/index.json'), get(base + 'studio/alias.json')])
       .then(function (j) { HEN = j[0] || {}; ALIAS = j[1] || {}; var w = wait; wait = []; w.forEach(function (f) { f(HEN) }) }) }
-  function find1(text) { var k = key(text); if (HEN && HEN[k]) return k; var a = ALIAS[norm(text)] || []; for (var i = 0; i < a.length; i++) if (HEN && HEN[a[i]]) return a[i]; return null }
+  /* __WPKEYS (חן, 17.12.26: "תירס" בהאותיות הסודיות של גיא נשמע בקול ממוחשב למרות שהקליטה אותו): הקלטות של מילים (w) ושל שמות תמונות (p)
+     שמורות עם תחילית, כמו ב-henWordUrl במנוע play. בודקים גם אותן */
+  function find1(text) { var k = key(text); if (HEN && HEN[k]) return k; if (HEN && HEN['w' + k]) return 'w' + k; if (HEN && HEN['p' + k]) return 'p' + k; var a = ALIAS[norm(text)] || []; for (var i = 0; i < a.length; i++) if (HEN && HEN[a[i]]) return a[i]; return null }
   /* __SAMESOUND (חן, 3.12.26: בסנייק חיריק "באיסופים הבאים לא שומעים כלום"): לִי, קִי, גִי לא הוקלטו ולכן היה שקט.
      הברה שנשמעת בדיוק אותו דבר משתמשת בהקלטה הקיימת: חיריק עם יוד = חיריק, חולם מלא = חולם חסר, שורוק = קובוץ (בשני הכיוונים) */
   function variants(t) { var s = String(t || '').normalize('NFC'), v = [];
