@@ -231,6 +231,8 @@ function tile(it) {
     (Q.trim() ? '<div class="srcl">' + esc(secName(it)) + '</div>' : '') +
     (it.img ? '<img class="pimg" loading="lazy" src="../play/assets/' + it.img + '" alt="">' : '') +
     '<div class="nik">' + esc(it.nik) + '</div>' +
+    /* חן, 18.12.26: מילה לחלוקה: כתוב אם לחלק להברות או לצלילים (יחידות צליליות) */
+    (/^חלקי ל/.test(it.hint || '') ? '<div style="font-weight:800;font-size:15px;margin:2px 0 6px;color:' + (/לצלילים/.test(it.hint) ? '#1F8A70' : '#B8236B') + '">' + esc(it.hint.split(':')[0]) + '</div><div class="when">' + esc(it.hint.split(':').slice(1).join(':').trim()) + '</div>' : '') +
     /* חן, 30.10.26: "יש צלילים ממתינים שכבר הקלטתי". בּ/ב, כּ/כ, פּ/פ נראים כמעט אותו דבר, אז כתוב אם יש דגש */
     (/^[בכפ][ְ-ּׁׂ]*ו?[ְ-ּ]*$/.test(String(it.nik || '').trim()) ? '<div style="font-weight:800;font-size:15px;margin:2px 0 4px;color:' + (/ּ/.test(it.nik) ? '#B8236B">עם דגש (' + { 'ב': 'b', 'כ': 'k', 'פ': 'p' }[it.nik.trim()[0]] + ')' : '#2E7D6B">בלי דגש (' + { 'ב': 'v', 'כ': 'ch', 'פ': 'f' }[it.nik.trim()[0]] + ')') + '</div>' : '') +
     (gs.length ? '<button type="button" class="gi" data-gl="' + it.id + '">איפה זה נשמע? (' + gs.length + ')</button>' : '') +
