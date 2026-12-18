@@ -1018,7 +1018,7 @@ function fitText(){var ts=document.querySelectorAll('.card .t');for(var i=0;i<ts
 try{new MutationObserver(fitSoon).observe(document.body,{childList:true,subtree:true})}catch(e){}
 addEventListener('resize',function(){zoomFit();fitSoon()});zoomFit();setInterval(function(){if(!window.__vis)return;zoomFit();fitText()},700);
 /* אתחול */
-function start(){$('end').style.display='none';fxStop=true;fx.clearRect(0,0,fxc.width,fxc.height);hits=0;stage.scrollTop=0;try{var M=LOVR[G]||(D.kind==='labels'?'lotto':null)||Q.get('m')||MODE[Q.get('t')||D.tpl]||(D.tpl===99?'connect':D.tpl===86?'pinsort':null);/*__QMAIN (חן, 25.10.26): שאלה ברורה וגדולה במקום הנחיה עמומה*/if(D.q&&!/^(memory|wheel|deck)$/.test(M||D.kind))lockIns(D.q);if(M)runMode(M);else E[D.kind]()}catch(e){stage.textContent='שגיאה בטעינת המשחק'}}
+function start(){$('end').style.display='none';fxStop=true;fx.clearRect(0,0,fxc.width,fxc.height);hits=0;stage.scrollTop=0;try{var M=LOVR[G]||(D.kind==='labels'?'lotto':null)||Q.get('m')||MODE[Q.get('t')||D.tpl]||(D.tpl===99?'connect':D.tpl===86?'pinsort':null);/*__QMAIN (חן, 25.10.26): שאלה ברורה וגדולה במקום הנחיה עמומה*/if(D.q&&!/^(memory|wheel|deck)$/.test(M||D.kind))lockIns(D.insOverride||D.q);/*__QMAINEX (חן, 18.12.26): הנחיה עם דוגמה גוברת על השאלה*/if(M)runMode(M);else E[D.kind]()}catch(e){stage.textContent='שגיאה בטעינת המשחק'}}
 $('rs').onclick=start;$('again').onclick=start;
 var fb=$('fs'),inF=window.self!==window.top,NT=Q.get('nt')==='1',REF=Q.get('ref')||document.referrer||'';function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
 function openTab(){var u=new URL(location.href);u.searchParams.set('nt','1');u.searchParams.set('ref',document.referrer||'');window.open(u.toString(),'_blank')}
