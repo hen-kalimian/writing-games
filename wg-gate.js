@@ -15,7 +15,7 @@
     var go = function (u) { if (window.__wgNav) return; window.__wgNav = 1; location.replace(u) };
     addEventListener('message', function (e) {
       if (e.source !== T || !e.data || typeof e.data !== 'object') return;
-      window.__wgGotTop = 1;
+      if (e.data.wgWake || e.data.wgSleep) window.__wgGotTop = 1; // רק הודעת שינה/השכמה מבטלת את ההתעוררות העצמית
       if (e.data.wgWake && !woke) go(withWake(location.href));
       else if (e.data.wgSleep && woke) go(strip(location.href));
     });
