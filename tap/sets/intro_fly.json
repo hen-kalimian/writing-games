@@ -1,0 +1,56 @@
+{
+ "title": "פרפרים: מי עף אלינו?",
+ "ins": "תפסו את הפרפרים",
+ "insSay": "תִּפְסוּ אֶת הַפַּרְפָּרִים",
+ "skin": "fly",
+ "screens": [
+  [
+   {
+    "word": "ברווז",
+    "say": "בַּרְוָז!",
+    "plain": "בַּרְוָז",
+    "img": "../play/assets/img/08aed81ce961.jpg"
+   },
+   {
+    "word": "פרה",
+    "say": "פָּרָה!",
+    "plain": "פָּרָה",
+    "img": "../play/assets/img/afa5d4740849.jpg"
+   }
+  ],
+  [
+   {
+    "word": "סוס",
+    "say": "סוּס!",
+    "plain": "סוּס",
+    "img": "../play/assets/img/934997cff215.jpg"
+   },
+   {
+    "word": "חזיר",
+    "say": "חֲזִיר!",
+    "plain": "חֲזִיר",
+    "img": "../play/assets/img/616e3232d181.jpg"
+   }
+  ],
+  [
+   {
+    "word": "עכבר",
+    "say": "עַכְבָּר!",
+    "plain": "עַכְבָּר",
+    "img": "../play/assets/img/57c0ba24191b.jpg"
+   },
+   {
+    "word": "כלב",
+    "say": "כֶּלֶב!",
+    "plain": "כֶּלֶב",
+    "img": "dog"
+   },
+   {
+    "word": "חתול",
+    "say": "חָתוּל!",
+    "plain": "חָתוּל",
+    "img": "cat"
+   }
+  ]
+ ]
+}

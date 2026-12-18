@@ -1,0 +1,42 @@
+{
+ "id": "tod_actions_memory",
+ "title": "זיכרון: מה הילדים עושים?",
+ "ins": "",
+ "kind": "memory",
+ "tpl": 25,
+ "tod": true,
+ "pairs": [
+  {
+   "a": {
+    "i": "img/tod/act-throw.png"
+   },
+   "b": {
+    "i": "img/tod/act-throw.png"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/act-bike.png"
+   },
+   "b": {
+    "i": "img/tod/act-bike.png"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/act-wash.png"
+   },
+   "b": {
+    "i": "img/tod/act-wash.png"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/act-hug.png"
+   },
+   "b": {
+    "i": "img/tod/act-hug.png"
+   }
+  }
+ ]
+}

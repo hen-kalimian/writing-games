@@ -1,0 +1,42 @@
+{
+ "id": "tod_animals_memory",
+ "title": "זיכרון: חיות",
+ "ins": "",
+ "kind": "memory",
+ "tpl": 25,
+ "tod": true,
+ "pairs": [
+  {
+   "a": {
+    "i": "img/afa5d4740849.jpg"
+   },
+   "b": {
+    "i": "img/afa5d4740849.jpg"
+   }
+  },
+  {
+   "a": {
+    "i": "img/08aed81ce961.jpg"
+   },
+   "b": {
+    "i": "img/08aed81ce961.jpg"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/dog.jpg"
+   },
+   "b": {
+    "i": "img/tod/dog.jpg"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/cat.jpg"
+   },
+   "b": {
+    "i": "img/tod/cat.jpg"
+   }
+  }
+ ]
+}

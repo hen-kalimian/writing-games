@@ -1,0 +1,113 @@
+{
+ "id": "tod_phrases_what",
+ "title": "מה אפשר לעשות?",
+ "ins": "",
+ "kind": "quiz",
+ "tpl": 5,
+ "tod": true,
+ "opts": 2,
+ "qs": [
+  {
+   "q": {
+    "t": "מָה אֶפְשָׁר לֶאֱכֹל?"
+   },
+   "a": [
+    {
+     "i": "img/tod/apple.jpg",
+     "ok": true,
+     "okSay": "לֶאֱכֹל תַּפּוּחַ"
+    },
+    {
+     "i": "img/tod/car.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "מָה אֶפְשָׁר לִשְׁתּוֹת?"
+   },
+   "a": [
+    {
+     "i": "img/tod/cup.jpg",
+     "ok": true,
+     "okSay": "לִשְׁתּוֹת מַיִם"
+    },
+    {
+     "i": "img/tod/ball.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֶת מָה אֶפְשָׁר לִזְרֹק?"
+   },
+   "a": [
+    {
+     "i": "img/tod/ball.jpg",
+     "ok": true,
+     "okSay": "לִזְרֹק כַּדּוּר"
+    },
+    {
+     "i": "img/tod/banana.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "עַל מָה אֶפְשָׁר לִרְכֹּב?"
+   },
+   "a": [
+    {
+     "i": "img/edfa1641ea6f.jpg",
+     "ok": true,
+     "okSay": "לִרְכֹּב עַל אוֹפַנַּיִם"
+    },
+    {
+     "i": "img/tod/cup.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "אֶת מִי אֶפְשָׁר לְחַבֵּק?"
+   },
+   "a": [
+    {
+     "i": "img/tod/teddy.jpg",
+     "ok": true,
+     "okSay": "לְחַבֵּק דֻּבִּי"
+    },
+    {
+     "i": "img/tod/fish.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  },
+  {
+   "q": {
+    "t": "בְּמָה אֶפְשָׁר לִנְסֹעַ?"
+   },
+   "a": [
+    {
+     "i": "img/tod/car.jpg",
+     "ok": true,
+     "okSay": "לִנְסֹעַ בִּמְכוֹנִית"
+    },
+    {
+     "i": "img/tod/apple.jpg",
+     "ok": false
+    }
+   ],
+   "n": 1
+  }
+ ]
+}

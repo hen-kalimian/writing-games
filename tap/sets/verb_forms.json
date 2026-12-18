@@ -1,0 +1,87 @@
+{
+ "title": "פוצצו והקשיבו: הילד רץ, הילדה רצה",
+ "ins": "פוצצו את הבלונים",
+ "insSay": "פּוֹצְצוּ אֶת הַבָּלוֹנִים",
+ "screens": [
+  [
+   {
+    "word": "הילד אוכל",
+    "say": "הַיֶּלֶד אוֹכֵל!",
+    "plain": "הַיֶּלֶד אוֹכֵל",
+    "img": "../play/assets/img/tod/g-eat-boy.png"
+   },
+   {
+    "word": "הילדה אוכלת",
+    "say": "הַיַּלְדָּה אוֹכֶלֶת!",
+    "plain": "הַיַּלְדָּה אוֹכֶלֶת",
+    "img": "../play/assets/img/tod/g-eat-girl.png"
+   },
+   {
+    "word": "הילדים אוכלים",
+    "say": "הַיְּלָדִים אוֹכְלִים!",
+    "plain": "הַיְּלָדִים אוֹכְלִים",
+    "img": "../play/assets/img/tod/g-eat-kids.png"
+   }
+  ],
+  [
+   {
+    "word": "הילד רץ",
+    "say": "הַיֶּלֶד רָץ!",
+    "plain": "הַיֶּלֶד רָץ",
+    "img": "../play/assets/img/tod/g-run-boy.png"
+   },
+   {
+    "word": "הילדה רצה",
+    "say": "הַיַּלְדָּה רָצָה!",
+    "plain": "הַיַּלְדָּה רָצָה",
+    "img": "../play/assets/img/tod/g-run-girl.png"
+   },
+   {
+    "word": "הילדים רצים",
+    "say": "הַיְּלָדִים רָצִים!",
+    "plain": "הַיְּלָדִים רָצִים",
+    "img": "../play/assets/img/tod/g-run-kids.png"
+   }
+  ],
+  [
+   {
+    "word": "הילד קופץ",
+    "say": "הַיֶּלֶד קוֹפֵץ!",
+    "plain": "הַיֶּלֶד קוֹפֵץ",
+    "img": "../play/assets/img/tod/g-jump-boy.png"
+   },
+   {
+    "word": "הילדה קופצת",
+    "say": "הַיַּלְדָּה קוֹפֶצֶת!",
+    "plain": "הַיַּלְדָּה קוֹפֶצֶת",
+    "img": "../play/assets/img/tod/g-jump-girl.png"
+   },
+   {
+    "word": "הילדים קופצים",
+    "say": "הַיְּלָדִים קוֹפְצִים!",
+    "plain": "הַיְּלָדִים קוֹפְצִים",
+    "img": "../play/assets/img/tod/g-jump-kids.png"
+   }
+  ],
+  [
+   {
+    "word": "הילד ישן",
+    "say": "הַיֶּלֶד יָשֵׁן!",
+    "plain": "הַיֶּלֶד יָשֵׁן",
+    "img": "../play/assets/img/tod/g-sleep-boy.png"
+   },
+   {
+    "word": "הילדה ישנה",
+    "say": "הַיַּלְדָּה יְשֵׁנָה!",
+    "plain": "הַיַּלְדָּה יְשֵׁנָה",
+    "img": "../play/assets/img/tod/g-sleep-girl.png"
+   },
+   {
+    "word": "הילדים ישנים",
+    "say": "הַיְּלָדִים יְשֵׁנִים!",
+    "plain": "הַיְּלָדִים יְשֵׁנִים",
+    "img": "../play/assets/img/tod/g-sleep-kids.png"
+   }
+  ]
+ ]
+}

@@ -1,0 +1,42 @@
+{
+ "id": "tod_verbforms_memory",
+ "title": "זיכרון: ילד, ילדה, ילדים",
+ "ins": "",
+ "kind": "memory",
+ "tpl": 25,
+ "tod": true,
+ "pairs": [
+  {
+   "a": {
+    "i": "img/tod/g-run-girl.png"
+   },
+   "b": {
+    "i": "img/tod/g-run-girl.png"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/g-jump-boy.png"
+   },
+   "b": {
+    "i": "img/tod/g-jump-boy.png"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/g-eat-kids.png"
+   },
+   "b": {
+    "i": "img/tod/g-eat-kids.png"
+   }
+  },
+  {
+   "a": {
+    "i": "img/tod/g-sleep-girl.png"
+   },
+   "b": {
+    "i": "img/tod/g-sleep-girl.png"
+   }
+  }
+ ]
+}

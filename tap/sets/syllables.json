@@ -1,0 +1,50 @@
+{
+ "title": "פרפרים: אמרו איתי",
+ "ins": "תפסו את הפרפרים",
+ "insSay": "תִּפְסוּ אֶת הַפַּרְפָּרִים",
+ "skin": "fly",
+ "screens": [
+  [
+   {
+    "word": "מָה מָה",
+    "say": "מָה מָה!",
+    "plain": "מָה מָה",
+    "skin": "../play/assets/bfly/b1.png"
+   },
+   {
+    "word": "בָּה בָּה",
+    "say": "בָּה בָּה!",
+    "plain": "בָּה בָּה",
+    "skin": "../play/assets/bfly/b2.png"
+   }
+  ],
+  [
+   {
+    "word": "פָּה פָּה",
+    "say": "פָּה פָּה!",
+    "plain": "פָּה פָּה",
+    "skin": "../play/assets/bfly/b3.png"
+   },
+   {
+    "word": "טָה טָה",
+    "say": "טָה טָה!",
+    "plain": "טָה טָה",
+    "skin": "../play/assets/bfly/b5.png"
+   }
+  ],
+  [
+   {
+    "word": "נָה נָה",
+    "say": "נָה נָה!",
+    "plain": "נָה נָה",
+    "skin": "../play/assets/bfly/b6.png"
+   },
+   {
+    "word": "דָּה דָּה",
+    "say": "דָּה דָּה!",
+    "plain": "דָּה דָּה",
+    "skin": "../play/assets/bfly/b7.png"
+   }
+  ]
+ ]
+}

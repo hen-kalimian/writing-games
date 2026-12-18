@@ -1,0 +1,39 @@
+{
+ "id": "tod_sentences_wheel",
+ "title": "גלגל: מה קורה בתמונה?",
+ "ins": "",
+ "wins": "אֶת הַמְּשִׂימָה הַזּוֹ אֲנַחְנוּ עוֹשִׂים יַחַד. בְּכָל תּוֹר אֶחָד מֵאִיתָּנוּ מְסוֹבֵב אֶת הַגַּלְגַּל, וַאֲנַחְנוּ אוֹמְרִים יַחַד מָה קוֹרֶה בַּתְּמוּנָה: הַיֶּלֶד אוֹכֵל תַּפּוּחַ. בּוֹאוּ נִרְאֶה כַּמָּה נְקוּדּוֹת נִצְבּוֹר!",
+ "points": 5,
+ "kind": "wheel",
+ "tpl": 8,
+ "tod": true,
+ "items": [
+  {
+   "i": "img/ls_v_eat.jpg"
+  },
+  {
+   "i": "img/ls_v_drink.jpg"
+  },
+  {
+   "i": "img/ls_v_sleep.jpg"
+  },
+  {
+   "i": "img/tod/act-throw.png"
+  },
+  {
+   "i": "img/tod/act-bike.png"
+  },
+  {
+   "i": "img/tod/act-wash.png"
+  },
+  {
+   "i": "img/tod/act-hug.png"
+  },
+  {
+   "i": "img/ls_v_run.jpg"
+  },
+  {
+   "i": "img/ls_v_sing.jpg"
+  }
+ ]
+}

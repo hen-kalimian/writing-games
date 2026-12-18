@@ -1,0 +1,42 @@
+{
+ "id": "tod_say_wheel",
+ "title": "גלגל: אמרו איתי",
+ "ins": "",
+ "wins": "אֶת הַמְּשִׂימָה הַזּוֹ אֲנַחְנוּ עוֹשִׂים יַחַד. בְּכָל תּוֹר אֶחָד מֵאִיתָּנוּ מְסוֹבֵב אֶת הַגַּלְגַּל, וַאֲנַחְנוּ אוֹמְרִים יַחַד אֶת שֵׁם הַתְּמוּנָה. בּוֹאוּ נִרְאֶה כַּמָּה נְקוּדּוֹת נִצְבּוֹר!",
+ "points": 5,
+ "kind": "wheel",
+ "tpl": 8,
+ "tod": true,
+ "items": [
+  {
+   "i": "img/tod/ball.jpg"
+  },
+  {
+   "i": "img/tod/car.jpg"
+  },
+  {
+   "i": "img/tod/cat.jpg"
+  },
+  {
+   "i": "img/tod/dog.jpg"
+  },
+  {
+   "i": "img/tod/apple.jpg"
+  },
+  {
+   "i": "img/tod/banana.jpg"
+  },
+  {
+   "i": "img/tod/fish.jpg"
+  },
+  {
+   "i": "img/tod/cup.jpg"
+  },
+  {
+   "i": "img/08aed81ce961.jpg"
+  },
+  {
+   "i": "img/afa5d4740849.jpg"
+  }
+ ]
+}
