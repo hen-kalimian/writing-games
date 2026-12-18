@@ -155,3 +155,15 @@
 
 /* מסך מלא בתוך אותו עמוד באייפד ובאייפון (18.12.26): fs-top.js */
 (function () { try { if (window.__wgSleeping || window.__wgFsTop || document.getElementById('wg-fs-top')) return; var e = document.createElement('script'); e.id = 'wg-fs-top'; e.src = 'https://hen-kalimian.github.io/writing-games/fs-top.js?v=1'; (document.head || document.documentElement).appendChild(e) } catch (x) {} })();
+
+/* בלי הגדלה בצביטה (חן, 18.12.26: "הילד לחץ עם שתי אצבעות וזה הגדיל את המסך ואני לא מצליחה להקטין"): באייפד ובאייפון הדפדפן מתעלם מ-user-scalable=no,
+   ולכן חוסמים בעצמנו מחוות של שתי אצבעות והקשה כפולה בתוך המשחק, וגם במסך מלא. */
+(function () { try { if (window.__wgNoZoom) return; window.__wgNoZoom = 1;
+  var o = { passive: false }, stop = function (e) { if (e.cancelable) e.preventDefault() };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, o) });
+  document.addEventListener('touchstart', function (e) { if (e.touches && e.touches.length > 1) stop(e) }, o);
+  document.addEventListener('touchmove', function (e) { if ((e.touches && e.touches.length > 1) || (e.scale && e.scale !== 1)) stop(e) }, o);
+  document.addEventListener('wheel', function (e) { if (e.ctrlKey) stop(e) }, o);
+  var m = document.querySelector('meta[name=viewport]'); if (m && !/maximum-scale/.test(m.content)) m.content += ',maximum-scale=1,user-scalable=no';
+  var st = document.createElement('style'); st.textContent = 'html{touch-action:pan-x pan-y}'; (document.head || document.documentElement).appendChild(st);
+} catch (x) {} })();

@@ -19,7 +19,9 @@ html,body{margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-s
 #stage{position:relative;flex:1;min-height:0;width:100%;max-width:1100px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#DFF1FA 0%,#FDE1EA 100%);box-shadow:0 0 0 3px var(--pink);touch-action:none}
 .bal{position:absolute;cursor:pointer;animation:bob var(--d) ease-in-out infinite alternate;transition:opacity .25s}
 @keyframes bob{from{transform:translate(0,-6px) rotate(-3deg)}to{transform:translate(0,8px) rotate(3deg)}}
-.bal .b{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bal .b{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:contain}
+/* בלונים חדים (18.12.26): העיגול עם התמונה יושב בתוך גוף הבלון החדש */
+.bal.hb .p{left:19%;width:62%;top:6.2%}
 .bal .p{position:absolute;left:9%;width:82%;top:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.9);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .bal .p img{width:88%;height:88%;object-fit:contain;pointer-events:none}
 .bal.fly{animation:none;left:0;top:0}
@@ -78,12 +80,14 @@ function layout(){ var R=stage.getBoundingClientRect(), bs=[].slice.call(stage.q
     b._w=fw; b._h=fw*1.12; if(b._x==null){ b._x=(i%fc+.5)*R.width/fc-fw/2; b._y=(Math.floor(i/fc)+.5)*R.height/fr-b._h/2; b._a=Math.random()*6.28; b._ph=Math.random()*6.28 }
     b.style.width=fw+'px'; b.style.height=b._h+'px' }); return }
   bs.forEach(function(b){ var i=+b.dataset.i, r=Math.floor(i/cols), inRow=Math.min(cols,n-r*cols), c=i%cols, off=(R.width-inRow*cw)/2;
-    Object.assign(b.style,{left:(off+c*cw+(cw-w)/2)+'px',top:(r*ch+(ch-h)/2)+'px',width:w+'px',height:h+'px'}) }) }
+    var k=+b.dataset.sz||1, ww=w*k, hh=h*k; Object.assign(b.style,{left:(off+c*cw+(cw-ww)/2)+'px',top:(r*ch+(ch-h)/2+(h-hh))+'px',width:ww+'px',height:hh+'px'}) }) }
 function build(){ var S=SET.screens[si]; [].slice.call(stage.querySelectorAll('.bal,.bit')).forEach(function(e){e.remove()}); left=S.length; busy=false; stage.dataset.n=S.length; big.className='';
   var off=Math.floor(Math.random()*6);
-  S.forEach(function(it,i){ var b=document.createElement('div'); b.className='bal'+(SET.skin==='fly'?' fly':''); b.dataset.i=i; b.style.setProperty('--d',(2.6+i*.37)+'s');
-    b.innerHTML='<img class="b" src="../play/assets/'+(SET.skin==='fly'?'bfly/b'+((off+i*2)%7+1):'balloons/b'+((off+i)%6+1))+'.png" alt=""><span class="p"><img src="art/'+it.img+'.png" alt="'+it.word+'"></span>';
-    if(it.scale) b.querySelector('.p img').style.transform='scale('+it.scale+')';
+  S.forEach(function(it,i){ var b=document.createElement('div'); b.className='bal'+(SET.skin==='fly'?' fly':(it.skin?' sk':' hb')); b.dataset.i=i; b.style.setProperty('--d',(2.6+i*.37)+'s');
+    /* חן, 18.12.26: פריט יכול להיות הפרפר או הבלון עצמו ("פרפר אדום", "בלון גדול"): skin = התמונה, בלי עיגול. בלונים בחדות גבוהה (hb) במקום הקטנים שנמתחו והחוט יצא מפוקסל */
+    b.innerHTML='<img class="b" src="'+(it.skin?it.skin:'../play/assets/'+(SET.skin==='fly'?'bfly/b'+((off+i*2)%7+1):'balloons/hb'+((off+i)%6+1))+'.png')+'" alt="'+(it.img?'':it.word)+'">'+(it.img?'<span class="p"><img src="art/'+it.img+'.png" alt="'+it.word+'"></span>':'');
+    if(it.sz) b.dataset.sz=it.sz;
+    if(it.scale&&it.img) b.querySelector('.p img').style.transform='scale('+it.scale+')';
     b.addEventListener('click',function(){ hit(b,it) }); stage.appendChild(b) });
   layout() }
 /* פרפרים לפעוטות: עפים לאט מאוד ומשנים כיוון בהדרגה, כדי שאצבע קטנה תספיק לתפוס */
@@ -102,14 +106,14 @@ function bits(b){ var r=b.getBoundingClientRect(), s=stage.getBoundingClientRect
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ var a=k/14*6.28, d=60+Math.random()*90; e.style.transform='translate('+Math.cos(a)*d+'px,'+Math.sin(a)*d+'px)'; e.style.opacity=0 }) }); setTimeout(function(){ e.remove() },800) })(k) } }
 function hit(b,it){ if(busy||b.classList.contains('pop')) return; busy=true; touched=true; ac();
   tone(900,160,.14,.16,'triangle'); bits(b); if(SET.skin==='fly'){ b.style.left=b._x+'px'; b.style.top=b._y+'px'; b.style.transform='' } b.classList.add('pop'); setTimeout(function(){ b.remove() },320);
-  var im=big.querySelector('img'); im.src='art/'+it.img+'.png'; im.style.transform=it.scale?'scale('+it.scale+')':''; big.querySelector('b').textContent=it.word;
+  var im=big.querySelector('img'); im.src=it.img?'art/'+it.img+'.png':it.skin; im.style.transform=it.scale?'scale('+it.scale+')':''; big.querySelector('b').textContent=it.word;
   [].forEach.call(stage.querySelectorAll('.bal'),function(o){ if(o!==b) o.style.opacity='.12' });
   big.className=''; void big.offsetWidth; big.className='show';
   setTimeout(function(){ var t0=Date.now(); say(it.say,it.plain,function(){ setTimeout(function(){
     big.className='bye'; tone(520,900,.3,.06);
     setTimeout(function(){ big.className=''; [].forEach.call(stage.querySelectorAll('.bal'),function(o){ o.style.opacity='' }); left--; busy=false; if(left<=0) next() },750) },Math.max(500,1900-(Date.now()-t0))) }) },330) }
 function next(){ si++; [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ tone(f,f*1.003,.45,.07) },i*120) });
-  if(si>=SET.screens.length){ ov.classList.remove('hidden'); card.innerHTML='<div class="row">'+SET.screens[0].slice(0,3).map(function(x){return '<img src="art/'+x.img+'.png" alt="">'}).join('')+'</div><h2>כל הכבוד!</h2><button class="btn" id="go">לְשַׂחֵק שׁוּב</button>';
+  if(si>=SET.screens.length){ ov.classList.remove('hidden'); card.innerHTML='<div class="row">'+SET.screens[0].slice(0,3).map(function(x){return '<img src="'+(x.img?'art/'+x.img+'.png':x.skin)+'" alt="">'}).join('')+'</div><h2>כל הכבוד!</h2><button class="btn" id="go">לְשַׂחֵק שׁוּב</button>';
     document.getElementById('go').onclick=function(){ ov.classList.add('hidden'); si=0; build() }; try{ window.WGEnd&&(WGEnd.replay=function(){ document.getElementById('go').click() },WGEnd()) }catch(e){} return }
   build() }
 document.getElementById('spk').onclick=function(){ touched=true; ac(); say(SET.insSay||SET.ins,null) };
