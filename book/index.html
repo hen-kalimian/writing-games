@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Rubik,Arial,sans-seri
 .face.front .shade{background:linear-gradient(to left,rgba(40,30,50,.45),rgba(40,30,50,.05) 60%,rgba(255,255,255,.18))}
 .face.back .shade{background:linear-gradient(to right,rgba(40,30,50,.45),rgba(40,30,50,.05) 60%,rgba(255,255,255,.18))}
 .leaf.turning .shade{opacity:1}
+.pn{position:absolute;bottom:2.4%;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1.5px solid #F8B9B6;color:#B8236B;font-weight:700;font-size:clamp(10px,2.9vmin,15px);line-height:1;padding:.32em .9em;border-radius:99px;white-space:nowrap;box-shadow:0 2px 8px rgba(184,35,107,.14)}
 .endp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:10%;background:linear-gradient(160deg,#FDE1EA,#EAF6F0 55%,#DDEBF8)}
 .endp b{font-size:clamp(15px,4.2vmin,26px);color:#B8236B}.endp span{font-size:clamp(12px,3vmin,18px)}
 .bar{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:none;width:100%;max-width:100%}.row{display:flex;align-items:center;justify-content:center;gap:10px}.row .btn{width:142px;padding-left:0;padding-right:0;text-align:center}.lnk{background:#fff;color:#B8236B;border:2px solid #F8B9B6;font-family:inherit;font-weight:700;font-size:13px;border-radius:99px;padding:5px 16px;cursor:pointer}
@@ -35,7 +36,7 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Rubik,Arial,sans-seri
   <div class="bar"><div class="row"><button class="btn" id="prev">לעמוד הקודם</button><button class="btn" id="next">לעמוד הבא</button></div><button class="lnk" id="fs">למסך מלא</button><span id="cnt" style="display:none"></span></div>
 </div>
 <script>
-var PAGES=9,RATIO=945/756,VER='3',stage=document.getElementById('stage'),book=document.getElementById('book'),$=function(i){return document.getElementById(i)};
+var PAGES=9,PGOFF=13,RATIO=945/756,VER='3',stage=document.getElementById('stage'),book=document.getElementById('book'),$=function(i){return document.getElementById(i)};
 var MODE='',pos=0,leaves=[],busy=false,W=0,H=0;
 /* צליל דפדוף עדין */
 var MUTE=false,AC=null;
@@ -49,7 +50,7 @@ FS.onclick=function(){if(NT){try{window.close()}catch(e){}setTimeout(function(){
   openTab()};
 function openTab(){var u=location.href.split('#')[0];u+=(u.indexOf('?')<0?'?':'&')+'nt=1';var w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w){try{window.top.location.href=u}catch(e){location.href=u}}}
 d.addEventListener('fullscreenchange',function(){fsLabel();setTimeout(build,120)});d.addEventListener('webkitfullscreenchange',function(){fsLabel();setTimeout(build,120)});fsLabel();
-function face(cls,n){var f=document.createElement('div');f.className='face '+cls;if(n>=1&&n<=PAGES)f.style.backgroundImage='url(img/p'+n+'.jpg?v='+VER+')';else{f.className+=' endp';f.innerHTML='<b>רוצים לקרוא את ההמשך?</b><span>הספר המלא מחכה לכם</span>'}var s=document.createElement('div');s.className='shade';f.appendChild(s);return f}
+function face(cls,n){var f=document.createElement('div');f.className='face '+cls;if(n>=1&&n<=PAGES)f.style.backgroundImage='url(img/p'+n+'.jpg?v='+VER+')';else{f.className+=' endp';f.innerHTML='<b>רוצים לקרוא את ההמשך?</b><span>הספר המלא מחכה לכם</span>'}if(n>=2&&n<=PAGES){var pn=document.createElement('div');pn.className='pn';pn.textContent='עמוד '+(n+PGOFF);f.appendChild(pn)}var s=document.createElement('div');s.className='shade';f.appendChild(s);return f}
 /* כפולה: עלה = שני עמודים (קדמי ואחורי). עמוד בודד (נייד): עלה = עמוד אחד */
 function build(){var aw=document.getElementById('app').clientWidth-16,ah=document.getElementById('app').clientHeight-16-document.querySelector('.bar').offsetHeight-8,mode=aw>=620?'spread':'single';
   var pw=mode==='spread'?Math.min(aw/2,ah/RATIO):Math.min(aw,ah/RATIO);pw=Math.floor(pw);H=Math.round(pw*RATIO);W=mode==='spread'?pw*2:pw;stage.style.width=W+'px';stage.style.height=H+'px';
