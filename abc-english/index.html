@@ -74,6 +74,7 @@ svg.board{display:block;width:100%;height:auto;background:var(--pink-bg);border-
 .arrow.off{opacity:0}
 .marker .dot{stroke:#fff;stroke-width:3}
 .marker.future .dot{fill:var(--blue)}
+.later{opacity:.25;transition:opacity .3s}.marker.future{opacity:.45}/*__LATER (19.12.26)*/
 .marker.now .dot{fill:var(--pink)}
 .marker.done{opacity:0;transition:opacity .3s}
 .marker .ring{fill:none;stroke:var(--pink);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
@@ -219,7 +220,7 @@ function build(){
 }
 function refresh(){
   if (S[cur]) markers.appendChild(S[cur].mk);
-  S.forEach((s, i) => { s.mk.setAttribute('class', 'marker ' + (i < cur ? 'done' : i === cur ? 'now' : 'future')); s.arrows.forEach(a => a.classList.toggle('off', i < cur)); });
+  S.forEach((s, i) => { s.mk.setAttribute('class', 'marker ' + (i < cur ? 'done' : i === cur ? 'now' : 'future')); s.arrows.forEach(a => a.classList.toggle('off', i < cur)); if (s.g) s.g.classList.toggle('later', i > cur); });
 }
 function toBoard(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -269,11 +270,12 @@ svg.addEventListener('pointerdown', e => {
   if (busy) stopDemo();
   e.preventDefault(); clearIdle();
   const p = toBoard(e), s = S[cur];
-  if (dist(p, s.cps[0]) < START_TOL){
-    drawing = true; idx = 0; lastN = -1;
+  const resume = idx > 0 && dist(p, s.cps[idx]) < START_TOL;   /*__RESUME (19.12.26)*/
+  if (resume || dist(p, s.cps[0]) < START_TOL){
+    drawing = true; if (!resume) idx = 0; lastN = -1;
     svg.setPointerCapture(e.pointerId);
     s.mk.classList.add('drag');
-    setProg(s, 0, false); s.prog.style.strokeOpacity = 1;
+    setProg(s, idx, false); s.prog.style.strokeOpacity = 1;
     sayLetter(LETTERS[stage].letterNames[s.letter]);   /* שם האות, בכל נגיעה חדשה */
   } else {
     const m = s.mk; m.classList.remove('shake'); void m.getBoundingClientRect(); m.classList.add('shake'); armIdle();
@@ -283,7 +285,7 @@ svg.addEventListener('pointermove', e => {
   if (!drawing) return;
   const p = toBoard(e), s = S[cur];
   let best = idx;
-  for (let k = idx + 1; k <= Math.min(idx + 6, N - 1); k++) if (dist(p, s.cps[k]) < TOL) best = k;
+  for (let k = idx + 1; k <= Math.min(idx + 10, N - 1); k++) if (dist(p, s.cps[k]) < TOL) best = k;
   if (best !== idx){ idx = best; setProg(s, idx, false); moved(); if (idx >= N - 1) finishStroke(); }
 });
 function release(){
@@ -291,9 +293,7 @@ function release(){
   drawing = false;
   const s = S[cur];
   if (idx >= N - 6){ idx = N - 1; finishStroke(true); return; }
-  s.mk.classList.remove('drag'); note(220, .16, .04);
-  setProg(s, 0, true); setTimeout(() => { s.prog.style.strokeOpacity = 0; }, 450);
-  idx = 0; armIdle();
+  s.mk.classList.remove('drag'); armIdle();
 }
 svg.addEventListener('pointerup', release);
 svg.addEventListener('pointercancel', release);

@@ -87,6 +87,7 @@ svg.board{
 .marker .dot{stroke:#fff;stroke-width:3}
 .marker text{font-family:'Rubik',sans-serif;font-weight:700;font-size:17px;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .marker.future .dot{fill:var(--blue)}
+.later{opacity:.25;transition:opacity .3s}.marker.future{opacity:.45}/*__LATER (19.12.26): קו שעוד לא הגיע תורו חלש, כדי שלא ימשכו אותו במקום הקו הנוכחי*/
 .marker.now .dot{fill:var(--pink)}
 .marker.done{opacity:0;transition:opacity .3s}
 .marker .ring{fill:none;stroke:var(--pink);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
@@ -250,6 +251,7 @@ function refresh(){
   S.forEach((s, i) => {
     s.mk.setAttribute('class', 'marker ' + (i < cur ? 'done' : i === cur ? 'now' : 'future'));
     s.arrows.forEach(a => a.classList.toggle('off', i < cur));
+    s.g.classList.toggle('later', i > cur);
   });
 }
 
@@ -309,11 +311,12 @@ svg.addEventListener('pointerdown', e => {
   e.preventDefault();
   clearIdle();
   const p = toBoard(e), s = S[cur];
-  if (dist(p, s.cps[0]) < START_TOL){
-    drawing = true; idx = 0;
+  const resume = idx > 0 && dist(p, s.cps[idx]) < START_TOL;   /*__RESUME (19.12.26): הרמת אצבע לא מוחקת, ממשיכים מהעיגול*/
+  if (resume || dist(p, s.cps[0]) < START_TOL){
+    drawing = true; if (!resume) idx = 0;
     svg.setPointerCapture(e.pointerId);
     s.mk.classList.add('drag');
-    setProg(s, 0, false); s.prog.style.strokeOpacity = 1;
+    setProg(s, idx, false); s.prog.style.strokeOpacity = 1;
     startSound(s.num);
   } else {
     const m = s.mk;
@@ -326,7 +329,7 @@ svg.addEventListener('pointermove', e => {
   if (!drawing) return; fingerSnd(e);
   const p = toBoard(e), s = S[cur];
   let best = idx;
-  for (let k = idx + 1; k <= Math.min(idx + 6, N - 1); k++){
+  for (let k = idx + 1; k <= Math.min(idx + 10, N - 1); k++){
     if (dist(p, s.cps[k]) < TOL) best = k;
   }
   if (best !== idx){
@@ -341,10 +344,7 @@ function release(){
   const s = S[cur];
   if (idx >= N - 6) { idx = N - 1; finishStroke(true); return; }
   s.mk.classList.remove('drag');
-  note(220, .16, .05);
-  setProg(s, 0, true);
-  setTimeout(() => { s.prog.style.strokeOpacity = 0; }, 450);
-  idx = 0; armIdle();
+  armIdle();
 }
 svg.addEventListener('pointerup', release);
 svg.addEventListener('pointercancel', release);
