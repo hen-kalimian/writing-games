@@ -1,6 +1,48 @@
 {
- "updated": "2026-11-25T12:52:27.127Z",
+ "updated": "2026-12-20T06:47:59.255Z",
  "topics": [
+  {
+   "slug": "pesach-2027",
+   "title": "פסח 2027",
+   "icon": "matza",
+   "visible": false,
+   "due": "2027-04-14",
+   "keywords": "פסח - 2027",
+   "buttons": [
+    {
+     "label": "לפעילויות פסח 2027",
+     "link": "/premium-moms/pesach"
+    }
+   ]
+  },
+  {
+   "slug": "pre-pesach-2027",
+   "title": "הכנות לפסח 2027",
+   "icon": "flower-yellow",
+   "visible": false,
+   "due": "2027-03-31",
+   "keywords": "הכנות לפסח - 2027",
+   "buttons": [
+    {
+     "label": "לפעילויות הכנות לפסח 2027",
+     "link": "/premium-moms/pre-pesach"
+    }
+   ]
+  },
+  {
+   "slug": "purim-2027",
+   "title": "פורים 2027",
+   "icon": "hamantasch",
+   "visible": false,
+   "due": "2027-03-14",
+   "keywords": "פורים - 2027",
+   "buttons": [
+    {
+     "label": "לפעילויות פורים 2027",
+     "link": "/premium-moms/purim"
+    }
+   ]
+  },
   {
    "slug": "spring-2027",
    "title": "אביב ופרחים 2027",
@@ -48,7 +90,7 @@
    "title": "ט\"ו בשבט 2027",
    "icon": "almond-blossom",
    "visible": false,
-   "due": "2027-01-20",
+   "due": "2027-01-17",
    "keywords": "ט\"ו בשבט - 2027",
    "buttons": [
     {
@@ -89,7 +131,7 @@
    "slug": "winter-2026",
    "title": "חורף 2026",
    "icon": "umbrella-blue",
-   "visible": false,
+   "visible": true,
    "due": "2026-12-09",
    "keywords": "חורף - 2026",
    "buttons": [
