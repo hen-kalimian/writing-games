@@ -88,7 +88,11 @@
   /* נחסם: מחליפים את כל הדף במסך כניסה, וכל קוד המשחק לא ירוץ */
   var back = location.origin + location.pathname + (function () { var p = new URLSearchParams(location.search); ['code', 'state', 'error', 'error_description'].forEach(function (k) { p.delete(k) }); var s = p.toString(); return s ? '?' + s : '' })();
   var headHtml = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>כניסה לתוכנית</title>' +
-    /*חן 8.11.26: 'הפונט לא בסגנון שלי': אותו גופן כמו במשחקים*/'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">' +
+    /*חן 20.12.26: 'יש פונט אחד ורק אז נטען הפונט התקין': הגופן עכשיו מקומי (מהאתר עצמו), נטען מראש, והמסך נחשף רק כשהוא מוכן*/'<link rel="preload" as="font" type="font/woff2" crossorigin href="https://hen-kalimian.github.io/writing-games/catch/fonts/Rubik-800-hebrew.woff2"><link rel="preload" as="font" type="font/woff2" crossorigin href="https://hen-kalimian.github.io/writing-games/catch/fonts/Rubik-500-hebrew.woff2">' +
+    '<style>@font-face{font-family:Rubik;font-weight:500;font-display:block;src:url('+"https://hen-kalimian.github.io/writing-games/catch/fonts/Rubik-500-hebrew.woff2"+') format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}'+
+    '@font-face{font-family:Rubik;font-weight:700;font-display:block;src:url('+"https://hen-kalimian.github.io/writing-games/guy-story/fonts/Rubik-700-hebrew.woff2"+') format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}'+
+    '@font-face{font-family:Rubik;font-weight:800;font-display:block;src:url('+"https://hen-kalimian.github.io/writing-games/catch/fonts/Rubik-800-hebrew.woff2"+') format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}'+
+    'body.wgwait{opacity:0}</style>' +
     '<style>*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Rubik,Arial,sans-serif;background:linear-gradient(180deg,#fff,#FEF6F5);color:#4A2C3A}' +
     '.w{min-height:100%;display:grid;place-items:center;padding:20px;text-align:center}.c{max-width:420px;background:#fff;border:3px solid #FBC5D6;border-radius:26px;padding:26px 22px;box-shadow:0 6px 18px rgba(184,35,107,.12)}' +
     'h1{font-size:24px;font-weight:800;color:#B8236B;margin:0 0 10px}p{font-size:17px;line-height:1.5;margin:0 0 18px;color:#6b4a5a}' +
@@ -107,8 +111,9 @@
   if (isProg) { bodyHtml = bodyHtml.replace('המשחק הזה זמין', 'מעקב ההתקדמות זמין').replace('כדי לשחק', 'כדי להיכנס'); }
     /* מחליפים את כל הדף בצומת חדש: שאר הדף המקורי ימשיך להיטען אל עץ מנותק, ולכן קוד המשחק והצלילים שלו לא ירוצו */
   var nh = document.createElement('html'); nh.setAttribute('lang', 'he'); nh.setAttribute('dir', 'rtl');
-  nh.innerHTML = '<head>' + headHtml + '</head><body>' + bodyHtml + '</body>';
+  nh.innerHTML = '<head>' + headHtml + '</head><body class="wgwait">' + bodyHtml + '</body>';
   document.replaceChild(nh, document.documentElement);
+  (function () { var sh = function () { document.body.classList.remove('wgwait') }; setTimeout(sh, 1500); try { Promise.all([document.fonts.load('800 24px Rubik', 'המשחק'), document.fonts.load('500 17px Rubik', 'כדי')]).then(sh, sh) } catch (e) { sh() } })();
   var sc = document.createElement('script'); sc.type = 'module'; sc.textContent = code; document.body.appendChild(sc);
 
 })();
