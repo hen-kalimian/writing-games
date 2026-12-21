@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;backgro
 .cf{position:fixed;width:10px;height:14px;z-index:30;pointer-events:none}
 </style></head><body>
 <div id="app">
- <div class="bar"><div style="width:40px"></div><h1>זרקו את המטבע לקופה הנכונה</h1><button class="ib" id="mute" type="button" aria-label="השתקה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path id="mx" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button></div>
+ <div class="bar"><div style="width:40px"></div><h1>זרקו את המטבע לקופה הנכונה</h1><button class="ib" id="fs" type="button" aria-label="מסך מלא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib" id="mute" type="button" aria-label="השתקה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path id="mx" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button></div>
  <div id="dots" class="dots"></div>
  <div id="field"><div id="coinzone"></div><div id="kupot"></div><div class="end" id="end"><h2>כל הכבוד!</h2><button class="btn" id="again" type="button">עוד פעם</button></div></div>
 </div>
@@ -94,4 +94,4 @@ build();
 })();
 </script>
 <script src="../end-fs.js"></script>
-</body></html>
+<script>/*__FSBTN (חן, 21.12.26: מסך מלא בכל המשחקים): במחשב ובאנדרואיד מסך מלא אמיתי; באייפד ובאייפון fs-top.js פותח שכבה בתוך השיעור*/(function(){var d=document,e=d.documentElement,ua=navigator.userAgent,apple=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),can=!apple&&!!(e.requestFullscreen||e.webkitRequestFullscreen)&&!!(d.fullscreenEnabled||d.webkitFullscreenEnabled||window.self===window.top);window.__fsOK=can;var b=d.getElementById("fs");if(!b)return;if(!can&&window.self===window.top){b.style.display="none";return}b.onclick=function(){if(!can)return;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}try{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(x){}}})()</script></body></html>
