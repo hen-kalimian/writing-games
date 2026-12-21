@@ -159,7 +159,7 @@
 })();
 
 /* מסך מלא בתוך אותו עמוד באייפד ובאייפון (18.12.26): fs-top.js */
-(function () { try { if (window.__wgSleeping || window.__wgFsTop || document.getElementById('wg-fs-top')) return; var e = document.createElement('script'); e.id = 'wg-fs-top'; e.src = 'https://hen-kalimian.github.io/writing-games/fs-top.js?v=1'; (document.head || document.documentElement).appendChild(e) } catch (x) {} })();
+(function () { try { if (window.__wgSleeping || window.__wgFsTop || document.getElementById('wg-fs-top')) return; var e = document.createElement('script'); e.id = 'wg-fs-top'; e.src = 'https://hen-kalimian.github.io/writing-games/fs-top.js?v=2'; (document.head || document.documentElement).appendChild(e) } catch (x) {} })();
 
 /* בלי הגדלה בצביטה (חן, 18.12.26: "הילד לחץ עם שתי אצבעות וזה הגדיל את המסך ואני לא מצליחה להקטין"): באייפד ובאייפון הדפדפן מתעלם מ-user-scalable=no,
    ולכן חוסמים בעצמנו מחוות של שתי אצבעות והקשה כפולה בתוך המשחק, וגם במסך מלא. */

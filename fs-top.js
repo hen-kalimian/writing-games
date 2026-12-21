@@ -22,11 +22,11 @@
   }
   addEventListener('message', function (e) {
     if (e.source !== T || !e.data) return;
-    if (e.data.wgTopFs) window.__wgTopFs = 1;
+    if (e.data.wgTopFs) { window.__wgTopFs = 1; window.__wgTopFsForce = !!e.data.force }
     if (e.data.wgMute) { try { [].forEach.call(document.querySelectorAll('audio,video'), function (a) { a.pause() }) } catch (x) {} }
   });
   addEventListener('click', function (ev) {
-    if (!window.__wgTopFs || window.__fsOK) return; // מסך מלא אמיתי עובד (מחשב, אנדרואיד): נשאר כמו שהיה
+    if (!window.__wgTopFs || (window.__fsOK && !window.__wgTopFsForce)) return; // מסך מלא אמיתי עובד (מחשב, אנדרואיד): נשאר כמו שהיה
     var t = ev.target && ev.target.closest && ev.target.closest(SEL); if (!t) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
     var u = location.href.split('#')[0].replace(/[?&]fsm=1/g, '');
