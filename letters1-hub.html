@@ -39,6 +39,8 @@ iframe{width:100%;height:auto;border:0;border-radius:18px;display:block}
 <div class="card p"><iframe data-src="play/index.html?g=ldeck_kamatz_patach&th=1" style="aspect-ratio:447/558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div></div><div class="cta"><a href="/course" target="_top">לתוכנית המלאה לחצו כאן</a></div></div>
 <script>
 function go(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id===id)});
-document.querySelectorAll('#'+id+' iframe[data-src]').forEach(function(f){f.src=f.dataset.src;f.removeAttribute('data-src')});window.scrollTo(0,0);try{parent.postMessage({wgHubTop:1},'*')}catch(e){}}
+document.querySelectorAll('#'+id+' iframe[data-src]').forEach(function(f){f.src=f.dataset.src;f.removeAttribute('data-src')});window.scrollTo(0,0);try{parent.postMessage({wgHubTop:1},'*')}catch(e){}sendH()}
+function sendH(){try{parent.postMessage({wgHubH:document.body.offsetHeight},'*')}catch(e){}}
+if(window.ResizeObserver)new ResizeObserver(sendH).observe(document.body);addEventListener('load',sendH);addEventListener('resize',sendH);setTimeout(sendH,300);setTimeout(sendH,1500);
 document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 </script></body></html>
