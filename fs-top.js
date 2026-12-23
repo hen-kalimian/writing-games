@@ -26,7 +26,11 @@
     if (e.data.wgMute) { try { [].forEach.call(document.querySelectorAll('audio,video'), function (a) { a.pause() }) } catch (x) {} }
   });
   addEventListener('click', function (ev) {
-    if (!window.__wgTopFs || (window.__fsOK && !window.__wgTopFsForce)) return; // מסך מלא אמיתי עובד (מחשב, אנדרואיד): נשאר כמו שהיה
+    if (document.fullscreenElement || document.webkitFullscreenElement) return; /* המשחק עצמו במסך מלא אמיתי: הכפתור יוצא ממנו כרגיל (23.12.26) */
+    var ua = navigator.userAgent, apple = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    /* משחקים בלי הסקריפט של מסך מלא לא מדווחים __fsOK: במחשב ובאנדרואיד המסגרת מתירה מסך מלא אמיתי (23.12.26) */
+    var fsOK = window.__fsOK !== undefined ? window.__fsOK : (!apple && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled));
+    if (!window.__wgTopFs || (fsOK && !window.__wgTopFsForce)) return; // מסך מלא אמיתי עובד (מחשב, אנדרואיד): נשאר כמו שהיה
     var t = ev.target && ev.target.closest && ev.target.closest(SEL); if (!t) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
     var u = location.href.split('#')[0].replace(/[?&]fsm=1/g, '');

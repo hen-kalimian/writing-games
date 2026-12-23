@@ -78,10 +78,10 @@
     var sp=b.querySelector('span'); if(sp) sp.remove(); if(!b.hasAttribute('data-fsb')&&/מסך מלא/.test(b.textContent||'')){ b.innerHTML=ICO; b.setAttribute('aria-label','מסך מלא'); b.title='מסך מלא' }
     if(b.style.width!=='38px'){ b.style.setProperty('width','38px','important'); b.style.setProperty('min-width','38px','important'); b.style.setProperty('padding','0','important'); b.style.setProperty('border-radius','50%','important') } }) }
   function tick(){ slim();
-    var b=document.querySelector('#fs,[data-fsb],button[aria-label="מסך מלא"]:not(#wgfs2)'); if(!b||fsOn()){ if(cl) cl.style.display='none'; return }
+    var b=document.querySelector('#fs,[data-fsb],button[aria-label="מסך מלא"]:not(#wgfs2)'); if(!b){ if(cl) cl.style.display='none'; return } /* 23.12.26: גם במסך מלא, כדי שאפשר לצאת ממנו בלחיצה אחת כשהקאבר עדיין מכסה */
     /* 3.12.26: בלשונית מסך מלא הכפתור הוא "סגירה" (גלולה רחבה): לא מציירים עליו עיגול מסך מלא כפול שמסתיר את המילה */
-    if(/סגירה|יציאה|חזרה/.test((b.textContent||'').trim())){ if(cl) cl.style.display='none'; return }
     var r=b.getBoundingClientRect(), cs=getComputedStyle(b);
+    if(/סגירה|יציאה|חזרה/.test((b.textContent||'').trim())&&r.width>60){ if(cl) cl.style.display='none'; return } /* גלולה רחבה בלבד; כפתור צר "יציאה" במסך מלא נשאר לחיץ גם כשהקאבר מכסה (23.12.26) */
     if(!r.width||cs.display==='none'||cs.visibility==='hidden'){ if(cl) cl.style.display='none'; return }
     var x=r.left+r.width/2, y=r.top+r.height/2, top=document.elementFromPoint(x,y);
     if(cl&&cl.style.display!=='none'){ cl.style.pointerEvents='none'; top=document.elementFromPoint(x,y); cl.style.pointerEvents='' } var covered=top&&top!==b&&!b.contains(top)&&top!==cl&&!(cl&&cl.contains(top));

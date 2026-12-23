@@ -13,11 +13,14 @@
     var withWake = function (u) { var h = u.split('#'); return h[0] + (h[0].indexOf('?') < 0 ? '?' : '&') + 'wgwake=1' + (h.length > 1 ? '#' + h.slice(1).join('#') : '') };
     var strip = function (u) { return u.replace(/([?&])wgwake=1(&|(?=#)|$)/, function (m, a, b) { return b === '&' ? a : '' }) };
     var go = function (u) { if (window.__wgNav) return; window.__wgNav = 1; location.replace(u) };
+    /* משחק שמשחקים בו לא נרדם (חן, 23.12.26: "במסך מלא זה מתכווץ חזרה לבד"): הרדמה טוענת את המשחק מחדש, יוצאת ממסך מלא ומאפסת התקדמות */
+    var lastTouch = 0, fsNow = function () { return !!(document.fullscreenElement || document.webkitFullscreenElement) };
+    ['pointerdown', 'touchstart', 'keydown'].forEach(function (t) { addEventListener(t, function () { lastTouch = Date.now() }, true) });
     addEventListener('message', function (e) {
       if (e.source !== T || !e.data || typeof e.data !== 'object') return;
       if (e.data.wgWake || e.data.wgSleep) window.__wgGotTop = 1; // רק הודעת שינה/השכמה מבטלת את ההתעוררות העצמית
       if (e.data.wgWake && !woke) go(withWake(location.href));
-      else if (e.data.wgSleep && woke) go(strip(location.href));
+      else if (e.data.wgSleep && woke) { if (fsNow() || window.__wgInOverlay || Date.now() - lastTouch < 180000) return; go(strip(location.href)) }
     });
     if (woke) return;
     window.__wgSleeping = 1;
@@ -159,7 +162,7 @@
 })();
 
 /* מסך מלא בתוך אותו עמוד באייפד ובאייפון (18.12.26): fs-top.js */
-(function () { try { if (window.__wgSleeping || window.__wgFsTop || document.getElementById('wg-fs-top')) return; var e = document.createElement('script'); e.id = 'wg-fs-top'; e.src = 'https://hen-kalimian.github.io/writing-games/fs-top.js?v=2'; (document.head || document.documentElement).appendChild(e) } catch (x) {} })();
+(function () { try { if (window.__wgSleeping || window.__wgFsTop || document.getElementById('wg-fs-top')) return; var e = document.createElement('script'); e.id = 'wg-fs-top'; e.src = 'https://hen-kalimian.github.io/writing-games/fs-top.js?v=3'; (document.head || document.documentElement).appendChild(e) } catch (x) {} })();
 
 /* בלי הגדלה בצביטה (חן, 18.12.26: "הילד לחץ עם שתי אצבעות וזה הגדיל את המסך ואני לא מצליחה להקטין"): באייפד ובאייפון הדפדפן מתעלם מ-user-scalable=no,
    ולכן חוסמים בעצמנו מחוות של שתי אצבעות והקשה כפולה בתוך המשחק, וגם במסך מלא. */
