@@ -1,0 +1,44 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>התנסות במשחקים</title>
+<style>
+@font-face{font-family:Rubik;font-weight:800;src:url(catch/fonts/Rubik-800-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF}
+@font-face{font-family:Rubik;font-weight:500;src:url(catch/fonts/Rubik-500-hebrew.woff2) format("woff2");unicode-range:U+0590-05FF}
+*{box-sizing:border-box}body{margin:0;font-family:Rubik,Arial,sans-serif;color:#3A2225;background:linear-gradient(180deg,#fff,#FEF6F5);padding:10px 12px 20px;direction:rtl}
+.scr{display:none}.scr.on{display:block}
+h1{text-align:center;font-weight:800;font-size:28px;color:#B8236B;margin:10px 0 4px}p.s{text-align:center;margin:0 0 18px;font-size:17px;font-weight:500}
+.pick{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:10px}
+.big{font-family:inherit;font-weight:800;font-size:24px;border:0;border-radius:28px;padding:22px 30px;width:100%;max-width:440px;cursor:pointer;color:#fff;background:#EF406E;box-shadow:0 5px 0 #D14175;text-align:center}
+.big.alt{background:#F2778F;box-shadow:0 5px 0 #D14175}.big small{display:block;font-weight:500;font-size:16px;margin-top:4px}
+.top{display:flex;justify-content:center;margin:2px 0 6px}
+.back{font-family:inherit;font-weight:800;font-size:17px;color:#B8236B;background:#fff;border:3px solid #F8B9B6;border-radius:99px;padding:8px 22px;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-top:12px}
+.card{background:#fff;border:3px solid #FBD9D6;border-radius:26px;padding:10px;width:100%;max-width:450px;box-shadow:0 4px 14px rgba(184,35,107,.12)}
+.card.b{border-color:#D3E8F8}.card.m{border-color:#D4EFE2}
+iframe{width:100%;border:0;border-radius:18px;display:block}
+.cta{display:flex;justify-content:center;margin:24px 0 6px}
+.cta a{font-family:inherit;font-weight:800;font-size:22px;text-decoration:none;color:#fff;background:#EF406E;box-shadow:0 5px 0 #D14175;border-radius:99px;padding:16px 34px;text-align:center}
+</style></head><body>
+<div id="s0" class="scr on"><h1>בואו להתנסות במשחקים</h1><p class="s">בחרו עם מה רוצים להתחיל</p>
+<div class="pick"><button class="big" data-go="s1">התנסות במשחקי אותיות<small>כתיבה, צביעה, מירוצים ועוד</small></button>
+<button class="big alt" data-go="s2">התנסות במשחקי ניקוד<small>קמץ ופתח: הברות ומילים</small></button></div></div>
+<div id="s1" class="scr"><div class="top"><button class="back" data-go="s0">→ חזרה למסך הקודם</button></div><h1>משחקי אותיות</h1><p class="s">אותיות ה ו-ג</p>
+<div class="row"><div class="card p"><iframe data-src="games/g4myj/index.html?v=2" height="335" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card b"><iframe data-src="letters/letter-he.html?v=3" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card m"><iframe data-src="letters/letter-gimel.html?v=3" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card p"><iframe data-src="coloring/coloring-gimel.html?v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card b"><iframe data-src="coloring/coloring-he.html?v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card m"><iframe data-src="match/index.html?l=%D7%92%D7%94&v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card p"><iframe data-src="drive/index.html?l=%D7%92%D7%94&v=11" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card b"><iframe data-src="play/index.html?g=1294d176592e6699ee9720f1b145e1f1&v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card m"><iframe data-src="race/index.html?w=r-he&v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card p"><iframe data-src="jump/index.html?w=l-gimel&v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card b"><iframe data-src="bubbles/index.html?s=%D7%9C%D6%B7%2C%D7%A0%D6%B8%2C%D7%A0%D6%B7%2C%D7%A8%D6%B8%2C%D7%A8%D6%B7%2C%D7%A1%D6%B8%2C%D7%A1%D6%B7%2C%D7%9E%2C%D7%9C%2C%D7%A0%2C%D7%A8%2C%D7%A1&v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div></div><div class="cta"><a href="/course" target="_top">לתוכנית המלאה לחצו כאן</a></div></div>
+<div id="s2" class="scr"><div class="top"><button class="back" data-go="s0">→ חזרה למסך הקודם</button></div><h1>משחקי ניקוד</h1><p class="s">קמץ ופתח</p>
+<div class="row"><div class="card p"><iframe data-src="games/g4yir/index.html?v=14" height="335" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card b"><iframe data-src="play/index.html?g=nik_a_plane&v=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card m"><iframe data-src="snake/index.html?w=forest&s=%D7%A0%D6%B8%2C%D7%A0%D6%B7%2C%D7%A8%D6%B8%2C%D7%A8%D6%B7%2C%D7%9C%D6%B8%2C%D7%9C%D6%B7%2C%D7%A1%D6%B8%2C%D7%A1%D6%B7%2C%D7%9E%D6%B8%2C%D7%9E%D6%B7" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div>
+<div class="card p"><iframe data-src="play/index.html?g=ldeck_kamatz_patach&th=1" height="558" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe></div></div><div class="cta"><a href="/course" target="_top">לתוכנית המלאה לחצו כאן</a></div></div>
+<script>
+function go(id){document.querySelectorAll('.scr').forEach(function(s){s.classList.toggle('on',s.id===id)});
+document.querySelectorAll('#'+id+' iframe[data-src]').forEach(function(f){f.src=f.dataset.src;f.removeAttribute('data-src')});window.scrollTo(0,0);try{parent.postMessage({wgHubTop:1},'*')}catch(e){}}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+</script></body></html>
