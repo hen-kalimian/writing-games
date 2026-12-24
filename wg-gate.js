@@ -41,7 +41,8 @@
   var qs = new URLSearchParams(location.search);
   if (/^(localhost|127\.0\.0\.1)$/.test(H) && !qs.has('wgtest')) return;
   /* משחקי דוגמה ציבוריים (חן, 15.11.26): נפתחים לכולן בלי התחברות, כדי לשלוח ללקוחות. להוסיף כאן עוד מזהי משחק לפי בקשה */
-  /* חן, 21.12.26: g4yir כבר לא ציבורי, הוא זמין לתלמידות של חן בלבד (הכניסה חוזרת לאותו משחק) */
+  /* חן, 24.12.26: g4yir הוא משחק התנסות ונשאר פתוח לכולם. לא להסיר מהרשימה בלי בקשה מפורשת שלה */
+  if (/\/games\/(g4yir)\//.test(location.pathname) && !qs.has('wgtest')) return;
   var okHost = function (h) { return h === H || /^(localhost|127\.0\.0\.1)$/.test(h) || /(^|\.)talkwithkids\.co\.il$/.test(h) || /(^|\.)(wixusercontent\.com|filesusr\.com|usrfiles\.com|wix\.com|wixsite\.com|editorx\.io|wixstudio\.com)$/.test(h) };
   var ok = false;
   /* כלי המיפוי (חן, 22.11.26): מוצר בתשלום, "המיפוי זה משהו אחר לגמרי". הוא נפתח רק מתוך הפאנל החדש בתשלום באתר של חן (הטמעה או קישור משם),
