@@ -10,6 +10,11 @@ export function allowed(sign, level) {
   else { for (const s of ORDER) { OWN[s].forEach(n => names.add(n)); if (s === sign) break } }
   return new Set([...names].map(n => M[n]));
 }
+/* חן, 25.12.26: דגש ושין-סין נלמדים אחרי קמץ-פתח, ולכן במשפטי קמץ-פתח אין ב/כ/פ רפות, אין ך/ף סופיות ואין שׂ */
+export function early(sign, text) {
+  if (sign !== 'kp') return [];
+  return text.replace(/[.,?!:״"]/g, ' ').split(/\s+/).filter(w => /[\u05b0-\u05bb]/.test(w) && [...w.matchAll(/([א-ת])([\u05b0-\u05c7]*)/g)].some(([, c, n]) => ('בכפ'.includes(c) && !n.includes('\u05bc')) || 'ךף'.includes(c) || n.includes('\u05c2')));
+}
 export function check(sign, level, text) {
   const al = allowed(sign, level); const bad = new Set();
   const t = text.replace(/לֹא/g, '').replace(/אֶת/g, '').replace(/שֶׁל/g, '').replace(/(^|\s)וְ/g, '$1');            // מילות ליבה מותרות תמיד: לא, את, של, ו
@@ -26,6 +31,7 @@ if (process.argv[1].endsWith('validate.mjs')) {
     arr.forEach((s, i) => {
       const r = check(sign, lv, s.t); const probs = [];
       if (r.bad.length) probs.push('סימן אסור ' + r.bad.join(','));
+      const e = early(sign, s.t); if (e.length) probs.push('עוד לא נלמד (דגש/שין-סין): ' + e.join(' '));
       if (r.noNik.length) probs.push('בלי ניקוד: ' + r.noNik.join(' '));
       if (lv === 2 && (r.nw < 3 || r.nw > 6)) probs.push('אורך ' + r.nw + ' מילים');
       if (lv === 1 && r.nw > 4) probs.push('ארוך לרמה 1: ' + r.nw);

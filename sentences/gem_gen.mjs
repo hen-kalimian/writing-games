@@ -26,7 +26,7 @@ while (true) {
       const box = p.locator('rich-textarea .ql-editor, div[contenteditable=true]').first();
       await box.click(); await p.keyboard.insertText(prompt); await p.waitForTimeout(800); await p.keyboard.press('Enter');
       let src = null;
-      for (let i = 0; i < 60 && !src; i++) { await p.waitForTimeout(3000); src = await p.evaluate(() => { const i = [...document.querySelectorAll('img')].find(i => i.naturalWidth >= 500 && /googleusercontent|blob:/.test(i.src)); return i ? i.src : null }); }
+      for (let i = 0; i < 60 && !src; i++) { await p.waitForTimeout(3000); src = await p.evaluate(() => { const i = [...document.querySelectorAll('img')].find(i => i.naturalWidth >= 500 && /googleusercontent|lh3\.google\.com|blob:/.test(i.src)); return i ? i.src : null }); }
       if (!src) { const t = await p.evaluate(() => document.body.innerText.slice(-400)); console.log('no image', g, att, t.replace(/\s+/g, ' ')); }
       else {
         const full = /googleusercontent/.test(src) ? src.replace(/=[^=\/]*$/, '') + '=s0' : src;
