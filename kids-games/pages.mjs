@@ -1,7 +1,7 @@
 /* יוצר את שני הדפים ואת קובצי האייקון למסך הבית */
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const DIR = path.dirname(fileURLToPath(import.meta.url)), V = Date.now().toString(36);
-const P = { training: ["למשתתפות תוכנית ההכשרה.", 'המשחקים הדיגיטליים לילדים, למשתתפות ההכשרה'], prep: ["למשתתפי התוכנית הכנה לכיתה א' + בונוסים.", "המשחקים הדיגיטליים לילדים, למשתתפי הכנה לכיתה א' + בונוסים"] };
+const P = { training: ["למשתתפות תוכנית ההכשרה.", 'המשחקים הדיגיטליים לילדים, למשתתפות ההכשרה'], prep: ["לתוכנית \"הכנה לכיתה א' + בונוסים\".", "המשחקים הדיגיטליים לילדים, למשתתפי הכנה לכיתה א' + בונוסים"] };
 for (const [k, [who, desc]] of Object.entries(P)) {
   fs.writeFileSync(path.join(DIR, k, 'index.html'), `<!doctype html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>המשחקים של חן</title><meta name="description" content="${desc}"><meta name="robots" content="noindex"><meta name="theme-color" content="#FDE1EA">
