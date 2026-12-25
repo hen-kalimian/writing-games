@@ -1,0 +1,136 @@
+/* "המשחקים של חן" (חן, 25.12.26): מסך משחקים לילדים בקיצור נפרד. רק משחקים, בלי סרטונים והדרכות.
+   training = משתתפות ההכשרה, prep = הכנה לכיתה א' + בונוסים. הכניסה: שם משתמש וסיסמה של האתר, ורק עם מנוי פעיל באותה תוכנית (gate-return.html).
+   הנתונים: data.json (נבנה ב-build.mjs מתוך התוכניות). המשחקים עצמם לא משתנים, הם נפתחים כאן במסגרת. */
+(function () {
+  'use strict';
+  var K = window.GS.key, WG = 'https://hen-kalimian.github.io/writing-games/', ROOT = '../../', $ = function (s, r) { return (r || document).querySelector(s) };
+  var qs = new URLSearchParams(location.search), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !qs.has('wgtest');
+  var ls = { g: function (k) { try { return localStorage.getItem(k) } catch (e) { return null } }, s: function (k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
+  var ic = { next: '<path d="M15 5l-7 7 7 7"/>', prev: '<path d="M9 5l7 7-7 7"/>', skip: '<path d="M19 5l-7 7 7 7M11 5l-7 7 7 7"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', home: '<path d="M4 11l8-7 8 7v9H4z"/>', ok: '<path d="M5 12l5 5 9-10"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', down: '<path d="M5 9l7 7 7-7"/>', again: '<path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>' };
+  var I = function (n, c) { return '<svg viewBox="0 0 24 24" fill="none" stroke="' + (c || 'currentColor') + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[n] + '</svg>' };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) };
+
+  /* ---------- כניסה ---------- */
+  var OK = 'gs-ok-' + K, DAY = 864e5;
+  var cookie = function () { var m = document.cookie.match(new RegExp('(?:^|; )' + OK + '=(\\d+)')); return m ? +m[1] : 0 };
+  var until = Math.max(+ls.g(OK) || 0, cookie());
+  if (local || until > Date.now()) {
+    if (until > Date.now()) { ls.s(OK, String(until)); try { document.cookie = OK + '=' + until + ';path=/writing-games/kids-games/;max-age=2592000;samesite=lax;secure' } catch (e) {} }
+    try { sessionStorage.setItem('wgok', '1') } catch (e) {}
+    fetch('data.json?d=' + Math.floor(Date.now() / 36e5)).then(function (r) { if (!r.ok) throw 0; return r.json() }).then(boot).catch(function () { document.body.innerHTML = '<div class="gate"><div class="box"><h1>אין חיבור לאינטרנט</h1><p>בדקו את החיבור ונסו שוב.</p><button class="btn" onclick="location.reload()">נסו שוב</button></div></div>' });
+  } else gate();
+  function gate() {
+    document.body.innerHTML = '<main class="gate"><div class="box"><img src="../art/tablet.png" alt="" width="110"><h1>המשחקים של חן</h1><p>' + esc(window.GS.who) + '<br>היכנסו עם שם המשתמש והסיסמה שלכם באתר. המכשיר יזכור אתכם בפעם הבאה.</p><button class="btn" id="go" type="button">כניסה למשחקים</button><div class="msg" id="msg" role="status"></div></div></main>';
+    $('#go').onclick = function () {
+      var b = this; b.disabled = true; $('#msg').textContent = 'עוברים לדף הכניסה...';
+      import('https://esm.sh/@wix/sdk@1.21.16').then(function (m) {
+        var RET = WG + 'gate-return.html', c = m.createClient({ auth: m.OAuthStrategy({ clientId: '4eb1ece7-08e9-4d05-9fc7-09c5824b2fc0' }) }), od = c.auth.generateOAuthData(RET, RET);
+        ls.s('wg-gate-oauth', JSON.stringify(od)); ls.s('wg-gate-back', WG + 'kids-games/' + K + '/');
+        return c.auth.getAuthUrl(od).then(function (r) { location.href = r.authUrl });
+      }).catch(function () { b.disabled = false; $('#msg').textContent = 'דף הכניסה לא נפתח. בדקו את החיבור לאינטרנט ונסו שוב.' });
+    };
+  }
+
+  /* ---------- המסך ---------- */
+  var D, T = [], done = {}, cur = null, deferred = null;
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e });
+  var ART = [[/חלוקת/, 'drum'], [/צליל פותח/, 'ear'], [/צליל סוגר/, 'talk'], [/היכרות/, 'tablet'], [/מבדק|הגדרה/, 'find'], [/מיון/, 'basket'], [/להבין/, 'book'], [/לספר/, 'talk'], [/חברתיים/, 'faces'], [/כתיבה וקריאה/, 'pencil']];
+  var thumb = function (g) { return '../thumbs/' + g.id + '.jpg' };
+  var plain = function (s) { return String(s).replace(/[֑-ׇ]/g, '').replace(/[^א-ת0-9a-z ]/gi, ' ').replace(/\s+/g, ' ').trim() };
+  function badge(t) { if (t.b) return '<div class="bd' + (t.b.length > 7 ? ' l' : '') + '" aria-hidden="true"><bdi' + (/^[\d+\-×, ]+$/.test(t.b) ? ' dir="ltr"' : '') + '>' + t.b + '</bdi></div>'; for (var i = 0; i < ART.length; i++) if (ART[i][0].test(t.t)) return '<div class="bd"><img src="../art/' + ART[i][1] + '.png" alt=""></div>'; return '<div class="bd"><img src="../art/tablet.png" alt=""></div>' }
+  var nDone = function (t) { return t.g.filter(function (g) { return done[t.id + g.id] }).length };
+  var cnt = function (t) { var d = nDone(t), n = t.g.length; return d ? 'שיחקתם ב-' + d + ' מתוך ' + n : (n === 1 ? 'משחק אחד' : n + ' משחקים') };
+  function boot(d) {
+    D = d; d.groups.forEach(function (g) { g.topics.forEach(function (t) { t.tone = g.tone; t.gn = g.n; T.push(t) }) });
+    try { done = JSON.parse(ls.g('gs-done-' + K) || '{}') || {} } catch (e) {}
+    document.body.innerHTML = '<main id="home"></main><section id="play" hidden></section>';
+    addEventListener('hashchange', route); addEventListener('message', onMsg); route();
+  }
+  function route() {
+    closeMenu(); var h = location.hash.slice(1).split('/'), t = T.filter(function (x) { return x.id === h[0] })[0];
+    if (t && h[1]) { var i = t.g.map(function (g) { return g.id }).indexOf(h[1]); if (i >= 0) return play(t, i) }
+    stop(); if (t) topic(t); else home(); scrollTo(0, 0);
+  }
+  var go = function (t, g) { location.hash = t ? t.id + (g ? '/' + g.id : '') : '' };
+  function stop() { cur = null; var p = $('#play'); p.hidden = true; p.innerHTML = ''; $('#home').hidden = false }
+  var tcard = function (t) { return '<button class="topic" data-t="' + t.id + '">' + badge(t) + '<b>' + esc(t.t) + '</b>' + (t.sub ? '<span>' + esc(t.sub) + '</span>' : '') + '<span class="pr">' + cnt(t) + '</span></button>' };
+  var gcard = function (t, g, w) { return '<button class="game" data-t="' + t.id + '" data-g="' + g.id + '"><img loading="lazy" src="' + thumb(g) + '" alt=""><b>' + esc(g.n) + '</b>' + (w ? '<small>' + esc(t.t + (t.sub ? ', ' + t.sub : '')) + '</small>' : '') + (done[t.id + g.id] ? '<span class="ok" role="img" aria-label="שיחקתם">' + I('ok', '#fff') + '</span>' : '') + '</button>' };
+  function find(q) {
+    var w = plain(q).split(' ').filter(Boolean), out = []; if (!w.length) return out;
+    T.forEach(function (t) { t.g.forEach(function (g) { var s = ' ' + plain(g.n + ' ' + t.t + ' ' + t.sub + ' ' + t.gn) + ' ', name = ' ' + plain(g.n + ' ' + t.t) + ' ';
+      if (w.every(function (x) { return x.length === 1 ? s.indexOf(' ' + x + ' ') >= 0 : s.indexOf(x) >= 0 })) out.push([w.every(function (x) { return (' ' + plain(g.n) + ' ').indexOf(x.length === 1 ? ' ' + x + ' ' : x) >= 0 }) ? 0 : w.every(function (x) { return name.indexOf(x) >= 0 }) ? 1 : 2, t, g]) }) });
+    return out.sort(function (a, b) { return a[0] - b[0] }).slice(0, 60);
+  }
+  function home() {
+    var L = null; try { L = JSON.parse(ls.g('gs-last-' + K)) } catch (e) {}
+    var lt = L && T.filter(function (t) { return t.id === L[0] })[0], lg = lt && lt.g.filter(function (g) { return g.id === L[1] })[0], sa = standalone();
+    $('#home').innerHTML = '<div class="wrap"><header class="head"><img src="../art/tablet.png" alt=""><h1>המשחקים של חן</h1><p>בחרו נושא ושחקו</p></header>' +
+      (lg ? '<button class="cont" data-t="' + lt.id + '" data-g="' + lg.id + '"><img src="' + thumb(lg) + '" alt=""><span><b>המשיכו מכאן</b>' + esc(lg.n) + '<br>' + esc(lt.t + (lt.sub ? ', ' + lt.sub : '')) + '</span></button>' : '') +
+      '<input class="srch" type="search" placeholder="חפשו משחק או נושא" aria-label="חפשו משחק או נושא" autocomplete="off"><div id="res" hidden></div><div id="all">' +
+      D.groups.map(function (g) { return '<section class="panel ' + g.tone + '"><h2>' + esc(g.n) + '</h2><div class="grid">' + g.topics.map(tcard).join('') + '</div></section>' }).join('') + '</div>' +
+      (sa ? '' : '<div class="foot"><button class="btn" id="add" type="button">הוסיפו למסך הבית</button></div>') + '<p class="copy">© חן קלימיאן, לדבר עם ילדים. הגישה אישית ואין להעביר אותה.</p></div>';
+    var s = $('.srch'); s.oninput = function () { var r = find(s.value), q = !!plain(s.value); $('#res').hidden = !q; $('#all').hidden = q; if (q) $('#res').innerHTML = r.length ? '<section class="panel pink"><div class="grid">' + r.map(function (x) { return gcard(x[1], x[2], 1) }).join('') + '</div></section>' : '<p class="empty">לא מצאנו משחק כזה. נסו מילה אחרת.</p>' };
+    if ($('#add')) $('#add').onclick = install;
+  }
+  function topic(t) {
+    var i = T.indexOf(t), n = T[i + 1];
+    $('#home').innerHTML = '<div class="wrap"><div class="bar"><button class="pill" data-home>' + I('home') + 'כל הנושאים</button>' + (n ? '<button class="pill" data-t="' + n.id + '">הנושא הבא' + I('next') + '</button>' : '') + '</div><div class="tt">' + (t.b && t.t.indexOf(t.b) >= 0 ? '' : badge(t)) + '<h1>' + esc(t.t) + '</h1><p>' + (t.sub ? esc(t.sub) + '<br>' : '') + 'בחרו משחק</p></div><section class="panel ' + t.tone + '"><div class="grid">' + t.g.map(function (g) { return gcard(t, g) }).join('') + '</div></section></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-t],[data-home]'); if (!b) return;
+    if (b.hasAttribute('data-home')) return go(); var t = T.filter(function (x) { return x.id === b.dataset.t })[0]; if (!t) return;
+    var h = location.hash; go(t, b.dataset.g && t.g.filter(function (g) { return g.id === b.dataset.g })[0]); if (location.hash === h) closeMenu();
+  });
+
+  /* ---------- משחק ---------- */
+  function play(t, i) {
+    var g = t.g[i], ti = T.indexOf(t), nt = T[ti + 1], last = i === t.g.length - 1; cur = { t: t, i: i, g: g };
+    ls.s('gs-last-' + K, JSON.stringify([t.id, g.id])); $('#home').hidden = true; var p = $('#play'); p.hidden = false;
+    var pv = i ? [t, t.g[i - 1]] : ti ? [T[ti - 1], T[ti - 1].g.slice(-1)[0]] : null, nx = !last ? [t, t.g[i + 1]] : nt ? [nt, nt.g[0]] : null; cur.nx = nx; cur.last = last; cur.nt = nt;
+    p.innerHTML = '<header class="tb"><button id="bm" type="button">' + I('menu') + 'תפריט</button><div><b>' + esc(t.t) + '</b><span>' + esc(t.sub ? t.sub.replace(/:.*/, '') + ', ' : '') + 'משחק ' + (i + 1) + ' מתוך ' + t.g.length + '</span></div><button data-home type="button">' + I('home') + 'בית</button></header>' +
+      '<div class="fr' + (/^(games|abgd)$/.test(g.t) ? ' wide' : '') + '"><div class="ld" role="status">המשחק נטען...</div></div>' +
+      '<nav class="nav" aria-label="מעבר בין משחקים"><button id="pv" type="button"' + (pv ? '' : ' disabled') + '>' + I('prev') + 'חזרה</button><button id="nt" type="button"' + (nt ? '' : ' disabled') + '>הנושא הבא</button><button id="nx" class="go" type="button"' + (nx ? '' : ' disabled') + '>דלגו' + I('next') + '</button></nav>';
+    $('#bm').onclick = openMenu; $('#pv').onclick = function () { pv && go(pv[0], pv[1]) }; $('#nx').onclick = function () { nx && go(nx[0], nx[1]) }; $('#nt').onclick = function () { nt && go(nt, nt.g[0]) };
+    var f = document.createElement('iframe'), me = cur; f.title = g.n + ', ' + t.t; f.allow = 'autoplay; fullscreen'; f.onload = function () { if (cur !== me) return; var l = $('.ld'); if (l) l.remove(); tame(f, me) };
+    f.src = ROOT + g.u + (g.u.indexOf('?') < 0 ? '?' : '&') + 'wgov=1&wgwake=1'; $('.fr').prepend(f);
+  }
+  /* בתוך המשחק: בלי כפתורי "חזרה לשיעור" וקישורים החוצה, ומזהים שהמשחק נגמר */
+  function tame(f, me) {
+    var d; try { d = f.contentDocument; if (!d || !d.body) return } catch (e) { return }
+    var s = d.createElement('style'); s.textContent = '#wgend,#back,#closebtn,#gofs,#fs,#full,#btn-fs,#wgfs2,[data-fsb],button[aria-label="מסך מלא"],button[aria-label="מסך מלא לרוחב"],.gs-hide{display:none!important}'; d.head.appendChild(s); f.contentWindow.__wgInOverlay = 1;
+    d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && a.host && a.host !== location.host) { e.preventDefault(); e.stopPropagation() } }, true);
+    var iv = setInterval(function () {
+      if (cur !== me || !f.isConnected) return clearInterval(iv);
+      try { d = f.contentDocument; [].forEach.call(d.querySelectorAll('a,button'), function (b) { if (/^(חזרה לשיעור|חזרה לאתר|סגירה|לכניסה לאתר של חן קלימיאן|התחילו במסך מלא( לרוחב)?|מסך מלא)$/.test(b.textContent.trim())) b.classList.add('gs-hide') });
+        var w = d.getElementById('wgend'); if (w && !me.shown) finish(me, function () { me.shown = 0; var a = w.querySelector('.wgagain'); if (a) a.click(); else f.contentWindow.location.reload() }) } catch (e) {}
+    }, 500);
+  }
+  function mark(me) { done[me.t.id + me.g.id] = 1; ls.s('gs-done-' + K, JSON.stringify(done)) }
+  function onMsg(e) { if (!cur || !e.data || typeof e.data !== 'object') return; var f = $('#play iframe'); if (!f || e.source !== f.contentWindow) return;
+    if (e.data.wgFsExit) go(cur.t); else if (e.data.wgDone) { mark(cur); if (!cur.shown) { var me = cur; $('#nx') && ($('#nx').innerHTML = 'המשחק הבא' + I('next')); setTimeout(function () { if (cur === me && !me.shown) finish(me, function () { me.shown = 0; f.contentWindow.location.reload() }) }, 3500) } } }
+  function finish(me, again) {
+    me.shown = 1; mark(me); var o = document.createElement('div'); o.className = 'done'; o.innerHTML = '<div><img src="../art/tablet.png" alt=""><h2>כל הכבוד!</h2><div class="bt">' + (me.nx ? '<button class="btn" id="dn" type="button">' + (me.last ? 'הנושא הבא: ' + esc(me.nt.t) : 'המשחק הבא') + I('next') + '</button>' : '') + '<button class="btn alt" id="da" type="button">' + I('again') + 'שחקו שוב</button></div></div>';
+    $('.fr').appendChild(o); if ($('#dn')) $('#dn').onclick = function () { go(me.nx[0], me.nx[1]) }; $('#da').onclick = function () { o.remove(); again() };
+  }
+
+  /* ---------- תפריט ---------- */
+  function closeMenu() { var m = $('#menu'); if (m) m.remove() }
+  function openMenu() {
+    closeMenu(); var m = document.createElement('div'); m.id = 'menu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'כל הנושאים והמשחקים');
+    m.innerHTML = '<div class="in"><div class="bar"><h2>כל הנושאים</h2><button class="pill" id="mx" type="button">' + I('x') + 'סגרו</button></div>' + D.groups.map(function (g) { return '<h3>' + esc(g.n) + '</h3>' + g.topics.map(function (t) { return '<div class="mt ' + t.tone + '" data-m="' + t.id + '"><button type="button" aria-expanded="false"><span>' + esc(t.t) + (t.sub ? '<i>' + esc(t.sub) + '</i>' : '') + '</span>' + I('down') + '</button><div class="ml"></div></div>' }).join('') }).join('') + '</div>';
+    document.body.appendChild(m); m.onclick = function (e) { if (e.target === m) closeMenu() }; $('#mx').onclick = closeMenu;
+    var open = function (x, on) { x.classList.toggle('op', on); x.firstChild.setAttribute('aria-expanded', on); if (on) { var t = T.filter(function (q) { return q.id === x.dataset.m })[0]; x.lastChild.innerHTML = t.g.map(function (g) { return '<button class="mg' + (cur && cur.t === t && cur.g === g ? ' cur' : '') + '" data-t="' + t.id + '" data-g="' + g.id + '"><img loading="lazy" src="' + thumb(g) + '" alt="">' + esc(g.n) + (done[t.id + g.id] ? '<span class="ok">' + I('ok', '#fff') + '</span>' : '') + '</button>' }).join('') } };
+    [].forEach.call(m.querySelectorAll('.mt'), function (x) { x.firstChild.onclick = function () { open(x, !x.classList.contains('op')) }; if (cur && cur.t.id === x.dataset.m) { open(x, true); var c = x.querySelector('.cur') || x; c.scrollIntoView({ block: 'center' }) } });
+  }
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeMenu(); var x = $('#inst'); if (x) x.remove() } });
+
+  /* ---------- הוספה למסך הבית ---------- */
+  function standalone() { return navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches }
+  function install() {
+    if (deferred) { var d = deferred; deferred = null; d.prompt(); return }
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), an = /Android/.test(navigator.userAgent);
+    var A = '<div class="st"><b>באייפון ובאייפד</b><ol><li>פתחו את הדף בספארי.</li><li>לחצו על כפתור השיתוף ' + I('share') + '.</li><li>בחרו "הוספה למסך הבית" ואז "הוספה".</li></ol></div>', B = '<div class="st"><b>בטלפון ובטאבלט אנדרואיד</b><ol><li>פתחו את הדף בכרום.</li><li>לחצו על שלוש הנקודות למעלה.</li><li>בחרו "הוספה למסך הבית" ואז "התקנה".</li></ol></div>';
+    var o = document.createElement('div'); o.id = 'inst'; o.innerHTML = '<div class="box" role="dialog" aria-label="הוספה למסך הבית"><img src="../art/icon-192.png" alt="" width="84" style="border-radius:20px"><h2>הוסיפו למסך הבית</h2><p>האייקון יופיע ליד שאר האפליקציות, והמשחקים ייפתחו בלחיצה אחת.</p>' + (ios ? A : an ? B : A + B) + '<button class="btn" type="button">הבנתי</button></div>';
+    document.body.appendChild(o); o.onclick = function (e) { if (e.target === o || e.target.closest('.btn')) o.remove() };
+  }
+})();

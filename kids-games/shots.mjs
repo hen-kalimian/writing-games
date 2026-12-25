@@ -1,0 +1,21 @@
+/* תמונה קטנה לכל משחק (ילדים שלא קוראים בוחרים לפי ציור). מצלם רק מה שחסר. node shots.mjs [כמה שניות] */
+import { createRequire } from 'module';
+import fs from 'fs';
+import path from 'path';
+import http from 'http';
+import { fileURLToPath } from 'url';
+const require = createRequire('C:/Users/USER/Documents/Claude/ספטמבר 2026/הודעות פרטיות ארבע 29.9.26/node_modules/');
+const { chromium } = require('playwright-core');
+const DIR = path.dirname(fileURLToPath(import.meta.url)), WG = path.join(DIR, '..'), OUT = path.join(DIR, 'thumbs');
+const TY = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', svg: 'image/svg+xml', mp3: 'audio/mpeg', woff2: 'font/woff2' };
+const srv = http.createServer((q, s) => { let f = path.join(WG, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith(path.sep)) f += 'index.html'; fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end() } s.writeHead(200, { 'content-type': TY[path.extname(f).slice(1)] || 'application/octet-stream' }); s.end(d) }) });
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const port = srv.address().port;
+const end = Date.now() + (+process.argv[2] || 100) * 1000, only = process.argv[3];
+const list = Object.entries(JSON.parse(fs.readFileSync(path.join(DIR, 'all.json')))).filter(([id, u]) => only ? (only.startsWith('kind:') ? only.slice(5).split(',').some(k => u.startsWith(k + '/')) : only.split(',').includes(id)) : !fs.existsSync(path.join(OUT, id + '.jpg')));
+const total = list.length, b = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--mute-audio'] }); let n = 0; const err = [];
+const work = async () => { while (list.length && Date.now() < end) { const [id, u] = list.shift(); const p = await b.newPage({ viewport: { width: 560, height: 480 }, deviceScaleFactor: .6 }); const es = []; p.on('pageerror', e => es.push(e.message.slice(0, 80)));
+  try { await p.goto(`http://127.0.0.1:${port}/${u}${u.includes('?') ? '&' : '?'}noinslock&nogate`, { waitUntil: 'load', timeout: 20000 }); await p.waitForTimeout(1200); await p.mouse.click(280, 250); await p.waitForTimeout(700);
+    await p.evaluate(() => { const b = [...document.querySelectorAll('button')].find(b => b.getBoundingClientRect().width && /^(להתחיל|התחילו|קדימה, לדרך|קדימה|התחלה|יוצאים לדרך)!?$/.test(b.textContent.replace(/[֑-ׇ]/g, '').trim())); if (b) b.click() }).catch(() => {}); await p.waitForTimeout(2300);
+    await p.addStyleTag({ content: '#fs,#gofs,#full,#btn-fs,[data-fsb],#wgfs2,button[aria-label*="מסך מלא"],button[aria-label*="שתק"],button[aria-label*="סאונד"]{visibility:hidden!important}' }).catch(() => {});
+    await p.screenshot({ path: path.join(OUT, id + '.jpg'), type: 'jpeg', quality: 72 }); n++; if (es.length) err.push(id + ' ' + u.slice(0, 60) + ' ' + es[0]) } catch (e) { err.push(id + ' ' + u.slice(0, 60) + ' ' + String(e).slice(0, 80)) } finally { await p.close() } } };
+await Promise.all([1, 2, 3, 4].map(work)); await b.close(); srv.close(); console.log('צולמו', n, 'מתוך', total, 'נשארו', list.length, err);
