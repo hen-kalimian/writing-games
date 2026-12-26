@@ -47,18 +47,21 @@ details[open] summary{margin-bottom:8px}
 .btn:disabled{opacity:.45}
 .btn.live{background:#c0264f}
 .st{text-align:center;min-height:24px;font-weight:700}.st.err{color:#c0264f}.st.ok{color:var(--mint-deep)}
+.vtxt{max-width:640px;margin:8px auto;background:var(--pink-wash);border:2px solid var(--pink-line);border-radius:18px;padding:12px 16px;font:700 21px/1.5 Rubik,Arial;text-align:center}
+.vtxt[hidden]{display:none}.page.v{background:none;box-shadow:none;width:max-content}#vid{display:none;height:min(44vh,520px);width:auto;border-radius:18px;margin:0 auto}.page.v #img{display:none}.page.v #vid{display:block}
 </style>
 </head>
 <body>
 <header>
   <h1>הקלטה <span>עם הסרטון</span></h1>
-  <p class="sub">בוחרים חלק, לוחצים "הקלטה", ואחרי ספירה לאחור קוראים יחד עם המלבן הירוק שזז על העמוד. ההקלטה נשמרת לבד.</p>
+  <p class="sub">בחרי חלק, לחצי "הקלטה", ואחרי ספירה לאחור קראי את הטקסט בזמן שהסרטון רץ (או יחד עם המלבן הירוק שזז על העמוד). ההקלטה נשמרת לבד.</p>
   <a class="back" href="./index.html">חזרה לאולפן</a>
 </header>
 <main class="wrap" id="main"></main>
 <div id="stage">
   <div class="top"><button class="xbtn" id="close" type="button">חזרה לרשימה</button><b id="ttl"></b><span></span></div>
-  <div class="page" id="pg"><img id="img" alt=""><div id="hl"></div><div id="cd"></div></div>
+  <div class="page" id="pg"><img id="img" alt=""><video id="vid" muted playsinline webkit-playsinline preload="auto"></video><div id="hl"></div><div id="cd"></div></div>
+  <div class="vtxt" id="vtxt" hidden></div>
   <div id="dock"><div class="hint" id="hint"></div>
   <div class="bar"><i id="prog"></i></div>
   <div class="st" id="st"></div>
@@ -102,8 +105,15 @@ document.addEventListener('click', e => { const t = e.target.closest('.tile'); i
 function findScene(id) { for (const k in data) { const s = data[k].scenes.find(x => x.id === id); if (s) return s; } }
 function setSt(m, c) { $('st').className = 'st ' + (c || ''); $('st').textContent = m || ''; }
 function openScene(id) {
-  cur = findScene(id); take = null; $('img').src = cur.img; $('ttl').textContent = cur.title; $('hint').textContent = cur.hint; $('hl').style.display = 'none'; $('prog').style.width = '0';
+  cur = findScene(id); take = null; setVid(); if (cur.img) $('img').src = cur.img; $('ttl').textContent = cur.title; $('hint').textContent = cur.hint; $('hl').style.display = 'none'; $('prog').style.width = '0';
   setSt(isDone(id) ? 'כבר הוקלט. אפשר להקליט שוב והחדש יחליף' : '', isDone(id) ? 'ok' : ''); controls('idle'); $('stage').classList.add('on'); scrollTo(0, 0);
+}
+// סרטון אמיתי (26.12.26): מציגים את הקטע מהסרטון, בלי קול, ומתחתיו הטקסט לקריאה
+const T0 = () => cur.t0 + 0.5; // אחרי המעבר, כדי שהתמונה הראשונה לא תהיה ריקה
+function setVid() {
+  const v = $('vid'), on = !!cur.video; $('pg').classList.toggle('v', on); $('vtxt').hidden = !on; $('vtxt').textContent = cur.text || ''; v.pause(); if (!on) return;
+  if (v.getAttribute('src') !== cur.video) { v.src = cur.video; v.load(); }
+  const seek = () => { try { v.currentTime = T0(); } catch (e) {} }; if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
 }
 function controls(mode) {
   const c = $('ctl');
@@ -113,6 +123,7 @@ function controls(mode) {
   if (mode === 'saved') c.innerHTML = '<button class="btn soft" id="bAgain">הקלטה מחדש</button><button class="btn" id="bNext">לחלק הבא</button>';
 }
 function draw(t) {
+  if (cur.video) { const v = $('vid'); if (v.currentTime >= cur.t0 + cur.d - 0.35 && !v.paused) v.pause(); return; }
   const [W, H] = data[signOf(cur)].size, hl = $('hl');
   const s = cur.steps.find(x => t >= x.t0 && t < x.t1);
   if (!s) { hl.style.display = 'none'; return; }
@@ -133,11 +144,13 @@ function play(withRec) {
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
       rec.start();
     }
+    if (cur.video) { $('vid').pause(); try { $('vid').currentTime = T0(); } catch (e) {} }
     const t0 = performance.now(); $('cd').style.display = 'flex';
     for (let n = COUNT; n > 0; n--) { $('cd').textContent = n; await new Promise(r => setTimeout(r, 1000)); if (!running) break; }
     $('cd').style.display = 'none';
     if (!running) return finish(withRec, 0, res, true);
     const start = performance.now(); off = (start - t0) / 1000;
+    if (cur.video) { const v = $('vid'); try { v.currentTime = cur.t0; } catch (e) {} v.play().catch(() => {}); }
     const tick = () => {
       if (!running) return finish(withRec, off, res, true);
       const t = (performance.now() - start) / 1000; draw(t); $('prog').style.width = Math.min(100, t / cur.dur * 100) + '%';
@@ -148,7 +161,7 @@ function play(withRec) {
   });
 }
 function finish(withRec, off, res, aborted) {
-  running = false; cancelAnimationFrame(raf); $('hl').style.display = 'none'; $('cd').style.display = 'none';
+  running = false; cancelAnimationFrame(raf); if (cur && cur.video) $('vid').pause(); $('hl').style.display = 'none'; $('cd').style.display = 'none';
   if (!withRec) { setSt('', ''); controls('idle'); return res(null); }
   rec.onstop = () => {
     take = { blob: new Blob(chunks, { type: rec.mimeType || 'audio/mp4' }), off };
@@ -193,7 +206,7 @@ document.addEventListener('click', async e => {
   if (id === 'bSave') save();
   if (id === 'bPlay' && take) { clearInterval(autoT); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} const a = new Audio(URL.createObjectURL(take.blob)); a.play().catch(() => setSt('ההשמעה לא עבדה', 'err')); setSt('מנגן... (השמירה האוטומטית נעצרה, לחצי "שמירה עכשיו" כשרוצה)'); }
   if (id === 'bNext') { const sc = data[signOf(cur)].scenes.filter(x => !x.hidden), i = sc.findIndex(x => x.id === cur.id); if (i + 1 < sc.length) openScene(sc[i + 1].id); else $('close').click(); }
-  if (id === 'close') { running = false; cancelAnimationFrame(raf); clearInterval(autoT); try { if (rec && rec.state === 'recording') rec.stop(); } catch (e) {} try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; $('stage').classList.remove('on'); home(); }
+  if (id === 'close') { running = false; cancelAnimationFrame(raf); clearInterval(autoT); $('vid').pause(); try { if (rec && rec.state === 'recording') rec.stop(); } catch (e) {} try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} stream = null; $('stage').classList.remove('on'); home(); }
 });
 window.__vid = { data: () => data, openScene, play, getTake: () => take };
 load();
