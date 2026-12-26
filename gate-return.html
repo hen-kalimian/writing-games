@@ -18,7 +18,7 @@ async function hasPlan(tok) {
   const H = { Authorization: tok.accessToken.value, 'content-type': 'application/json' };
   try { const r = await fetch('https://www.wixapis.com/members/v1/members/my', { headers: H }); window.__my = r.status; if (r.ok) { const j = await r.json(); if (!CHECK && OWNER.includes(j.member && j.member.id)) return true } } catch (e) {}
   const r = await fetch('https://www.wixapis.com/pricing-plans/v2/member/orders?limit=50', { headers: H }); window.__ord = r.status;
-  if (!r.ok) throw new Error('orders ' + r.status);
+  if (!r.ok) { window.__ordErr = (await r.text()).slice(0, 300); throw new Error('orders ' + r.status) }
   const j = await r.json(); return (j.orders || []).some(o => o.status === 'ACTIVE' && PLAN.includes(o.planId));
 }
 async function hasAccess(tok) {
