@@ -13,19 +13,21 @@
   /* ---------- כניסה ---------- */
   var OK = 'gs-ok-' + K, DAY = 864e5;
   var cookie = function () { var m = document.cookie.match(new RegExp('(?:^|; )' + OK + '=(\\d+)')); return m ? +m[1] : 0 };
-  var until = Math.max(+ls.g(OK) || 0, cookie());
+  /* ?check = מצב בדיקה (חן, 26.12.26): מתעלם ממה שהמכשיר זוכר ומהחריג של חן, ובודק את החשבון כמו כל משתתפת */
+  var CHECK = qs.has('check');
+  var until = CHECK ? 0 : Math.max(+ls.g(OK) || 0, cookie());
   if (local || until > Date.now()) {
     if (until > Date.now()) { ls.s(OK, String(until)); try { document.cookie = OK + '=' + until + ';path=/writing-games/kids-games/;max-age=2592000;samesite=lax;secure' } catch (e) {} }
     try { sessionStorage.setItem('wgok', '1') } catch (e) {}
     fetch('data.json?d=' + Math.floor(Date.now() / 36e5)).then(function (r) { if (!r.ok) throw 0; return r.json() }).then(boot).catch(function () { document.body.innerHTML = '<div class="gate"><div class="box"><h1>אין חיבור לאינטרנט</h1><p>בדקו את החיבור ונסו שוב.</p><button class="btn" onclick="location.reload()">נסו שוב</button></div></div>' });
   } else gate();
   function gate() {
-    document.body.innerHTML = '<main class="gate"><div class="box"><img src="../art/tablet.png" alt="" width="110"><h1>המשחקים של חן</h1><p>' + esc(window.GS.who) + '<br>היכנסו עם שם המשתמש והסיסמה שלכם באתר. המכשיר יזכור אתכם בפעם הבאה.</p><button class="btn" id="go" type="button">כניסה למשחקים</button><div class="msg" id="msg" role="status"></div></div></main>';
+    document.body.innerHTML = '<main class="gate"><div class="box"><img src="../art/tablet.png" alt="" width="110"><h1>המשחקים של חן</h1><p>' + esc(window.GS.who) + '<br>היכנסו עם שם המשתמש והסיסמה ' + (K === 'training' ? 'שלכן באתר. המכשיר יזכור אתכן' : 'שלכם באתר. המכשיר יזכור אתכם') + ' בפעם הבאה.</p><button class="btn" id="go" type="button">כניסה למשחקים</button><div class="msg" id="msg" role="status"></div></div></main>';
     $('#go').onclick = function () {
       var b = this; b.disabled = true; $('#msg').textContent = 'עוברים לדף הכניסה...';
       import('https://esm.sh/@wix/sdk@1.21.16').then(function (m) {
         var RET = WG + 'gate-return.html', c = m.createClient({ auth: m.OAuthStrategy({ clientId: '4eb1ece7-08e9-4d05-9fc7-09c5824b2fc0' }) }), od = c.auth.generateOAuthData(RET, RET);
-        ls.s('wg-gate-oauth', JSON.stringify(od)); ls.s('wg-gate-back', WG + 'kids-games/' + K + '/');
+        ls.s('wg-gate-oauth', JSON.stringify(od)); ls.s('wg-gate-back', WG + 'kids-games/' + K + '/'); ls.s('gs-check', CHECK ? '1' : '');
         return c.auth.getAuthUrl(od).then(function (r) { location.href = r.authUrl });
       }).catch(function () { b.disabled = false; $('#msg').textContent = 'דף הכניסה לא נפתח. בדקו את החיבור לאינטרנט ונסו שוב.' });
     };

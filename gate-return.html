@@ -13,9 +13,10 @@ const fail = (h, t) => { $('h').textContent = h; $('t').textContent = t; $('acts
 const APP = (back.match(/\/kids-games\/(training|prep)\//) || [])[1];
 const PLAN = { training: ['3c761d8b-07b7-4210-b6fb-afc39bbe0086'], prep: ['58426a05-4bf0-403c-92a2-593a4e5da094'] }[APP];
 const OWNER = ['57b05478-fcbc-4008-843b-abb910c9dd55']; // חן, כדי שתוכל להיכנס ולבדוק
+let CHECK = false; try { CHECK = localStorage.getItem('gs-check') === '1'; localStorage.removeItem('gs-check') } catch (e) {} // מצב בדיקה: גם חן נבדקת כמו כל משתתפת
 async function hasPlan(tok) {
   const H = { Authorization: tok.accessToken.value, 'content-type': 'application/json' };
-  try { const r = await fetch('https://www.wixapis.com/members/v1/members/my', { headers: H }); window.__my = r.status; if (r.ok) { const j = await r.json(); if (OWNER.includes(j.member && j.member.id)) return true } } catch (e) {}
+  try { const r = await fetch('https://www.wixapis.com/members/v1/members/my', { headers: H }); window.__my = r.status; if (r.ok) { const j = await r.json(); if (!CHECK && OWNER.includes(j.member && j.member.id)) return true } } catch (e) {}
   const r = await fetch('https://www.wixapis.com/pricing-plans/v2/member/orders?limit=100', { headers: H }); window.__ord = r.status;
   if (!r.ok) throw new Error('orders ' + r.status);
   const j = await r.json(); return (j.orders || []).some(o => o.status === 'ACTIVE' && PLAN.includes(o.planId));
@@ -40,7 +41,7 @@ try {
       window.__result = 'ok'; location.replace(back);
     } else {
       window.__result = 'noaccess';
-      fail('לא מצאנו מנוי פעיל', APP === 'training' ? 'המסך הזה פתוח למשתתפות תוכנית ההכשרה. היכנסו עם המשתמש שאיתו נרשמתם לתוכנית.' : "המסך הזה פתוח למשתתפי התוכנית הכנה לכיתה א' + בונוסים. היכנסו עם המשתמש שאיתו נרשמתם לתוכנית.");
+      fail('לא מצאנו מנוי פעיל', APP === 'training' ? 'המסך הזה פתוח למשתתפות תוכנית ההכשרה. היכנסו עם המשתמש שאיתו נרשמתן לתוכנית.' : "המסך הזה פתוח למשתתפי התוכנית הכנה לכיתה א' + בונוסים. היכנסו עם המשתמש שאיתו נרשמתם לתוכנית.");
     }
   } else if (await hasAccess(tk)) {
     localStorage.setItem('wg-member-until', String(Date.now() + 864e5));
