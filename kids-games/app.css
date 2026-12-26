@@ -50,6 +50,28 @@ h1,h2,h3,p{margin:0}
 .empty{text-align:center;padding:26px 0;font-size:18px}
 @media(min-width:620px){.topic{flex-basis:calc(25% - 8px)}.game{flex-basis:calc(25% - 8px)}.game b{font-size:17px}}
 @media(min-width:900px){.topic{flex-basis:calc(20% - 8px)}.game{flex-basis:calc(20% - 8px)}}
+/* חמישה תחומים, ובכל אחד שלוש רמות */
+.rose{background:#FBD0DD}
+.tree{max-width:720px;margin:14px auto 0;display:grid;gap:10px}
+.area{border-radius:24px;padding:6px;scroll-margin-top:10px}
+.ah{width:100%;display:flex;align-items:center;gap:14px;min-height:78px;padding:6px 14px;text-align:start;border-radius:20px}
+.ah b{flex:1;font-weight:800;font-size:22px;line-height:1.2}
+.ah svg,.sh svg{width:24px;height:24px;flex:none;color:#B8236B;transition:transform .2s}.op>.ah svg,.op>.sh svg{transform:rotate(180deg)}
+.aa{width:88px;height:62px;flex:none;border-radius:16px;background:#fff;display:grid;place-items:center;font-weight:800;font-size:25px;color:#D14175;white-space:nowrap}.aa img{height:54px;width:auto;display:block}
+.ab{display:grid;gap:8px;padding:6px 4px 4px}
+.sub{background:#fff;border-radius:18px;scroll-margin-top:10px}
+.sh{width:100%;display:flex;align-items:center;gap:12px;min-height:64px;padding:6px 14px;text-align:start;border-radius:18px}
+.sh .bd{width:84px;flex:none;display:grid;place-items:center;font-weight:800;font-size:24px;line-height:1.5;color:#D14175;white-space:nowrap}.sh .bd.l{font-size:19px}.sh .bd img{height:46px;width:auto;display:block}
+.sh span{flex:1;min-width:0}.sh b{display:block;font-weight:800;font-size:18px;line-height:1.25}.sh i,.leaf i{font-style:normal;font-size:15px;color:#6E4C55}
+.sb{display:grid;gap:8px;padding:2px 10px 10px}
+.leaf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px;padding:8px 16px;border-radius:14px;background:#FDF0F4;text-align:start}.leaf b{font-weight:800;font-size:17px;line-height:1.3}.leaf i{flex:none}
+.leaf:active,.sh:active,.ah:active{transform:scale(.99)}
+@media(min-width:620px){.sb{grid-template-columns:1fr 1fr}.ah b{font-size:25px}}
+#menu .sb{grid-template-columns:1fr}#menu .aa{width:66px;height:50px;font-size:19px}#menu .aa img{height:42px}#menu .ah{min-height:62px;padding:4px 10px}#menu .ah b{font-size:18px}#menu .mt{background:#fff;margin:0}#menu .sb .mt{background:#FDF0F4}#menu .game{flex-basis:calc(50% - 5px)}#menu #res{margin-top:14px}
+h1.ah b{font-size:clamp(23px,5vw,30px);color:#B8236B}.area.page{max-width:720px;margin:0 auto;padding:8px}.tree>.area.ah{padding:8px 14px;min-height:88px}
+.pill{white-space:normal;line-height:1.15;text-align:start}.bl{display:inline!important;font-size:14px!important;line-height:1.1;color:inherit!important;text-align:start}
+.nav button:not(.go){font-size:15px}
+.bar:has(+.area.page){max-width:720px;margin-inline:auto}
 /* מסך המשחק */
 #play{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:#FDE1EA;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .tb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
@@ -69,7 +91,7 @@ h1,h2,h3,p{margin:0}
  #play{grid-template-rows:1fr;grid-template-columns:104px 1fr 104px}
  .tb,.nav{flex-direction:column;padding:6px;justify-content:center}.nav{order:-1}.tb{order:2}
  .tb button,.nav button{flex:0 0 auto;width:92px;max-width:none;font-size:14px;padding:4px;justify-content:center;border-radius:16px}
- .tb div{flex:0 0 auto;width:92px}.tb b,.tb span{white-space:normal;font-size:13px;line-height:1.2}.nav button{min-height:58px}.fr{margin:6px 0}}
+ .tb button .bl{font-size:13px!important;overflow:visible;white-space:nowrap}.tb button svg{width:16px;height:16px} .tb div{flex:0 0 auto;width:92px}.tb b,.tb span{white-space:normal;font-size:13px;line-height:1.2}.nav button{min-height:58px}.fr{margin:6px 0}}
 .done{position:absolute;inset:0;z-index:5;background:rgba(253,225,234,.9);display:grid;place-items:center;text-align:center;padding:14px;overflow:auto}
 .done img{width:120px}.done h2{font-weight:800;color:#B8236B;font-size:30px;margin:4px 0 14px}
 .done .bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}

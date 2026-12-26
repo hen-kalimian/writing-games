@@ -50,14 +50,32 @@ function topicOf(s, over = {}) {
 function group(name, tone, list) {
   return { n: name, tone, topics: list.map(s => { const t = topicOf(s); let g = s.urls.map(u => one(u, t)).filter(Boolean); if (/^צעד 4/.test(s.step)) g.sort((a, b) => SOC.findIndex(x => a.u.includes(x)) - SOC.findIndex(x => b.u.includes(x))); const seen = new Set(); g = g.filter(x => !seen.has(x.id) && seen.add(x.id)); const c = {}, tot = {}; g.forEach(x => tot[x.n] = (tot[x.n] || 0) + 1); g.forEach(x => { if (tot[x.n] > 1) { c[x.n] = (c[x.n] || 0) + 1; x.n += ' ' + c[x.n] } }); return { id: t.id, t: t.t, sub: t.sub, b: t.b, g } }).filter(t => t.g.length) };
 }
+/* חמישה תחומים, ובכל תחום שלוש רמות: תחום > נושא > תת נושא (חן, 26.12.26). הנושאים הם הפרקים של חן בתוכניות.
+   נושא עם תת נושא אחד נפתח ישר למשחקים. שלב חדש שלא מופיע כאן מקבל נושא משלו. */
+const SUBS = {
+  num: [[/^הספרות|^כל הספרות/, 'הכרת הספרות', '0-9'], [/^הרצף|^חיבור$|^חיסור$/, 'פתרון בעיות חשבוניות', '2+1'], [/^חידות|מעל 10|10 עד 20/, 'מתקדמים', '10+3']],
+  let: [[/^האותיות [א-ת] /, 'הכרת האותיות', 'אבג']],
+  pho: [[/^חלוקת/, 'חלוקת מילים לצלילים', '']],
+  lan: [],
+  rea: [[/^כל האותיות|^כתיבה וקריאה/, 'מתחילים', 'א-ת'], [/^קמץ/, 'קמץ ופתח', 'אָ אַ'], [/^דגש|^שין/, 'דגש ושין-סין', 'בּ שׂ'], [/^שווא|^מילים גלובליות/, 'שווא', 'אְ'], [/^חיריק/, 'חיריק', 'אִ'], [/^חולם/, 'חולם', 'אֹ אוֹ'], [/^צירה/, 'צירה וסגול', 'אֵ אֶ'], [/^שורוק/, 'שורוק וקובוץ', 'אוּ אֻ']] };
+/* חלוקת מילים: רמה 1 הברות, רמה 2 צלילים, כמו הכותרות בשלב עצמו. המשחק הראשון של רמה 2 הוא units_mole */
+const split = t => { const i = /^חלוקת/.test(t.t) ? t.g.findIndex(x => /units_mole/.test(x.u)) : -1; return i < 1 ? [t] : [{ ...t, sub: 'רמה 1: חלוקה להברות', g: t.g.slice(0, i) }, { ...t, id: t.id + 'b', sub: 'רמה 2: חלוקה לצלילים', g: t.g.slice(i) }] };
+function area(key, name, tone, art, steps) {
+  const subs = []; for (const t of group(name, tone, steps).topics.flatMap(split)) { const r = SUBS[key].find(([x]) => x.test(t.t)) || [0, t.t, t.b]; let u = subs.find(x => x.n === r[1]); if (!u) subs.push(u = { n: r[1], b: r[2], t: [] }); u.t.push(t) }
+  return { n: name, tone, art, subs: subs.map(u => ({ n: u.n, b: u.b, ids: u.t.map(t => t.id) })), topics: subs.flatMap(u => u.t) };
+}
+const five = (num, let_, pho, lan, rea) => [area('num', 'מספרים בקלות', 'butter', '1 2 3', num), area('let', 'אותיות בקלות', 'pink', 'א ב ג', let_), area('pho', 'מודעות פונולוגית בקלות', 'mint', 'ear', pho), area('lan', 'שפה בקלות', 'blue', 'talk', lan), area('rea', 'קוראים בקלות', 'rose', 'book', rea)];
+const isLang = x => /שפה - /.test(x.step) && !/^להורים/.test(x.step), isLet = x => /האותיות|^מבדק/.test(x.step);
 const out = {};
 { const s = steps('b0f07b62'), sec = n => s.filter(x => x.section.includes(n));
-  out.training = { name: 'המשחקים של חן', plan: 'training', groups: [group('מספרים', 'butter', sec('מספרים')), group('אותיות', 'pink', sec('אותיות')), group('צלילים', 'mint', sec('מודעות')), group('קוראים', 'blue', sec('קוראים'))] } }
-{ const a = steps('5f4cea94'), lang = x => /שפה - |^צעד 4/.test(x.step), n = steps('251a0f21'), r = steps('24c1bd44');
-  out.prep = { name: 'המשחקים של חן', plan: 'prep', groups: [group('מספרים', 'butter', n), group('אותיות וצלילים', 'pink', a.filter(x => !lang(x))), group('שפה ורגשות', 'mint', [...a.filter(x => lang(x) && !/^צעד/.test(x.step)), ...a.filter(x => /^צעד 4/.test(x.step))]), group('קוראים', 'blue', r)] } }
+  /* אין בתוכנית משחקי ההכשרה פרק שפה, ולכן הוא מגיע מ"מודעות פונולוגית והעשרת שפה - משחקים לילדים" */
+  out.training = { name: 'המשחקים של חן', plan: 'training', groups: five(sec('מספרים'), sec('אותיות'), sec('מודעות'), steps('d3a0f634').filter(isLang), sec('קוראים')) } }
+{ const a = steps('5f4cea94'), soc = x => /^צעד 4/.test(x.step), rest = a.filter(x => !isLang(x) && !soc(x));
+  out.prep = { name: 'המשחקים של חן', plan: 'prep', groups: five(steps('251a0f21'), rest.filter(isLet), rest.filter(x => !isLet(x)), [...a.filter(isLang), ...a.filter(soc)], steps('24c1bd44')) } }
+for (const [k, d] of Object.entries(out)) for (const g of d.groups) if (!g.topics.length) bad.push('תחום ריק ' + k + ' ' + g.n);
 const all = {};
 for (const [k, d] of Object.entries(out)) { d.count = d.groups.reduce((s, g) => s + g.topics.reduce((q, t) => q + t.g.length, 0), 0); fs.writeFileSync(path.join(DIR, k, 'data.json'), JSON.stringify(d)); d.groups.forEach(g => g.topics.forEach(t => t.g.forEach(x => all[x.id] = x.u))); console.log(k, d.count, 'משחקים,', d.groups.map(g => g.n + ' ' + g.topics.length).join(', ')) }
 fs.writeFileSync(path.join(DIR, 'all.json'), JSON.stringify(all));
 console.log('שונים:', Object.keys(all).length, 'בעיות:', bad);
-if (process.argv.includes('--list')) for (const [k, d] of Object.entries(out)) for (const g of d.groups) { console.log('\n## ' + k + ' ' + g.n); g.topics.forEach(t => console.log(`[${t.b}] ${t.t} | ${t.sub} :: ` + t.g.map(x => x.n).join(', '))) }
+if (process.argv.includes('--list')) for (const [k, d] of Object.entries(out)) for (const g of d.groups) { console.log('\n## ' + k + ' ' + g.n + ' :: ' + g.subs.map(u => u.n + ' (' + u.ids.length + ')').join(', ')); g.topics.forEach(t => console.log(`[${t.b}] ${t.t} | ${t.sub} :: ` + t.g.map(x => x.n).join(', '))) }
 if (bad.length) process.exitCode = 1;
