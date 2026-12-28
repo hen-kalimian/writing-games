@@ -29,7 +29,7 @@ summary{cursor:pointer;list-style:none;background:#effaf5;border:1.5px solid var
 summary::-webkit-details-marker{display:none}summary span{font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap}
 details[open] summary{margin-bottom:8px}
 .lock{max-width:520px;margin:60px auto;text-align:center;font-size:18px}
-#stage{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none;padding:env(safe-area-inset-top) 12px 24px}
+#stage{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none;padding:env(safe-area-inset-top) 12px 8px}
 #stage.on{display:block}
 #dock{position:sticky;bottom:0;background:var(--bg);padding:4px 0 10px;z-index:6;box-shadow:0 -8px 12px -8px rgba(43,49,56,.25)}
 .top{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:8px auto}
@@ -106,7 +106,7 @@ function findScene(id) { for (const k in data) { const s = data[k].scenes.find(x
 function setSt(m, c) { $('st').className = 'st ' + (c || ''); $('st').textContent = m || ''; }
 function openScene(id) {
   cur = findScene(id); take = null; setVid(); if (cur.img) $('img').src = cur.img; $('ttl').textContent = cur.title; $('hint').textContent = cur.hint; $('hl').style.display = 'none'; $('prog').style.width = '0';
-  setSt(isDone(id) ? 'כבר הוקלט. אפשר להקליט שוב והחדש יחליף' : '', isDone(id) ? 'ok' : ''); controls('idle'); $('stage').classList.add('on'); scrollTo(0, 0);
+  setSt(isDone(id) ? 'כבר הוקלט. אפשר להקליט שוב והחדש יחליף' : '', isDone(id) ? 'ok' : ''); controls('idle'); $('stage').classList.add('on'); fit(); $('stage').scrollTop = 0; scrollTo(0, 0);
 }
 // סרטון אמיתי (26.12.26): מציגים את הקטע מהסרטון, בלי קול, ומתחתיו הטקסט לקריאה
 const T0 = () => cur.t0 + 0.5; // אחרי המעבר, כדי שהתמונה הראשונה לא תהיה ריקה
@@ -115,6 +115,12 @@ function setVid() {
   if (v.getAttribute('src') !== cur.video) { v.src = cur.video; v.load(); }
   const seek = () => { try { v.currentTime = T0(); } catch (e) {} }; if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
 }
+// 28.12.26: כל הטקסט לקריאה נראה תמיד מעל הכפתור, בלי גלילה, גם בטלפון קטן
+function fit() {
+  const v = $('vid'), x = $('vtxt'), st = $('stage'); v.style.height = x.style.fontSize = ''; if (!cur || !cur.video || !st.classList.contains('on')) return;
+  for (const [h, f] of [[38, 21], [34, 20], [31, 19], [28, 18], [25, 17], [22, 16], [19, 16], [16, 15]]) { if (st.scrollHeight <= st.clientHeight + 1) return; v.style.height = h + 'vh'; x.style.fontSize = f + 'px'; }
+}
+addEventListener('resize', fit); document.fonts && document.fonts.ready.then(fit);
 function controls(mode) {
   const c = $('ctl');
   if (mode === 'idle') c.innerHTML = '<button class="btn soft" id="bWatch">צפייה בלי הקלטה</button><button class="btn" id="bRec">הקלטה</button>';
