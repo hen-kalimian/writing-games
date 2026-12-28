@@ -131,7 +131,7 @@ var S=TELLM?TELL[SID]:STORIES[SID];if(!S){document.body.innerHTML='<p style="pad
 var $=function(id){return document.getElementById(id)};
 var stage=$('stage'),qt=$('qt'),sub=$('sub'),dotsEl=$('dots'),endEl=$('end');
 var IMG=function(k){return 'img/'+k+(/^(scene_|t\d_)/.test(k)?'.jpg?v=2':'.png?v=1')};
-var MSG={tf:'נכון או לא נכון?',listen:'הקשיבו לסיפור',toq:'עכשיו נענה על שאלות על הסיפור',end:'מה קרה בסוף הסיפור?',order:'סדרו את התמונות לפי הסדר',tell:'עכשיו ספרו את כל הסיפור, מההתחלה ועד הסוף',tellp:['מה קורה בתמונה הראשונה?','ומה קרה אחר כך?','ומה קרה אחרי זה?','ואיך הסיפור נגמר?'],win:'כל הכבוד! הקשבתם לסיפור וענית​ם על כל השאלות',wint:'כל הכבוד! סיפרתם סיפור שלם'};
+var MSG={tf:'נכון או לא נכון?',listen:'הקשיבו לסיפור',toq:'עכשיו נענה על שאלות על הסיפור',end:'מה קרה בסוף הסיפור?',order:'סדרו את התמונות לפי הסדר',tell:'עכשיו ספרו את כל הסיפור, מההתחלה ועד הסוף',tellp:['מה קורה בתמונה הראשונה?','ומה קרה אחר כך?','ומה קרה אחרי זה?','ואיך הסיפור נגמר?'],win:'כל הכבוד! הקשבתם לסיפור ועניתם על כל השאלות',wint:'כל הכבוד! סיפרתם סיפור שלם'};
 MSG.win='כל הכבוד! הקשבתם יפה לסיפור';
 function key(t){t=String(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -157,7 +157,7 @@ function sayAll(list,done){var i=0;(function n(){if(i>=list.length){if(done)done
 var STAGES=[];
 if(!TELLM){STAGES.push({t:'story'});S.q.forEach(function(q){STAGES.push(q)})}
 else{STAGES=[{t:'endq'},{t:'order'},{t:'tell'}]}
-var cur=0,lock=false;
+var cur=0,lock=false,NOQ=false;
 function dots(){var h='';for(var i=0;i<STAGES.length;i++)h+='<i class="'+(i<cur?'on':i===cur?'now':'')+'"></i>';dotsEl.innerHTML=h}
 function heading(s){if(s.t==='story')return S.title;if(s.t==='tf')return MSG.tf;if(s.t==='endq')return MSG.end;if(s.t==='order')return MSG.order;if(s.t==='tell')return MSG.tell;return s.q}
 function voice(s){if(s.t==='story')return [MSG.listen,S.text];if(s.t==='tf')return [s.q,MSG.tf];return [heading(s)]}
@@ -165,7 +165,7 @@ function sayQ(){sayAll(voice(STAGES[cur]))}
 function show(){var s=STAGES[cur];lock=false;dots();qt.textContent=heading(s);sub.className='sub';sub.textContent='';stage.className='';stage.innerHTML='';
  if(s.t==='tf'){sub.textContent=s.q;sub.className='sub on'}
  ({story:story,pics:pics,feel:pics,circle:circle,tf:tf,lines:lines,endq:endq,order:order,tell:tell})[s.t](s);
- if(s.t!=='story'&&s.t!=='tell')sayQ()}
+ if(s.t!=='story'&&s.t!=='tell'&&!NOQ)sayQ()}
 function next(){cur++;if(cur>=STAGES.length)return finish();show()}
 function solved(){lock=true;good();confetti(26);setTimeout(next,1300)}
 function card(img,label,ok,cls){var c=document.createElement('div');c.className='card'+(cls?' '+cls:'');c.innerHTML='<img src="'+img+'" alt=""><div class="lb">'+label+'</div>';return c}
@@ -177,7 +177,7 @@ function story(){var w=document.createElement('div');w.className='story';w.inner
  var t0=Date.now();function ready(){go.disabled=false}
  sayAll(voice(STAGES[0]),ready);setTimeout(ready,Math.max(15000,S.text.length*70));
  again.onclick=function(){say(S.text,ready)};
- go.onclick=function(){stopA();say(MSG.toq);next()}}
+ go.onclick=function(){stopA();cur++;if(cur>=STAGES.length)return finish();NOQ=true;show();NOQ=false;say(MSG.toq,sayQ)}}/*__TOQ 28.12.26: השאלה הראשונה מחכה לסוף המשפט שמוביל לשאלות*/
 /* 2. בחרו / איך הרגיש */
 function pics(s){var g=document.createElement('div');var o=s.t==='feel'?s.o.map(function(f){return s.g+'_'+f}):s.o;g.className='opts n'+o.length;
  sh(o.map(function(k,i){return [k,i===0]})).forEach(function(p){var k=p[0],lab=s.t==='feel'?(s.g==='girl'?FEELF:FEEL)[k.split('_')[1]]:NAMES[k];var c=card(IMG(k),lab);
