@@ -123,7 +123,7 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;background:linear-grad
 </div>
 <script src="../ios-audio.js"></script>
 <script src="../hen-voice.js"></script>
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 (function(){
 var P=new URLSearchParams(location.search),SID=(P.get('s')||'l1').toLowerCase(),TELLM=SID[0]==='t';
@@ -147,7 +147,7 @@ function confetti(n){var cols=['#EF406E','#8FD3B6','#B7CDE0','#F3DE98','#FBC5D6'
 /* קול: קודם ההקלטה של חן, ואם אין, הקול הזמני */
 var aud=null,token=0;
 function play(u,done){var my=++token;stopA();if(muted||!u){if(done)setTimeout(done,300);return}
- var a=window.WGAudio?WGAudio.play(u):(aud=new Audio(u));if(!window.WGAudio){aud=a;a.play().catch(function(){})}
+ /* __PLAYFIX 28.12.26: WGAudio.play רק מכין את הקובץ, ולכן תמיד מנגנים כאן */var a=window.WGAudio?WGAudio.play(u):new Audio(u);aud=a;try{var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}
  var fin=false;function f(){if(fin)return;fin=true;if(my===token&&done)done()}
  if(a&&a.addEventListener){a.addEventListener('ended',f);a.addEventListener('error',f)}else setTimeout(f,1500)}
 function stopA(){try{if(window.WGAudio&&WGAudio.stop)WGAudio.stop();else if(aud)aud.pause()}catch(e){}}
