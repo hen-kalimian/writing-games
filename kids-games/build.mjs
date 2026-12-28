@@ -10,7 +10,7 @@ const raw = JSON.parse(fs.readFileSync(path.join(WG, '../ww/all_games_raw.json')
 const steps = p => raw.filter(x => x.pid.startsWith(p)).sort((a, b) => a.sectionOrder - b.sectionOrder || a.order - b.order);
 const MODE = { 3: 'drag', 46: 'find', 71: 'balloon', 45: 'mole', 48: 'plane', 49: 'maze', 82: 'fly', 30: 'box', 35: 'tf', 5: 'quiz', 69: 'tv', 25: 'memory', 2: 'sort', 81: 'speed', 8: 'wheel', 70: 'deck', 22: 'labels', 38: 'anagram', 72: 'order', 36: 'cloze', 54: 'order', 99: 'connect', 86: 'pinsort' };
 const NAME = { drag: 'גררו והתאימו', find: 'מצאו את הנכון', balloon: 'בלונים', mole: 'חפרפרת', plane: 'טיסה במטוס', maze: 'מבוך', fly: 'פרפרים', box: 'פתחו את הקופסאות', tf: 'נכון או לא נכון', quiz: 'חידון', tv: 'חידון בטלוויזיה', memory: 'משחק זיכרון', sort: 'מיון לקבוצות', speed: 'רכבת', train: 'רכבת', wheel: 'גלגל', deck: 'קלפים', labels: 'התאמת אותיות', anagram: 'סדרו את האותיות', order: 'בנו משפט', cloze: 'השלימו את החסר', connect: 'מתיחת קו', pinsort: 'נעצו וחברו', fish: 'דגים', match: 'התאימו זוגות', ldeck: 'לוטו', lotto: 'לוטו', reread: 'קראו שוב', pick: 'מצאו את הנכון' };
-const KIND = { snake: 'הנחש הרעב', bubbles: 'בועות', pop: 'פוצצו בלונים', jump: 'הרפתקה', race: 'מירוץ מכוניות', combo: 'משימות מכל הסוגים', catch: 'אספו פרחים לזר', match: 'התאמת אותיות', puzzle: 'פאזל', 'guy-story': 'האותיות הסודיות של גיא' };
+const KIND = { snake: 'הנחש הרעב', bubbles: 'בועות', pop: 'פוצצו בלונים', jump: 'הרפתקה', race: 'מירוץ מכוניות', combo: 'משימות מכל הסוגים', catch: 'אספו פרחים לזר', match: 'התאמת אותיות', puzzle: 'פאזל', 'guy-story': 'האותיות הסודיות של גיא', coins: 'מטבעות וקופות' };
 const LET = { alef: 'א', bet: 'ב', gimel: 'ג', dalet: 'ד', he: 'ה', hey: 'ה', vav: 'ו', zayin: 'ז', het: 'ח', chet: 'ח', tet: 'ט', yod: 'י', yud: 'י', kaf: 'כ', lamed: 'ל', mem: 'מ', nun: 'נ', samekh: 'ס', samech: 'ס', ayin: 'ע', pe: 'פ', pey: 'פ', tsadi: 'צ', tzadi: 'צ', qof: 'ק', kuf: 'ק', resh: 'ר', shin: 'ש', tav: 'ת' };
 const TT = { g5pk2: 'אותיות דפוס וכתב', g4gry: 'מספרים וקבוצות \u20661-5\u2069', g3sf2: 'חיבור וחיסור מעל 10', g3k6l: 'חיבור עד 20', g4s6e: 'חיסור עד 20', g3tmo: 'חיבור תאומים', g2eq6: 'חידות חשבון 1', g2eup: 'חידות חשבון 2', g2ey8: 'חידות חשבון 3', g2eqd: 'חידות חשבון 4', g3zve: 'מספרים עד 20', g4dqg: 'מי יוצא דופן?', g1aan: 'מה יוצא דופן? רמה 2', g4l53: 'מיון מאכלים', g4l54: 'מיון לקבוצות', g4l58: 'מיון לפי סוג', g4l5a: 'מיון בדרכים שונות', g4l5d: 'עוד דרכים למיין', g24cr: 'האותיות ף ץ', g24cq: 'האותיות ך ם ן', g4dq0: 'משחק היכרות', g5ndb: 'לעזור לחבר', g5nd7: 'מה עושים כשכועסים?', g5ndf: 'לשחק ביחד', g5nd8: 'בוקר טוב, אדם!', g5nc4: 'קשת הרגשות', g5nd6: 'הרגשות שלי', g435p: 'מבדק אותיות ומספרים' };
 const SOC = ['g5nd6', 'g5nc4', 'g5nd7', 'g5ndb', 'g5ndf', 'g5nd8'];
@@ -26,6 +26,7 @@ function one(url, topic) {
   else if (k === 'play') { const d = JSON.parse(fs.readFileSync(path.join(WG, 'play/data', q.get('g') + '.json'), 'utf8')); const labels = d.kind === 'labels'; t = (labels ? 'labels' : null) || q.get('m') || MODE[q.get('t') || d.tpl] || d.kind; n = NAME[t]; if (!n) bad.push('סוג בלי שם ' + t + ' ' + u);
     if (d.readFirst) n = 'קראו ומצאו את הציור'; else if (/^גלובל|מילים גלובליות/.test(d.title || '')) n = 'מילים גלובליות'; else if (q.get('seq') === 'letters') n = 'רצף האותיות' }
   else if (k === 'letters' || k === 'numbers' || k === 'coloring') { const s = title(p), num = (s.match(/\d+/) || [])[0], l = (s.match(/(?:אות|צביעה:?)\s+([א-ת])(?![א-ת])/) || [])[1]; const c = num || l || ''; if (!c) bad.push('בלי אות: ' + s + ' ' + p); n = (k === 'coloring' ? 'צבעו את ' : 'כתבו את ') + (num ? (num.length > 1 ? 'המספר ' : 'הספרה ') : 'האות ') + c; t = k + ':' + c }
+  else if (k === 'story') { const sid = (q.get('s') || '').toLowerCase(); const m = fs.readFileSync(path.join(WG, 'story/data.js'), 'utf8').match(new RegExp('\\b' + sid + ": \\{\\s*title: '([^']+)'")); n = m ? m[1] : (bad.push('סיפור לא ידוע ' + u), 'סיפור') }
   else if (k === 'abgd') n = 'האותיות א ב ג ד'; else if (k === 'mult') n = 'כפולות של ' + q.get('n'); else if (k === 'drive') n = topic.num ? 'הובילו את המספר' : 'הובילו את האות';
   if (k === 'match' && topic.num) n = 'התאמת מספרים';
   if (!n) { bad.push('בלי שם ' + u); n = 'משחק' }
@@ -68,8 +69,8 @@ const five = (num, let_, pho, lan, rea) => [area('num', 'מספרים בקלות
 const isLang = x => /שפה - /.test(x.step) && !/^להורים/.test(x.step), isLet = x => /האותיות|^מבדק/.test(x.step);
 const out = {};
 { const s = steps('b0f07b62'), sec = n => s.filter(x => x.section.includes(n));
-  /* אין בתוכנית משחקי ההכשרה פרק שפה, ולכן הוא מגיע מ"מודעות פונולוגית והעשרת שפה - משחקים לילדים" */
-  out.training = { name: 'המשחקים של חן', plan: 'training', groups: five(sec('מספרים'), sec('אותיות'), sec('מודעות'), steps('d3a0f634').filter(isLang), sec('קוראים')) } }
+  /* פרק "שפה בקלות" נוסף לתוכנית משחקי ההכשרה ב-28.12.26 */
+  out.training = { name: 'המשחקים של חן', plan: 'training', groups: five(sec('מספרים'), sec('אותיות'), sec('מודעות'), sec('שפה'), sec('קוראים')) } }
 { const a = steps('5f4cea94'), soc = x => /^צעד 4/.test(x.step), rest = a.filter(x => !isLang(x) && !soc(x));
   out.prep = { name: 'המשחקים של חן', plan: 'prep', groups: five(steps('251a0f21'), rest.filter(isLet), rest.filter(x => !isLet(x)), [...a.filter(isLang), ...a.filter(soc)], steps('24c1bd44')) } }
 for (const [k, d] of Object.entries(out)) for (const g of d.groups) if (!g.topics.length) bad.push('תחום ריק ' + k + ' ' + g.n);
