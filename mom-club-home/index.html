@@ -156,15 +156,15 @@
     .footer-note{font-size:10.5px;}
   }
 .vwrap{margin:0 0 20px}.vid2{width:min(100%,250px);margin:0 auto;border-radius:22px;overflow:hidden;border:4px solid #fff;box-shadow:0 0 0 3px #fbd0de,0 10px 28px rgba(209,65,117,.15);background:#fdeef3;line-height:0}.vid2 video{width:100%;aspect-ratio:9/16;display:block}.search-card{position:relative}#lres{position:absolute!important;left:12px;right:12px;z-index:20;background:#fff;border:1.5px solid #fbd9e4;border-radius:14px;box-shadow:0 12px 30px rgba(30,42,49,.18);max-height:340px;overflow:auto;margin-top:6px}#lres:empty{display:none}</style>
-<style id="noscrollbar">html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}</style><style id="rect-cards">
-/* 1.12.26 (חן): מלבנים נמוכים במקום ריבועים, פחות גלילה */
-html body .grid,html body .grid.grid-3,html body .grid.big{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:8px!important}
-html body .grid .card{flex-direction:row!important;aspect-ratio:auto!important;height:auto!important;min-height:56px!important;justify-content:flex-start!important;align-items:center!important;text-align:right!important;gap:9px!important;padding:8px 10px!important;border-radius:14px!important}
-html body .grid .card .icon{flex:0 0 auto!important;width:34px!important;height:34px!important;border-radius:10px!important}
-html body .grid .card .icon svg{width:20px!important;height:20px!important}
-html body .grid .card .label{min-width:0;font-size:13px!important;line-height:1.3!important}
-html body .grid .card .chip{font-size:10.5px!important;margin-top:1px!important}
-html body .grid .card.wide,html body .grid .card:last-child:nth-child(odd){grid-column:1/-1!important}
+<style id="noscrollbar">html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}</style><style id="sq-cards">
+/* 29.12.26 (חן): הכפתורים בריבועים, כמו בקיצורים שלה (מחליף את המלבנים מ-1.12). בנייד 2 בשורה, במסך רחב 3. שורה לא מלאה ממורכזת */
+html body.hs .grid.hs-tiles.hs-tiles{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:10px!important;padding:12px!important}
+html body.hs .grid.hs-tiles.hs-tiles>a.card.card.card{box-sizing:border-box!important;flex:0 0 calc((100% - 10px)/2)!important;width:calc((100% - 10px)/2)!important;max-width:none!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;align-self:flex-start!important;text-align:center!important;aspect-ratio:1/1!important;height:auto!important;min-height:0!important;margin:0!important;gap:8px!important;padding:8px!important;border-radius:20px!important}
+html body.hs .grid.hs-tiles.hs-tiles>a.card .icon{width:54px!important;height:54px!important;border-radius:0!important}
+html body.hs .grid.hs-tiles.hs-tiles>a.card .label.label{font-size:14.5px!important;line-height:1.25!important;text-align:center!important;text-wrap:balance}
+html body.hs .grid.hs-tiles.hs-tiles>a.card .label b{font-size:13px}
+@media(max-width:370px){html body.hs .grid.hs-tiles.hs-tiles>a.card.card.card{gap:4px!important}html body.hs .grid.hs-tiles.hs-tiles>a.card .icon{width:42px!important;height:42px!important}html body.hs .grid.hs-tiles.hs-tiles>a.card .label.label{font-size:13px!important}}
+@media(min-width:560px){html body.hs .grid.hs-tiles.hs-tiles>a.card.card.card{flex-basis:calc((100% - 20px)/3)!important;width:calc((100% - 20px)/3)!important;gap:8px!important}}
 </style>
 <link rel="stylesheet" href="https://hen-kalimian.github.io/writing-games/hen-shortcuts/skin.css?v=1">
 <script src="https://hen-kalimian.github.io/writing-games/hen-shortcuts/skin.js?v=1" defer></script>
@@ -276,5 +276,6 @@ html body .grid .card.wide,html body .grid .card:last-child:nth-child(odd){grid-
     q.addEventListener('input',run);
   })();
 </script>
+<script id="autoh">/* 29.12.26: מודיע לאתר את הגובה האמיתי, כדי שלא יישאר רווח ריק בתחתית (hub-height.js) */(function(){if(window.top===window)return;var l=0;function f(){var h=Math.ceil(document.getElementById('wrap').getBoundingClientRect().bottom)+16;if(Math.abs(h-l)>3){l=h;parent.postMessage({wgHubH:h},'*')}}addEventListener('load',f);setInterval(f,700)})()</script>
 </body>
 </html>
