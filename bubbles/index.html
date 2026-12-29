@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-s
 <script src="../hen-voice.js"></script>
 <script>
 (function(){
-var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), BASE='../';
+var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), /*__FOC (חן, 29.12.26): f= האותיות של השיעור. בתרגול מעורבב מא' והלאה הן מופיעות בערך בחצי מהפעמים*/FOC=(Q.get('f')||'').split('').filter(function(c){return SET.indexOf(c)>=0}), BASE='../';
 /* חן, 29.10.26: כל אות בצבע משלה, כך שקבוצה של אותה אות היא באותו צבע */
 var COLS=['#F7A8C0','#9ED8EE','#B5E3A1','#F9D77E','#C9B3EE','#F6B18E','#8FDCC8','#F4A3D8'], CL={}; SET.forEach(function(c,i){ CL[c]=COLS[i%COLS.length] });
 var cv=document.getElementById('cv'), cx=cv.getContext('2d'), stage=document.getElementById('stage'), ov=document.getElementById('ov'), card=document.getElementById('card');
@@ -68,7 +68,7 @@ function pos(r,c){ return {x:X0+R+(c*2+(r%2))*R, y:R+r*R*1.74} }
 function cols(r){ return COLSN-(r%2) }
 function at(r,c){ return grid[r]&&grid[r][c] }
 function neigh(r,c){ var o=r%2?[[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]]:[[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]]; return o.map(function(d){return [r+d[0],c+d[1]]}).filter(function(p){return p[0]>=0&&p[1]>=0&&p[1]<cols(p[0])}) }
-function build(){ var b0=easy?6:8; COLSN=b0; fit(); COLSN=Math.max(b0,Math.min(b0+4,Math.floor((W/Rh()-1)/2))); fit(); MAXR=Math.max(easy?3:4,Math.floor((H*.5-R)/(R*1.74))); grid=[]; var POOL=SET.slice().sort(function(){return Math.random()-.5}).slice(0,Math.min(4,SET.length)); POOL.forEach(function(c,i){ CL[c]=COLS[(i*2)%COLS.length] }); /* בכל לוח: צבע שונה לכל אות */ /* בכל לוח לכל היותר 4 אותיות */ var rows=Math.max(easy?3:4,Math.min(12,Math.floor(H*.5/(R*1.75)))); /* חן: "חצי עמוד בועות" */ for(var r=0;r<rows;r++){ grid[r]=[]; for(var c=0;c<cols(r);c++){ // קבוצות קטנות של אותה אות, כדי שתמיד יהיה במה לפגוע
+function build(){ var b0=easy?6:8; COLSN=b0; fit(); COLSN=Math.max(b0,Math.min(b0+4,Math.floor((W/Rh()-1)/2))); fit(); MAXR=Math.max(easy?3:4,Math.floor((H*.5-R)/(R*1.74))); grid=[]; var POOL=SET.slice().sort(function(){return Math.random()-.5}).slice(0,Math.min(4,SET.length)); if(FOC.length&&SET.length>4){var RN=function(a){return a.slice().sort(function(){return Math.random()-.5})},f2=RN(FOC).slice(0,2);POOL=f2.concat(RN(SET.filter(function(c){return FOC.indexOf(c)<0})).slice(0,4-f2.length))} POOL.forEach(function(c,i){ CL[c]=COLS[(i*2)%COLS.length] }); /* בכל לוח: צבע שונה לכל אות */ /* בכל לוח לכל היותר 4 אותיות */ var rows=Math.max(easy?3:4,Math.min(12,Math.floor(H*.5/(R*1.75)))); /* חן: "חצי עמוד בועות" */ for(var r=0;r<rows;r++){ grid[r]=[]; for(var c=0;c<cols(r);c++){ // קבוצות קטנות של אותה אות, כדי שתמיד יהיה במה לפגוע
       var ch=(c>0&&Math.random()<.3&&grid[r][c-1])?grid[r][c-1].ch:(r>0&&Math.random()<.22&&grid[r-1][c]?grid[r-1][c].ch:POOL[Math.floor(Math.random()*POOL.length)]); grid[r][c]={ch:ch,born:Math.random()*.4,col:CL[ch]} } } }
 function present(){ var s={}; grid.forEach(function(row){ row&&row.forEach(function(b){ if(b) s[b.ch]=1 }) }); return Object.keys(s) }
 function newCur(){ var p=present(); if(!p.length) return null; return p[Math.floor(Math.random()*p.length)] }

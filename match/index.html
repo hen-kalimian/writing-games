@@ -33,19 +33,23 @@ canvas#cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 <div class="dots" id="dots"></div><div class="hint" id="hint"></div>
 <div id="stage"><div id="grid"></div><div id="cel"><div class="big" id="big"></div></div><canvas id="cf"></canvas><button class="again" id="again" type="button">עוד פעם</button></div></div>
 <script>
-var Q=new URLSearchParams(location.search),SYMS=Array.from((Q.get('l')||'גה').replace(/[\s,]/g,'')).slice(0,4);
+var Q=new URLSearchParams(location.search),SYMS=Array.from((Q.get('l')||'גה').replace(/[\s,]/g,''));
 if(!SYMS.length)SYMS=['ג'];
 var DIG=/[0-9]/.test(SYMS[0]),STY=['color','plain','stripe','wave','dot','outline'];
 function fillOf(s){return s==='color'?'url(#gC)':s==='stripe'?'url(#pS)':s==='wave'?'url(#pW)':s==='dot'?'url(#pD)':s==='outline'?'#fff':'#5E5A73'}
 function faceSvg(sym,sty){var ol=sty==='outline',sw=ol?5:2.6,col=ol?'#B8236B':'#5E5A73';
- return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><text x="50" y="86" text-anchor="middle" font-family="Rubik,Arial" font-weight="800" font-size="118" fill="'+fillOf(sty)+'" stroke="'+col+'" stroke-width="'+sw+'" stroke-linejoin="round" paint-order="stroke fill">'+sym+'</text></svg>'}
+ return '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><text x="50" y="'+(/[קךןףץ]/.test(sym)?72:86)+'" text-anchor="middle" font-family="Rubik,Arial" font-weight="800" font-size="'+(/[קךןףץ]/.test(sym)?100:118)+'" fill="'+fillOf(sty)+'" stroke="'+col+'" stroke-width="'+sw+'" stroke-linejoin="round" paint-order="stroke fill">'+sym+'</text></svg>'}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
-/* rounds: a round per symbol with all 6 styles; with 2+ symbols a final mixed round (3 styles x 2 symbols) */
-var ROUNDS=[];
-SYMS.forEach(function(s){ROUNDS.push({sym:s,pairs:STY.map(function(t){return [s,t]})})});
-if(SYMS.length>=2){var a=SYMS[0],b=SYMS[1],m=[];shuffle(STY).slice(0,3).forEach(function(t){m.push([a,t]);m.push([b,t])});ROUNDS.push({sym:null,pairs:m})}
-else ROUNDS.push({sym:SYMS[0],pairs:shuffle(STY).map(function(t){return [SYMS[0],t]})});
-ROUNDS=ROUNDS.slice(0,4);
+/* __MIXED (חן, 29.12.26, בקשה של משתתפת): שלב לכל אות (זוג = אותו מראה), אחריו כל האותיות של השיעור מעורבבות, ובסוף אותיות מא' ועד האות שנלמדה.
+   בשלבים המעורבבים זוג = אותה אות במראה שונה, כדי שמזהים את האות ולא את הצבע. l=כל הא"ב: רק שלבים מעורבבים */
+var ALEF='אבגדהוזחטיכלמנסעפצקרשת',FIN='ךםןףץ',ROUNDS=[];
+function mixRound(L){L=shuffle(L);var use=L.slice(0,6),cnt={},pairs=[],i=0;while(pairs.length<6){var s=use[i%use.length];i++;cnt[s]=cnt[s]||shuffle(STY);var c=cnt[s];if(c.length<2)c=cnt[s]=shuffle(STY);pairs.push([s,c.pop(),c.pop()])}return {sym:null,mix:true,pairs:pairs}}
+if(SYMS.length>6){var DK=shuffle(SYMS);while(DK.length>=6)ROUNDS.push(mixRound(DK.splice(0,6)));if(DK.length)ROUNDS.push(mixRound(DK.concat(shuffle(SYMS.filter(function(c){return DK.indexOf(c)<0})).slice(0,6-DK.length))))}
+else if(SYMS.length>=3){SYMS.forEach(function(s){ROUNDS.push({sym:s,pairs:shuffle(STY).slice(0,4).map(function(t){return [s,t]})})});ROUNDS.push(mixRound(SYMS));
+ var fin=SYMS.every(function(c){return FIN.indexOf(c)>=0}),idx=SYMS.map(function(c){return ALEF.indexOf(c)}),prev=fin?ALEF.split(''):idx.every(function(k){return k>=0})?ALEF.slice(0,Math.max.apply(null,idx)+1).split('').filter(function(c){return SYMS.indexOf(c)<0}):[];
+ if(prev.length)for(var z=0;z<(prev.length>8?2:1);z++)ROUNDS.push(mixRound(shuffle(SYMS).slice(0,2).concat(shuffle(prev).slice(0,4))))}
+else{SYMS.forEach(function(s){ROUNDS.push({sym:s,pairs:STY.map(function(t){return [s,t]})})});
+ if(SYMS.length>=2)ROUNDS.push(mixRound(SYMS));else ROUNDS.push({sym:SYMS[0],pairs:shuffle(STY).map(function(t){return [SYMS[0],t]})})}
 var ri=0,sel=null,left=0,busy=false;
 /* audio */
 var AC=null;function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
@@ -55,10 +59,10 @@ function tone(f,d,ty,v,at){var a=ac();if(!a)return;var t=a.currentTime+(at||0),o
 var BUFS={};function loadBuf(u){if(BUFS[u])return BUFS[u];return BUFS[u]=fetch(u).then(function(r){return r.arrayBuffer()}).then(function(b){var a=ac();return new Promise(function(res,rej){a.decodeAudioData(b,res,rej)})}).catch(function(){BUFS[u]=null;return null})}
 function playUrl(u){var a=ac();if(!a)return;loadBuf(u).then(function(buf){if(!buf)return;if(a.state==='suspended')a.resume();var s=a.createBufferSource();s.buffer=buf;var g=a.createGain();g.gain.value=1;s.connect(g);g.connect(a.destination);s.start()})}
 function symUrl(s){/*__HENMATCH: שם האות או הספרה בקול של חן כשהקליטה (29.10.26)*/var fb='../drive/audio/'+(/[0-9]/.test(s)?'d':'l')+('0000'+s.charCodeAt(0).toString(16)).slice(-4)+'.mp3';if(!window.HenVoice)return fb;var n=/[0-9]/.test(s)?HenVoice.numberName(s):HenVoice.letterName(s);return n?HenVoice.urlSync(n,fb):fb}
-var HINT=DIG?'מצאו שתי ספרות זהות':'מצאו שתי אותיות זהות',HENX={};
+var HINT1=DIG?'מצאו שתי ספרות זהות':'מצאו שתי אותיות זהות',HINT2='מִצְאוּ אֶת אוֹתָהּ הָאוֹת בְּצֶבַע אַחֵר',HINT=HINT1,HENX={};
 fetch('../play/assets/hen/index.json?v='+Math.floor(Date.now()/3e5)).then(function(r){return r.ok?r.json():{}}).then(function(j){HENX=j}).catch(function(){});
 function hk(t){t=(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return ('0000000'+h.toString(16)).slice(-8)}
-function instrUrl(){var k=hk(HINT);if(HENX[k])return '../play/assets/hen/'+k+'.mp3?v='+HENX[k];return 'audio/i_match_'+(DIG?'digits':'letters')+'.mp3?v=1'}
+function instrUrl(){var k=hk(HINT);if(HENX[k])return '../play/assets/hen/'+k+'.mp3?v='+HENX[k];return HINT===HINT2?'../play/assets/tts/'+k+'.mp3':'audio/i_match_'+(DIG?'digits':'letters')+'.mp3?v=1'}
 /* the instruction plays only when the speaker is pressed */
 document.getElementById('spkI').onclick=function(e){e.stopPropagation();var a=ac();if(a&&a.state==='suspended')a.resume();playUrl(instrUrl())};
 function pick(){tone(520,.1,'triangle',.07)}
@@ -68,15 +72,15 @@ function win(){[523,659,784,1047].forEach(function(f,i){tone(f,.28,'triangle',.1
 function applause(){var a=ac();if(!a)return;var len=a.sampleRate*2.6,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(var k=0;k<90;k++){var st=Math.floor(Math.random()*(len-4000)*0.9),dur=500+Math.random()*1500,amp=.3+Math.random()*.5;for(var i=0;i<dur;i++){var env=Math.exp(-i/(dur*.22));d[st+i]+=(Math.random()*2-1)*env*amp*(.5+.5*Math.sin(k))}}var src=a.createBufferSource();src.buffer=buf;var f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2300;f.Q.value=.6;var g=a.createGain();var t=a.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(.16,t+.5);g.gain.linearRampToValueAtTime(.16,t+1.9);g.gain.linearRampToValueAtTime(.0001,t+2.6);src.connect(f);f.connect(g);g.connect(a.destination);src.start()}
 /* build */
 var G=document.getElementById('grid');
-function layout(){var r=document.getElementById('stage').getBoundingClientRect(),n=G.children.length||12,cols=r.width<r.height*0.9?3:4,rows=Math.ceil(n/cols);G.style.gridTemplateColumns='repeat('+cols+',1fr)';G.style.gridTemplateRows='repeat('+rows+',1fr)'}
+function layout(){var r=document.getElementById('stage').getBoundingClientRect(),n=G.children.length||12,cols=r.width<r.height*0.9?3:4,rows;if(n===8)cols=cols===3?2:4;rows=Math.ceil(n/cols);G.style.gridTemplateColumns='repeat('+cols+',1fr)';G.style.gridTemplateRows='repeat('+rows+',1fr)'}
 function build(){
- var R=ROUNDS[ri];busy=false;sel=null;G.innerHTML='';document.getElementById('cel').style.display='none';
+ var R=ROUNDS[ri],oldH=HINT;HINT=R.mix&&!DIG?HINT2:HINT1;busy=false;sel=null;G.innerHTML='';document.getElementById('cel').style.display='none';
  document.getElementById('ttl').textContent=DIG?'התאמת ספרות':'התאמת אותיות';document.getElementById('hint').textContent=HINT;
  var dd=document.getElementById('dots');dd.innerHTML='';ROUNDS.forEach(function(x,i){var d=document.createElement('i');if(i<ri)d.className='on';dd.appendChild(d)});
- var cards=[];R.pairs.forEach(function(p){cards.push(p);cards.push(p)});cards=shuffle(cards);
+ var cards=[];R.pairs.forEach(function(p){if(R.mix){cards.push([p[0],p[1]]);cards.push([p[0],p[2]])}else{cards.push(p);cards.push(p)}});cards=shuffle(cards);
  /* never put two identical cards next to each other at the start of a row */
- cards.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='card';b.dataset.k=p[0]+'|'+p[1];b.dataset.s=p[0];b.innerHTML=faceSvg(p[0],p[1]);G.appendChild(b)});
- left=cards.length;layout();
+ cards.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='card';b.dataset.k=R.mix?p[0]:p[0]+'|'+p[1];b.dataset.s=p[0];b.innerHTML=faceSvg(p[0],p[1]);G.appendChild(b)});
+ left=cards.length;layout();if(HINT!==oldH&&ri&&window.__touched)setTimeout(function(){playUrl(instrUrl())},300);/*הנחיה חדשה נשמעת לבד*/
  try{loadBuf(instrUrl());(window.HenVoice?HenVoice.load:function(f){f()})(function(){R.pairs.forEach(function(p){loadBuf(symUrl(p[0]))})})}catch(x){}
 }
 G.addEventListener('click',function(e){var c=e.target.closest('.card');if(!c||busy||c.classList.contains('gone')||c.classList.contains('ok'))return;

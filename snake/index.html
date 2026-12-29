@@ -61,7 +61,7 @@ html,body{touch-action:none;margin:0;height:100%;background:#FEF6F5;font-family:
 <script src="../hen-voice.js"></script>
 <script>
 (function(){
-var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), KTAV=Q.get('ktav')==='1', SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), GOAL=+Q.get('goal')||5, BASE='../'; if(KTAV)try{document.fonts.load('600 20px KtavH','א')}catch(e){}
+var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), KTAV=Q.get('ktav')==='1', SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), /*__FOC (חן, 29.12.26): f= האותיות של השיעור. בתרגול מעורבב מא' והלאה הן מופיעות בערך בחצי מהפעמים*/FOC=(Q.get('f')||'').split('').filter(function(c){return SET.indexOf(c)>=0}), GOAL=+Q.get('goal')||5, BASE='../'; if(KTAV)try{document.fonts.load('600 20px KtavH','א')}catch(e){}
 var cv=document.getElementById('cv'), cx=cv.getContext('2d'), stage=document.getElementById('stage'), ov=document.getElementById('ov'), card=document.getElementById('card');
 var W=null, IMG={}, CW=9, CH=12, S=40, snake=[], dir=[1,0], nextDir=null, items=[], target=null, score=0, state='intro', stepT=0, clock=0, parts=[], muted=false, AC=null, aud=new Audio(), grow=0, wob=0;
 function key(t){t=String(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return('0000000'+h.toString(16)).slice(-8)}
@@ -80,7 +80,7 @@ function refill(){ var n=Math.min(6,Math.max(4,SET.length+2)); var has=items.fil
   var others=SET.filter(function(c){return c!==target}); while(items.length<n&&others.length) addItem(others[Math.floor(Math.random()*others.length)]); while(items.length<n) addItem(target) }
 /* __TGNIK (חן, 3.12.26: "שומעים בהתחלה אספו את האות ק, זה לא קשור לחיריק"): במשחק צלילים, אותיות בלי ניקוד הן רק מסיחים ולעולם לא המטרה */
 var TG=SYL?SET.filter(function(c){return /[ְ-ׇֻ]|וּ/.test(c)}):SET; if(!TG.length) TG=SET;
-function pick(){ var opts=TG.length>1?TG.filter(function(c){return c!==target}):TG; target=opts[Math.floor(Math.random()*opts.length)]; refill(); say(nameOf(target)) }
+function pick(){ var opts=TG.length>1?TG.filter(function(c){return c!==target}):TG,fo=FOC.filter(function(c){return c!==target}); if(fo.length&&Math.random()<.5) opts=fo; target=opts[Math.floor(Math.random()*opts.length)]; refill(); say(nameOf(target)) }
 function dots(){ var h=''; for(var i=0;i<GOAL;i++) h+='<i class="'+(i<score?'on':'')+'"></i>'; document.getElementById('dots').innerHTML=h }
 function speed(){ return .75-.25*Math.min(1,score/GOAL) } // בהתחלה לאט, ובהדרגה קצת מהר יותר
 function turn(d){ if(state!=='play') return; var cur=nextDir||dir; if(d[0]===-cur[0]&&d[1]===-cur[1]) return; nextDir=d }
