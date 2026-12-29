@@ -11,7 +11,7 @@ if (!back.startsWith(BASE) || back.includes('gate-return')) back = 'https://www.
 const fail = (h, t) => { $('h').textContent = h; $('t').textContent = t; $('acts').innerHTML = '<a class="b" href="' + back + '">לנסות שוב</a><a class="b alt" href="https://www.talkwithkids.co.il/">לאתר של חן</a>' };
 /* מסכי "המשחקים של חן" (חן, 25.12.26): כל מסך נפתח רק עם מנוי פעיל בתוכנית שלו, לא עם כל מנוי */
 const APP = (back.match(/\/kids-games\/(training|prep)\//) || [])[1];
-const PLAN = { training: ['3c761d8b-07b7-4210-b6fb-afc39bbe0086'], prep: ['58426a05-4bf0-403c-92a2-593a4e5da094'] }[APP];
+const PLAN = { training: ['3c761d8b-07b7-4210-b6fb-afc39bbe0086'], prep: ['58426a05-4bf0-403c-92a2-593a4e5da094', '5c090071-c9db-46f7-86ae-21c9775c3998', '338294ac-2f03-4d90-824c-edc41aed331c', '2bbf8516-baf6-4104-8418-6571fa8aad56'] }[APP]; // הכנה: כל גרסאות "הכנה לכיתה א' + בונוסים" ו"כל השיעורים פתוחים" (חן, 29.12.26)
 const OWNER = ['57b05478-fcbc-4008-843b-abb910c9dd55']; // חן, כדי שתוכל להיכנס ולבדוק
 let CHECK = false; try { CHECK = localStorage.getItem('gs-check') === '1'; localStorage.removeItem('gs-check') } catch (e) {} // מצב בדיקה: גם חן נבדקת כמו כל משתתפת
 async function hasPlan(tok) {
@@ -41,7 +41,7 @@ try {
       window.__result = 'ok'; location.replace(back);
     } else {
       window.__result = 'noaccess';
-      fail('לא מצאנו מנוי פעיל', APP === 'training' ? 'המסך הזה פתוח למשתתפות תוכנית ההכשרה. היכנסו עם המשתמש שאיתו נרשמתן לתוכנית.' : "המסך הזה פתוח למשתתפי התוכנית הכנה לכיתה א' + בונוסים. היכנסו עם המשתמש שאיתו נרשמתם לתוכנית.");
+      fail('לא מצאנו מנוי פעיל', APP === 'training' ? 'המסך הזה פתוח למשתתפות תוכנית ההכשרה. היכנסו עם המשתמש שאיתו נרשמתן לתוכנית.' : "המסך הזה פתוח למשתתפי תוכנית ההכנה לכיתה א'. היכנסו עם המשתמש שאיתו נרשמתם לתוכנית.");
     }
   } else if (await hasAccess(tk)) {
     localStorage.setItem('wg-member-until', String(Date.now() + 864e5));
