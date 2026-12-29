@@ -11,6 +11,7 @@
    כתובת: ?w=<עולם>&l=אבגד (או n=0123 לספרות). העולמות ב-snake/worlds. */
 :root{--pink:#FDE1EA;--pink2:#FBC5D6;--fuchsia:#EF406E;--deep:#B8236B}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+@font-face{font-family:KtavH;src:url(../play/assets/font/ktav.woff2) format('woff2');font-display:block}
 html,body{touch-action:none;margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-serif;overflow:hidden;overscroll-behavior:none}
 .wrap{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:8px;gap:6px}
 .hud{width:100%;max-width:900px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;color:var(--deep)}
@@ -60,7 +61,7 @@ html,body{touch-action:none;margin:0;height:100%;background:#FEF6F5;font-family:
 <script src="../hen-voice.js"></script>
 <script>
 (function(){
-var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), GOAL=+Q.get('goal')||5, BASE='../';
+var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), KTAV=Q.get('ktav')==='1', SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), GOAL=+Q.get('goal')||5, BASE='../'; if(KTAV)try{document.fonts.load('600 20px KtavH','א')}catch(e){}
 var cv=document.getElementById('cv'), cx=cv.getContext('2d'), stage=document.getElementById('stage'), ov=document.getElementById('ov'), card=document.getElementById('card');
 var W=null, IMG={}, CW=9, CH=12, S=40, snake=[], dir=[1,0], nextDir=null, items=[], target=null, score=0, state='intro', stepT=0, clock=0, parts=[], muted=false, AC=null, aud=new Audio(), grow=0, wob=0;
 function key(t){t=String(t||'').replace(/\s+/g,' ').trim();var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return('0000000'+h.toString(16)).slice(-8)}
@@ -100,7 +101,7 @@ function draw(){ if(!W) return; var w=S*CW, h=S*CH;
   (W.decor||[]).forEach(function(d,i){ var im=IMG[d]; if(!im) return; var sz=S*1.1, dx=((i*7+3)%CW)*S, dy=((i*5+2)%CH)*S; cx.globalAlpha=.18; cx.drawImage(im,dx,dy,sz,sz*im.height/im.width); cx.globalAlpha=1 });
   items.forEach(function(o){ var k=Math.min(1,(clock-o.born)*4), r=S*.46*k, x=(o.x+.5)*S, y=(o.y+.5)*S+Math.sin(clock*3+o.x)*S*.04;
     /* אות על אריח מעוגל, שונה מהעיגולים של גוף הזחל */ cx.fillStyle='rgba(120,80,60,.15)'; rrect(x-r,y-r+r*.16,2*r,2*r,r*.45); cx.fill(); cx.fillStyle='#fff'; rrect(x-r,y-r,2*r,2*r,r*.45); cx.fill(); cx.lineWidth=Math.max(2,r*.12); cx.strokeStyle=o.col; cx.stroke();
-    cx.fillStyle='#4A2C3A'; cx.font='800 '+Math.round(r*1.2)+'px Rubik,Arial'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(o.ch,x,y+r*.08) });
+    cx.fillStyle='#4A2C3A'; cx.font=KTAV?'600 '+Math.round(r*1.5)+'px KtavH,Rubik':'800 '+Math.round(r*1.2)+'px Rubik,Arial'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(o.ch,x,y+r*.08) });
   // גוף הנחש: זחל רציף, מקטעים עגולים צמודים זה לזה (גם בין משבצות), מתחדד לזנב
   var n=snake.length, beads=[];
   for(var i=n-1;i>=0;i--){ var p=snake[i], q=snake[i-1];
@@ -126,7 +127,7 @@ addEventListener('keydown',function(e){ var m={ArrowLeft:[-1,0],ArrowRight:[1,0]
 var WARN=SYL?'שִׂימוּ לֵב: אִם תֶּאֶסְפוּ אֶת הַצְּלִיל הַלֹּא נָכוֹן, יֵרְדוּ לָכֶם נְקוּדוֹת!':NUMS?'שִׂימוּ לֵב: אִם תֶּאֶסְפוּ אֶת הַסִּפְרָה הַלֹּא נְכוֹנָה, יֵרְדוּ לָכֶם נְקוּדוֹת!':'שִׂימוּ לֵב: אִם תֶּאֶסְפוּ אֶת הָאוֹת הַלֹּא נְכוֹנָה, יֵרְדוּ לָכֶם נְקוּדוֹת!'; /* חן, 30.10.26: הנחיית אזהרה, 3 הקלטות */
 function fixIntro(){ if(W&&W.intro&&!W.__fx){ W.__fx=1; W.intro=W.intro.replace('הָאוֹת',NUMS?'הַסִּפְרָה':SYL?'הַצְּלִיל':'הָאוֹת') } } /* חן: ספרות = "הספרה", צלילים = "הצליל" */
 /* חן, 30.10.26: בנגיעה הראשונה (לא על כפתור) נשמעת הפתיחה */ window.WG_FIRST_INS=function(){ if(state==='intro'&&W) say(W.intro) };
-function intro(){ fixIntro(); state='intro'; ov.classList.remove('hidden'); card.innerHTML=(W.hero?'<img src="../jump/art/'+W.hero+'.png" alt="">':'')+'<h2>'+W.intro+'</h2>'+'<p style="margin:4px 0 14px;font-size:clamp(15px,4.2vw,20px);font-weight:700;color:#B8236B;line-height:1.5">'+WARN+'</p>'+'<button class="btn" id="go">'+(W.start||'לְהַתְחִיל')+'</button>';
+function intro(){ fixIntro(); state='intro'; ov.classList.remove('hidden'); card.innerHTML=(W.hero?'<img src="../jump/art/'+W.hero+'.png" alt="">':'')+'<h2>'+W.intro+'</h2>'+(KTAV?'<p style="margin:0 0 6px;font-weight:700">הָאוֹתִיּוֹת כְּתוּבוֹת בִּכְתָב יָד</p>':'')+'<p style="margin:4px 0 14px;font-size:clamp(15px,4.2vw,20px);font-weight:700;color:#B8236B;line-height:1.5">'+WARN+'</p>'+'<button class="btn" id="go">'+(W.start||'לְהַתְחִיל')+'</button>';
   document.getElementById('go').onclick=function(){ var g=this; if(g.disabled) return; g.disabled=true; ac(); say(WARN,function(){ ov.classList.add('hidden'); start() }) } }
 function start(){ fit(); var cy=Math.floor(CH/2); snake=[[3,cy],[2,cy],[1,cy]]; dir=[1,0]; nextDir=null; items=[]; score=0; grow=0; dots(); state='play'; stepT=0; target=TG[Math.floor(Math.random()*TG.length)]; refill(); say(W.intro,function(){ say(nameOf(target)) }) }
 function win(){ state='win'; [523,659,784,988,1047,1319].forEach(function(f,i){ setTimeout(function(){ tone(f,f*1.003,.5,'sine',.07); burst(rnd(S,S*(CW-1)),rnd(S,S*(CH-1)),W.bubbles[i%W.bubbles.length]) },i*150) });

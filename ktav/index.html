@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head><script src="https://hen-kalimian.github.io/writing-games/wg-gate.js?v=4"></script><script>/*__NOLEAVE2: משחק במסך מלא בלשונית נפרדת, יציאה מחזירה לשיעור (חן, 19.10.26)*/(function(){var d=document,e=d.documentElement,ua=navigator.userAgent,top=window.self===window.top,apple=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),can=!apple&&!!(e.requestFullscreen||e.webkitRequestFullscreen)&&(d.fullscreenEnabled||d.webkitFullscreenEnabled||top),FSM=/[?&]fsm=1/.test(location.search),SEL='#fs,#gofs,#full,#btn-fs,button[aria-label="מסך מלא"],button[aria-label="מסך מלא לרוחב"]';window.__fsOK=can;var o=window.open;window.open=function(u,t){try{if(!window.__fsmOpen&&String(u||'').split(/[?#]/)[0]===location.href.split(/[?#]/)[0])return null}catch(x){}return o.apply(window,arguments)};function fsEl(){return d.fullscreenElement||d.webkitFullscreenElement}function css(t){var s=d.createElement('style');s.textContent=t;(d.head||e).appendChild(s)}function label(t){var fsm=/סגירה|יציאה/.test(t),txt=fsm?'סגירה':'מסך מלא',ic=fsm?'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';[].forEach.call(d.querySelectorAll(SEL+',[data-fsb]'),function(b){if(!b.hasAttribute('data-fsb')){b.setAttribute('data-fsb','1');var tx=(b.textContent||'').replace(/[☀-⟿\s]/g,'');b.setAttribute('data-fsw',tx.length>2?'1':'0')}var wide=fsm||b.getAttribute('data-fsw')==='1',want=ic+(wide?'<span>'+txt+'</span>':'');if(b.getAttribute('data-fsk')!==t){b.setAttribute('data-fsk',t);b.innerHTML=want;b.setAttribute('aria-label',fsm?'סגירה':'מסך מלא');b.title=fsm?'סגירה':'מסך מלא';if(wide){b.style.setProperty('width','auto','important');b.style.setProperty('padding','0 12px','important');b.style.setProperty('gap','6px','important');b.style.setProperty('border-radius','20px','important');b.style.setProperty('white-space','nowrap','important')}b.style.setProperty('display','inline-flex','important');b.style.setProperty('align-items','center','important');b.style.setProperty('justify-content','center','important')}})}function ready(f){if(d.readyState!=='loading')f();else d.addEventListener('DOMContentLoaded',f)}if(FSM&&top){/* הלשונית של המסך המלא: יציאה סוגרת אותה וחוזרים לשיעור שנשאר פתוח */  function exit(){try{if(fsEl())(d.exitFullscreen||d.webkitExitFullscreen).call(d)}catch(x){}    try{window.close()}catch(x){}setTimeout(function(){if(window.closed)return;if(history.length>1){history.back();return}      var m=d.getElementById('fsmmsg');if(!m){m=d.createElement('div');m.id='fsmmsg';m.textContent='אפשר לסגור את הלשונית הזאת. השיעור פתוח בלשונית הקודמת';d.body.appendChild(m)}},350)}  css('[data-fsb].hidden{display:inline-flex!important}#back,#closebtn,#cl{display:none!important}'+SEL+'{display:flex!important;visibility:visible!important}'+      '#fsmmsg{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99;background:#fff;border:2.5px solid #F8B9B6;border-radius:16px;padding:16px 20px;font:700 17px Rubik,Arial;color:#B8236B;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.15)}');  ready(function(){label('סגירה');var lt=0;new MutationObserver(function(){if(lt)return;lt=setTimeout(function(){lt=0;label('סגירה')},300)}).observe(d.body,{childList:true,subtree:true})});  d.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('button,a');if(!t)return;    if(t.matches(SEL+',[data-fsb]')||/^(חזרה לשיעור|סגירה)$/.test((t.textContent||'').trim())){ev.preventDefault();ev.stopImmediatePropagation();exit()}},true);  if(can)d.addEventListener('pointerdown',function f(){d.removeEventListener('pointerdown',f,true);try{if(!fsEl())(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(x){}},true);  return}if(can)return;if(!top){/* בתוך השיעור בלי מסך מלא אמיתי: פותחים את המשחק בלשונית נפרדת, השיעור נשאר פתוח */  css('[data-fsb].hidden{display:inline-flex!important}');ready(function(){label('מסך מלא')});  d.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest(SEL+',[data-fsb]');if(!t)return;ev.preventDefault();ev.stopImmediatePropagation();    var u=location.href.split('#')[0];u+=(u.indexOf('?')<0?'?':'&')+'fsm=1'+(t.id==='gofs'?'&autostart=1':'');window.__fsmOpen=1;try{o.call(window,u,'_blank')}catch(x){}window.__fsmOpen=0},true);  return}css(SEL+'{display:none!important}')})()</script><script>(function(){/*__AUDIOCTL: עוצמה נמוכה בצביעה וכפתור השתקה בכל משחק (חן, 20.10.26)*/var d=document,muted=false,VOL=/(^|\/)coloring/.test(location.pathname)||/coloring-/.test(location.pathname)?0.12:1,ctxs=[];function lvl(){return muted?0:VOL}var AN=window.AudioNode,AD=window.AudioDestinationNode;if(AN&&AD){var oc=AN.prototype.connect;AN.prototype.connect=function(dest){if(dest instanceof AD){var c=dest.context;if(!c.__mg){c.__mg=c.createGain();oc.call(c.__mg,dest);c.__mg.gain.value=lvl();ctxs.push(c)}if(this!==c.__mg){var a=[].slice.call(arguments);a[0]=c.__mg;return oc.apply(this,a)}}return oc.apply(this,arguments)}}var meds=[],op=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){try{if(meds.indexOf(this)<0)meds.push(this);if(this.volume!==this.__ls)this.__bv=this.volume;var v=Math.min(1,(this.__bv==null?1:this.__bv)*VOL);this.volume=v;this.__ls=this.volume;if(muted&&!this.muted){this.muted=true;this.__gm=1}}catch(e){}return op.apply(this,arguments)};function apply(){ctxs.forEach(function(c){try{c.__mg.gain.value=lvl()}catch(e){}});meds.forEach(function(m){try{if(muted&&!m.muted){m.muted=true;m.__gm=1}else if(!muted&&m.__gm){m.muted=false;m.__gm=0}}catch(e){}});  if(window.speechSynthesis&&muted)try{speechSynthesis.cancel()}catch(e){}paint()}var ON='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.7" fill="currentColor"/><circle cx="17.5" cy="16" r="2.7" fill="currentColor"/></svg>',OFF='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.7" fill="currentColor"/><circle cx="17.5" cy="16" r="2.7" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.8"/></svg>',btn=null,MSEL='#mu,#mute,#btn-mute,#twkmute,[data-mk],button[aria-label="השתקה"],button[aria-label="צליל"],button[aria-label="להשתיק צליל"]';try{localStorage.setItem('wg_mute','0');localStorage.setItem('sp_muted','0')}catch(e){}try{muted=sessionStorage.getItem('twk_mute')==='1'}catch(e){}function paint(){[].forEach.call(d.querySelectorAll(MSEL),function(b){var w=muted?'off':'on';if(b.getAttribute('data-mk')!==w||!b.querySelector('svg circle')){b.setAttribute('data-mk',w);b.innerHTML=muted?OFF:ON;b.setAttribute('aria-label',muted?'הפעלת מוזיקה וצלילים':'השתקת מוזיקה וצלילים');b.title=b.getAttribute('aria-label');b.style.opacity=''}})}/* כל כפתורי ההשתקה של המשחקים עוברים לבקר אחד */d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest(MSEL);if(!b)return;e.preventDefault();e.stopImmediatePropagation();muted=!muted;try{sessionStorage.setItem('twk_mute',muted?'1':'0')}catch(x){}apply()},true);[300,1200,3000].forEach(function(t){setTimeout(paint,t)});window.__twkMute=function(v){muted=!!v;apply()};window.__twkAudio={ctxs:ctxs,meds:meds,vol:function(){return lvl()}};function add(){if(d.querySelector(MSEL))return;  btn=d.createElement('button');btn.type='button';btn.id='twkmute';  btn.style.cssText='width:34px;height:34px;border-radius:50%;border:2.5px solid #FBC5D6;background:#FDE1EA;color:#B8236B;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none';  var s=d.getElementById('spkI');if(s&&s.parentNode){s.parentNode.style.gap='6px';s.parentNode.style.width='auto';s.parentNode.style.minWidth='92px';s.parentNode.style.flex='none';s.parentNode.insertBefore(btn,s);return}  btn.style.position='fixed';btn.style.top='10px';btn.style.left='10px';btn.style.zIndex=51;d.body.appendChild(btn);function pos(){var f=d.querySelector('body>button[data-fsb],body>button[aria-label="מסך מלא"]');if(f&&getComputedStyle(f).display!=='none'){var r=f.getBoundingClientRect();btn.style.left=Math.round(r.right+8)+'px';btn.style.top=Math.round(r.top+(r.height-34)/2)+'px'}}[100,500,1500].forEach(function(t){setTimeout(pos,t)});addEventListener('resize',function(){setTimeout(pos,150)})}function init(){add();apply()}if(d.readyState!=='loading')setTimeout(init,0);else d.addEventListener('DOMContentLoaded',function(){setTimeout(init,0)})})();</script>
+<script>/*__ACS*/(function(){var O=window.AudioContext||window.webkitAudioContext,S=null,gest=false;if(!O)return;function F(){if(!S){S=new O();window.__AC=S}return S}F.prototype=O.prototype;window.AudioContext=F;window.webkitAudioContext=F;
+var sil=(function(){/*__SIL2 (14.12.26): שקט של 2 שניות. קובץ באורך אפס בלולאה רץ בלי סוף והאט את המכשיר*/var n=16000,h=[82,73,70,70,0,0,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,64,31,0,0,64,31,0,0,1,0,8,0,100,97,116,97,n&255,n>>8,0,0],t=n+36,s='';h[4]=t&255;h[5]=t>>8;for(var i=0;i<44;i++)s+=String.fromCharCode(h[i]);return 'data:audio/wav;base64,'+btoa(s+new Array(n+1).join(String.fromCharCode(128)))})(),loopOn=false;
+function u(){gest=true;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{var c=new F();if(c.state!=='running')c.resume();var b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0)}catch(e){}
+if(!loopOn){loopOn=true;try{var a=new Audio(sil);a.loop=true;a.volume=.01;var p=a.play();if(p&&p.catch)p.catch(function(){loopOn=false})}catch(e){loopOn=false}}}
+['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown'].forEach(function(ev){document.addEventListener(ev,u,{capture:true,passive:true})});
+var lw=innerWidth,lh=innerHeight;setInterval(function(){if(gest&&S&&S.state==='suspended')try{S.resume()}catch(e){}if(innerWidth!==lw||innerHeight!==lh){lw=innerWidth;lh=innerHeight;try{dispatchEvent(new Event('resize'))}catch(e){}}},400)})();</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>כתיבה באצבע בכתב יד | חן קלימיאן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff;
+  --mint-bg:#F0FAF5;
+  --blue-bg:#F1F6FB;
+  --mint:#8FD3B6;
+  --mint-deep:#4FB38C;
+  --blue:#B7CDE0;
+  --blue-deep:#5F8DB5;
+  --pink:#EF406E;
+  --gold:#D9A441;
+  --ink:#2E3A45;
+  --muted:#7A8793;
+  --line:#CFE0EC;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:'Open Sans',system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 8% 12%, var(--mint-bg) 0 140px, transparent 141px),
+    radial-gradient(circle at 94% 88%, var(--blue-bg) 0 170px, transparent 171px),
+    var(--bg);
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:8px;
+  -webkit-user-select:none;user-select:none;
+}
+.card{
+  position:relative;
+  width:100%;
+  max-width:460px;
+  background:#fff;
+  border:2.5px solid #FBC5D6;
+  border-radius:30px 36px 32px 38px / 36px 30px 38px 32px;
+  padding:18px 18px 20px;
+  box-shadow:0 10px 30px rgba(95,141,181,.12);
+  overflow:hidden;
+}
+.card.wide{max-width:720px}
+.brand{
+  display:flex;justify-content:flex-end; /* בעברית זה הצד השמאלי */
+  font-family:'Rubik',sans-serif;font-weight:600;font-size:14.5px;color:var(--blue-deep);
+  letter-spacing:.2px;
+}
+.brand .name{position:relative;padding-bottom:4px;direction:rtl}
+.brand .name::after{ /* קו תחתון ורוד דק: התבלין היחיד */
+  content:"";position:absolute;right:0;bottom:0;width:100%;height:2.5px;border-radius:3px;background:var(--pink);
+  transform:rotate(-.6deg);
+}
+.title{text-align:center;margin:12px 0 2px;font-family:'Rubik',sans-serif;font-weight:700;font-size:25px;line-height:1.2}
+.title .hl{color:var(--blue-deep)}
+.sub{text-align:center;margin:0 0 10px;font-size:14.5px;color:var(--muted)}
+
+/* Safari/אייפד: touch-action חייב להיות על אלמנט HTML עוטף כדי שגרירה למטה לא תגלול את הדף */
+.boardbox{touch-action:none;-webkit-touch-callout:none;overscroll-behavior:none}
+svg.board{
+  display:block;width:100%;height:auto;
+  background:var(--mint-bg);
+  border-radius:26px 30px 28px 32px / 30px 26px 32px 28px;
+  touch-action:none;cursor:pointer;
+}
+.guide-line{stroke:var(--line);stroke-width:2;stroke-dasharray:4 8;stroke-linecap:round}
+.bed{fill:none;stroke:#FBD3E0;stroke-width:30;stroke-linecap:round;stroke-linejoin:round}
+.dash{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:1 11}
+.prog{fill:none;stroke-width:25;stroke-linecap:round;stroke-linejoin:round}
+.arrow{fill:none;stroke:#6C98BF;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transition:opacity .3s}
+.arrow.off{opacity:0}
+.marker .dot{stroke:#fff;stroke-width:3}
+.marker text{font-family:'Rubik',sans-serif;font-weight:700;font-size:17px;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.marker.future .dot{fill:var(--blue)}
+.later{opacity:.25;transition:opacity .3s}.marker.future{opacity:.45}/*__LATER (19.12.26): קו שעוד לא הגיע תורו חלש, כדי שלא ימשכו אותו במקום הקו הנוכחי*/
+.marker.now .dot{fill:var(--pink)}
+.marker.done{opacity:0;transition:opacity .3s}
+.marker .ring{fill:none;stroke:var(--pink);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.marker.now .ring{animation:pulse 1.6s ease-out infinite}
+.marker.drag .ring{animation:none;opacity:0}
+@keyframes pulse{0%{transform:scale(.9);opacity:.8}100%{transform:scale(2.1);opacity:0}}
+.shake{animation:shake .38s}
+@keyframes shake{20%{translate:-5px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:3px 0}}
+.demo-dot{fill:var(--gold);stroke:#fff;stroke-width:4;opacity:0}
+.demo-trail{fill:none;stroke-width:6;stroke-linecap:round;opacity:.55}
+.spark{fill:var(--gold);transform-box:fill-box;transform-origin:center;opacity:0}
+.spark.go{animation:spark 1.1s ease-out forwards}
+@keyframes spark{0%{opacity:0;transform:scale(.2) rotate(0)}30%{opacity:.9;transform:scale(1.1) rotate(40deg)}100%{opacity:0;transform:scale(1.4) rotate(90deg)}}
+
+.btns{display:flex;justify-content:center;gap:8px;flex-wrap:nowrap;margin-top:14px}.btns button{padding:10px 14px;font-size:14.5px;white-space:nowrap}
+button{touch-action:none;
+  font-family:'Rubik',sans-serif;font-weight:500;font-size:15px;
+  padding:10px 20px;border-radius:999px;cursor:pointer;
+  border:2px solid var(--blue);background:var(--blue-bg);color:var(--blue-deep);
+  transition:transform .15s, background .2s;
+}
+button:hover{background:#E6F0F8}
+button:active{transform:scale(.96)}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button.again{border-color:var(--mint-deep);background:var(--mint-bg);color:var(--mint-deep)}
+.hidden{display:none!important}
+
+.confetti{position:absolute;pointer-events:none;top:-18px;opacity:0;animation:fall linear forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translateY(560px) rotate(260deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .marker.now .ring,.spark.go,.confetti{animation:none}
+}
+/*fit-frame*/@media (min-width:400px) and (max-height:640px){.card{max-width:calc(100vh - 195px);min-width:300px}}
+</style>
+<style>/*__SSPK*/.sspk{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2.5px solid #FBC5D6;background:#FDE1EA;color:#B8236B;cursor:pointer;padding:0;vertical-align:middle;margin-inline-end:6px;flex:none}.sspkrow{display:flex;align-items:center;justify-content:center;gap:6px}
+.pick{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;margin:0 0 10px;direction:rtl}
+.pick button{padding:0;height:34px;min-width:0;border-radius:10px;border:2px solid #FBC5D6;background:#FDE1EA;color:#4A2C3A;font:700 20px/1 Rubik,sans-serif;touch-action:manipulation}
+.pick button.on{background:#EF406E;border-color:#EF406E;color:#fff}
+.pick button.ok:not(.on){background:#C4E8D7;border-color:#8FD3B6}
+.title .hl{color:#B8236B;font-size:1.25em}
+.brand{display:none}.title{margin:0}.sub{margin:0 0 6px}.card{padding:12px 14px 14px}
+@media(max-width:560px){.title,.sub{padding-left:76px}.title{font-size:19px}}
+</style></head>
+<body>
+<main class="card" id="card">
+  <div class="brand"><span class="name" id="series"></span></div>
+  <h1 class="title" id="title"></h1>
+  <p class="sub sspkrow"><button type="button" class="sspk" aria-label="השמעת ההנחיה" ><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>עקבו אחרי הקו באצבע</p>
+
+  <div class="pick" id="pick"></div>
+  <div class="boardbox" id="boardbox">
+  <svg class="board" id="board" role="img" aria-label="לוח כתיבה">
+    <g id="guides"></g>
+    <g id="layers"></g>
+    <g id="markers"></g>
+    <g id="demo-layer">
+      <path class="demo-trail" id="demo-trail" d=""/>
+      <circle class="demo-dot" id="demo-dot" r="12" cx="0" cy="0"/>
+    </g>
+    <path class="spark" id="spark" d=""/>
+  </svg>
+  </div>
+
+  <div class="btns">
+    <button id="btn-demo" type="button">הראו לי איך</button>
+    <button id="btn-reset" type="button">להתחיל מחדש</button>
+    <button id="btn-again" type="button" class="again hidden">עוד פעם</button>
+    <button id="btn-next" type="button" class="again hidden">לאות הבאה</button>
+  </div>
+</main>
+
+<script src="../hen-voice.js"></script>
+<script>
+/* ============================================================
+   נתוני המשחק נכנסים לכאן מ-build-track.mjs (ראו SKILL.md):
+   series = הכיתוב בצד שמאל למעלה, title = הכותרת, viewW = רוחב הלוח,
+   strokes = הקווים לפי הסדר (d = נתיב SVG, num = המספר שמופיע בעיגול),
+   audio = מספרים (1..5) ו-done כקבצי mp3 מוטמעים.
+   ============================================================ */
+const ALL = {"א": [{"d": "M 197.5 111.0 C 188.5 111.3 158.8 104.2 143.2 112.7 C 127.7 121.2 107.9 145.5 104.2 161.9 C 100.5 178.3 111.3 200.3 121.2 211.1 C 131.1 221.8 147.2 226.9 163.6 226.3 C 180.0 225.8 210.2 210.8 219.6 207.7", "num": 1}, {"d": "M 80.4 55.0 C 80.4 86.7 80.4 213.3 80.4 245.0", "num": 2}], "ב": [{"d": "M 50.0 96.8 C 63.0 93.1 102.5 76.5 127.9 75.0 C 153.3 73.5 182.0 75.3 202.2 87.7 C 222.4 100.1 245.1 128.8 249.3 149.3 C 253.5 169.8 238.4 198.8 227.6 210.9 C 216.7 223.0 198.6 224.5 184.1 221.8 C 169.6 219.1 153.9 205.5 140.6 194.6 C 127.3 183.7 110.4 162.9 104.4 156.6 C 99.5 168.0 80.2 213.9 75.4 225.4", "num": 1}], "ג": [{"d": "M 153.6 55.0 C 163.3 67.4 202.4 117.1 212.1 129.5 C 198.5 131.6 151.2 131.0 130.5 141.9 C 109.8 152.9 89.4 178.9 87.9 195.2 C 86.5 211.4 101.2 231.3 121.6 239.5 C 142.1 247.8 195.6 244.0 210.4 244.9", "num": 1}], "ד": [{"d": "M 75.4 78.5 C 87.2 74.6 124.3 55.6 146.0 55.0 C 167.7 54.4 192.8 64.0 205.7 74.9 C 218.7 85.8 227.1 104.2 223.8 120.1 C 220.5 136.1 203.3 158.4 185.8 170.8 C 168.3 183.2 135.5 194.3 118.9 194.3 C 102.3 194.3 87.2 179.3 86.3 170.8 C 85.4 162.4 98.7 148.2 113.4 143.7 C 128.2 139.1 159.6 136.1 175.0 143.7 C 190.4 151.2 207.5 172.0 205.7 188.9 C 203.9 205.8 171.1 235.7 164.1 245.0", "num": 1}], "ה": [{"d": "M 58.5 103.5 C 72.2 97.1 114.0 66.7 140.2 65.5 C 166.5 64.2 199.5 79.7 216.2 95.9 C 233.0 112.0 244.1 139.2 240.9 162.4 C 237.8 185.5 204.5 222.5 197.2 234.6", "num": 1}, {"d": "M 111.7 149.1 C 118.1 154.4 149.7 168.1 149.7 181.4 C 149.7 194.7 118.1 220.9 111.7 228.9", "num": 2}], "ו": [{"d": "M 150.0 59.8 C 150.0 89.8 150.0 210.2 150.0 240.2", "num": 1}], "ז": [{"d": "M 118.5 55.0 C 115.4 64.5 103.2 102.5 100.1 112.0 C 111.5 112.2 146.7 105.5 168.8 113.6 C 190.8 121.7 223.5 142.1 232.4 160.6 C 241.4 179.0 235.8 210.3 222.4 224.2 C 209.0 238.2 178.6 247.7 152.0 244.3 C 125.5 241.0 78.0 210.8 63.2 204.1", "num": 1}], "ח": [{"d": "M 59.8 94.9 C 72.7 91.1 113.6 70.2 137.7 72.1 C 161.7 74.0 187.1 89.5 204.2 106.3 C 221.2 123.1 238.7 150.6 240.2 172.8 C 241.8 195.0 218.1 228.2 213.7 239.3", "num": 1}, {"d": "M 84.5 56.9 C 84.5 87.9 84.5 212.1 84.5 243.1", "num": 2}], "ט": [{"d": "M 193.7 162.6 C 194.0 171.1 201.9 200.2 195.4 213.8 C 188.8 227.5 170.0 242.3 154.4 244.6 C 138.7 246.9 113.1 239.7 101.4 227.5 C 89.8 215.3 82.7 192.8 84.4 171.1 C 86.1 149.5 98.6 115.3 111.7 97.7 C 124.8 80.1 145.6 72.4 162.9 65.2 C 180.3 58.1 207.0 56.7 215.9 55.0", "num": 1}], "י": [{"d": "M 150.0 104.4 C 150.0 119.6 150.0 180.4 150.0 195.6", "num": 1}], "כ": [{"d": "M 87.8 80.9 C 97.0 76.6 122.9 55.6 143.0 55.0 C 163.2 54.4 193.7 62.2 208.7 77.5 C 223.6 92.7 234.3 122.7 232.8 146.5 C 231.4 170.4 217.0 204.4 200.0 220.8 C 183.0 237.2 153.1 245.0 130.9 245.0 C 108.8 245.0 77.7 224.8 67.0 220.8", "num": 1}], "ל": [{"d": "M 170.3 176.0 C 162.7 176.0 138.0 170.9 124.3 176.0 C 110.6 181.0 93.1 195.6 88.3 206.2 C 83.5 216.7 88.8 233.3 95.5 239.3 C 102.2 245.2 120.2 247.2 128.6 242.1 C 137.0 237.1 144.2 222.9 145.9 209.0 C 147.6 195.1 141.8 175.5 138.7 158.7 C 135.6 141.9 126.5 123.7 127.2 108.3 C 127.9 93.0 135.1 75.5 143.0 66.6 C 150.9 57.7 162.9 56.1 174.7 55.1 C 186.4 54.1 207.0 59.9 213.5 60.9", "num": 1}], "מ": [{"d": "M 207.5 55.0 C 207.5 82.9 207.5 194.4 207.5 222.3 C 190.7 204.0 123.3 130.8 106.4 112.5 C 104.1 134.6 94.8 222.9 92.5 245.0", "num": 1}], "נ": [{"d": "M 225.6 66.6 C 226.8 76.7 237.0 104.3 233.2 127.4 C 229.4 150.5 216.4 187.9 202.8 205.3 C 189.2 222.7 174.3 227.8 151.5 231.9 C 128.7 236.0 80.2 230.3 66.0 230.0", "num": 1}], "ס": [{"d": "M 159.3 57.4 C 170.1 62.4 209.0 71.3 224.1 87.1 C 239.2 102.8 250.6 129.3 250.0 151.9 C 249.4 174.4 237.0 206.8 220.4 222.2 C 203.7 237.7 174.1 245.1 150.0 244.5 C 125.9 243.9 92.6 234.6 75.9 218.5 C 59.3 202.5 50.0 170.7 50.0 148.2 C 50.0 125.6 62.3 98.5 75.9 83.4 C 89.5 68.2 117.6 61.8 131.5 57.4 C 145.4 53.1 154.6 57.4 159.3 57.4", "num": 1}], "ע": [{"d": "M 178.6 55.0 C 172.2 69.6 151.6 114.5 140.3 142.3 C 129.1 170.2 112.5 204.9 111.2 222.0 C 109.9 239.1 120.1 245.0 132.7 245.0 C 145.2 245.0 174.3 232.0 186.3 222.0 C 198.3 212.1 209.0 200.1 204.7 185.2 C 200.3 170.4 178.6 145.9 160.2 133.1 C 141.8 120.4 105.3 112.7 94.3 108.6", "num": 1}], "פ": [{"d": "M 71.9 63.2 C 85.4 62.3 128.1 49.7 152.8 57.5 C 177.6 65.4 208.0 89.5 220.6 110.2 C 233.1 130.9 235.6 160.4 228.1 181.7 C 220.6 203.1 195.8 228.8 175.4 238.2 C 155.0 247.6 123.7 247.0 105.8 238.2 C 87.9 229.4 71.3 201.8 68.2 185.5 C 65.0 169.2 76.9 147.2 87.0 140.3 C 97.0 133.4 119.6 136.6 128.4 144.1 C 137.1 151.6 137.8 178.6 139.7 185.5", "num": 1}], "צ": [{"d": "M 101.0 81.5 C 107.5 77.2 125.5 57.0 139.7 55.2 C 153.9 53.4 177.9 61.2 186.1 70.7 C 194.4 80.3 195.6 101.6 189.2 112.5 C 182.8 123.3 154.4 131.8 147.4 135.7 C 156.5 139.0 189.7 145.2 201.6 155.8 C 213.4 166.4 221.2 184.9 218.6 199.1 C 216.0 213.3 200.5 233.9 186.1 240.9 C 171.7 247.8 149.5 244.7 132.0 240.9 C 114.4 237.0 89.4 221.5 80.9 217.7", "num": 1}], "ק": [{"d": "M 90.2 75.2 C 99.2 71.8 126.1 54.6 144.1 55.0 C 162.1 55.4 187.2 67.4 198.0 77.9 C 208.8 88.5 211.7 101.7 208.8 118.3 C 205.8 135.0 185.2 167.7 180.5 177.6", "num": 1}, {"d": "M 130.6 121.0 C 130.6 141.7 130.6 224.3 130.6 245.0", "num": 2}], "ר": [{"d": "M 69.6 88.2 C 82.6 83.2 123.4 57.2 147.5 57.9 C 171.5 58.5 200.7 75.9 214.0 92.1 C 227.3 108.2 235.2 129.7 227.3 154.8 C 219.4 179.8 176.6 227.6 166.5 242.1", "num": 1}], "ש": [{"d": "M 200.4 207.9 C 197.1 213.6 190.4 237.7 180.4 242.3 C 170.4 246.8 153.4 246.6 140.3 235.1 C 127.2 223.7 106.9 195.7 101.7 173.6 C 96.4 151.4 100.0 121.6 108.8 102.0 C 117.6 82.4 139.6 61.0 154.6 56.2 C 169.6 51.4 192.3 61.0 199.0 73.4 C 205.7 85.8 202.6 111.5 194.7 130.6 C 186.8 149.7 168.0 172.4 151.8 187.9 C 135.5 203.4 106.4 217.7 97.4 223.7", "num": 1}], "ת": [{"d": "M 108.5 100.8 C 120.0 98.5 157.2 84.1 177.7 86.9 C 198.2 89.7 219.5 103.6 231.5 117.7 C 243.6 131.8 250.0 153.6 250.0 171.5 C 250.0 189.5 234.6 216.4 231.5 225.4", "num": 1}, {"d": "M 133.1 74.6 C 136.7 84.4 153.6 114.4 154.6 133.1 C 155.6 151.8 148.2 173.1 139.2 186.9 C 130.3 200.8 115.6 210.3 100.8 216.2 C 85.9 222.1 58.5 221.3 50.0 222.3", "num": 2}]};
+const ABC = 'אבגדהוזחטיכלמנסעפצקרשת'.split('');
+/* ?l=אבגד מצמצם לקבוצת אותיות */
+const SETL = (new URLSearchParams(location.search).get('l') || '').split('').filter(c => ALL[c]);
+const LETS = SETL.length ? SETL : ABC;
+let LET = LETS[0];
+const ttl = l => 'כתבו את האות <span class="hl">' + l + '</span> בכתב יד';
+const CFG = {series:"אותיות בקלות - חן קלימיאן",titleHtml:ttl(LET),viewW:300,guides:[],strokes:ALL[LET],sparkD:"M 150 70 L 162 138 L 230 150 L 162 162 L 150 230 L 138 162 L 70 150 L 138 138 Z",audio:{}};
+
+const COLORS = ['#4FB38C', '#5F8DB5', '#D9A441', '#8E7CC3'];
+const UNI = '#4FB38C';   /* בסיום כל האות בצבע אחיד */
+let TOL = 42, START_TOL = 58; const N = 64, H = 300;
+/*__TOL*/ /* לוח קטן (טלפון, בתוך משחק אחר): האצבע לא מדויקת, אז המרחק המותר מהקו נקבע לפי גודל הלוח על המסך: לפחות 24 פיקסלים מהקו ו-32 מנקודת ההתחלה */
+function __tol(){ try { const u = svg.getBoundingClientRect().height / H; if (u > 0){ TOL = Math.min(110, Math.max(42, 34 / u)); START_TOL = Math.min(130, Math.max(58, 44 / u)); } } catch (e) {} }
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('board');
+const layers = document.getElementById('layers');
+const markers = document.getElementById('markers');
+const card = document.getElementById('card');
+
+document.getElementById('series').textContent = CFG.series;
+/* מצב הטמעה בתוך משחק אחר (?embed): בלי כיתוב וכותרת, והודעה להורה כשהאות הושלמה */
+if (/[?&]embed/.test(location.search)) {
+  document.querySelector('.brand').style.display = 'none';
+  document.querySelector('.sub').style.display = 'none';
+  document.getElementById('title').style.margin = '4px 0 8px';
+  if (/[?&]fit/.test(location.search)) {   // המשחק מקבל חלון בגודל סופי, והכרטיס מתכווץ כדי להיכנס בו בלי גלילה
+    document.body.style.cssText += ';margin:0;overflow:hidden;min-height:0;height:100vh;display:flex;align-items:center;justify-content:center';
+    const fitCard = () => {
+      const m = document.querySelector('main'); m.style.transform = ''; m.style.transformOrigin = 'center center';
+      const r = m.getBoundingClientRect(), k = Math.min(1, innerWidth / (r.width + 16), innerHeight / (r.height + 16));
+      m.style.transform = 'scale(' + k + ')';
+    };
+    addEventListener('load', fitCard); addEventListener('resize', fitCard); setTimeout(fitCard, 300);
+  }
+}
+document.getElementById('title').innerHTML = CFG.titleHtml;
+svg.setAttribute('viewBox', '0 0 ' + CFG.viewW + ' ' + H);
+svg.style.aspectRatio = CFG.viewW + ' / ' + H;
+if (CFG.viewW > 400) card.classList.add('wide');
+document.getElementById('spark').setAttribute('d', CFG.sparkD);
+(function guides(){
+  const g = document.getElementById('guides');
+  (CFG.guides || [40, 260]).forEach(y => {
+    const l = document.createElementNS(NS, 'line');
+    l.setAttribute('class', 'guide-line');
+    l.setAttribute('x1', 18); l.setAttribute('x2', CFG.viewW - 18);
+    l.setAttribute('y1', y); l.setAttribute('y2', y);
+    g.appendChild(l);
+  });
+})();
+
+let S = [];
+let cur = 0, idx = 0, drawing = false, busy = false, idleTimer = null;
+
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function chevron(path, L, len, g){
+  const p = path.getPointAtLength(len), q = path.getPointAtLength(len - 8);
+  const a = Math.atan2(p.y - q.y, p.x - q.x), w = 0.62, s = 12;
+  const x1 = p.x - s * Math.cos(a - w), y1 = p.y - s * Math.sin(a - w);
+  const x2 = p.x - s * Math.cos(a + w), y2 = p.y - s * Math.sin(a + w);
+  return el('path', { class: 'arrow', d: 'M ' + x1 + ' ' + y1 + ' L ' + p.x + ' ' + p.y + ' L ' + x2 + ' ' + y2 }, g);
+}
+
+function build(){
+  layers.innerHTML = ''; markers.innerHTML = ''; S = [];
+  CFG.strokes.forEach((st, i) => {
+    const g = el('g', {}, layers);
+    const color = COLORS[(st.num - 1) % COLORS.length];
+    const bed = el('path', { d: st.d, class: 'bed' }, g);
+    el('path', { d: st.d, class: 'dash' }, g);
+    const prog = el('path', { d: st.d, class: 'prog', stroke: color }, g);
+    const L = bed.getTotalLength();
+    prog.style.strokeDasharray = L;
+    prog.style.strokeDashoffset = L;
+    prog.style.strokeOpacity = 0;
+    const cps = [];
+    for (let k = 0; k < N; k++) cps.push(bed.getPointAtLength(L * k / (N - 1)));
+    const arrows = L > 130 ? [chevron(bed, L, L * 0.55, g), chevron(bed, L, L - 12, g)] : [chevron(bed, L, L - 10, g)];
+    const mk = el('g', { class: 'marker future' }, markers);
+    el('circle', { class: 'ring', r: 15, cx: cps[0].x, cy: cps[0].y }, mk);
+    el('circle', { class: 'dot', r: 15, cx: cps[0].x, cy: cps[0].y }, mk);
+    const t = el('text', { x: cps[0].x, y: cps[0].y + 1 }, mk);
+    t.textContent = '';
+    S.push({ L, cps, prog, mk, arrows, color, g, bed, num: st.num });
+  });
+  cur = 0; idx = 0; drawing = false;
+  refresh();
+}
+
+function refresh(){
+  if (S[cur]) markers.appendChild(S[cur].mk);   /* העיגול הנוכחי תמיד למעלה */
+  S.forEach((s, i) => {
+    s.mk.setAttribute('class', 'marker ' + (i < cur ? 'done' : i === cur ? 'now' : 'future'));
+    s.arrows.forEach(a => a.classList.toggle('off', i < cur));
+    s.g.classList.toggle('later', i > cur);
+  });
+}
+
+function toBoard(e){
+  const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+  return p.matrixTransform(svg.getScreenCTM().inverse());
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+function setProg(s, k, smooth){
+  const len = s.L * k / (N - 1);
+  const tr = smooth ? '.45s ease' : '.06s linear';
+  s.prog.style.transition = 'stroke-dashoffset ' + tr;
+  s.prog.style.strokeDashoffset = s.L - len;
+  s.prog.style.strokeOpacity = k > 0 || smooth ? 1 : 0;
+  /* העיגול עם המספר זז יחד עם האצבע */
+  const pt = s.cps[k];
+  s.mk.style.transition = 'transform ' + tr + ', opacity .3s';
+  s.mk.style.transform = 'translate(' + (pt.x - s.cps[0].x) + 'px,' + (pt.y - s.cps[0].y) + 'px)';
+}
+
+/* מניעת גלילה של הדף בזמן כתיבה (iOS ו-WebView שלא מכבדים touch-action) */
+const boardbox = document.getElementById('boardbox');
+['touchstart', 'touchmove'].forEach(ev => boardbox.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }));
+/* רשת ביטחון: כל עוד נוגעים בלוח, אף תנועת מגע בדף לא גוללת (גם אם touchstart לא נחסם) */
+let touchOnBoard = false;
+document.addEventListener('touchstart', e => { touchOnBoard = boardbox.contains(e.target); }, { passive: true, capture: true });
+document.addEventListener('touchmove', e => { if ((touchOnBoard || drawing) && e.cancelable) e.preventDefault(); }, { passive: false, capture: true });
+['touchend', 'touchcancel'].forEach(ev => document.addEventListener(ev, () => { touchOnBoard = false; }, { passive: true, capture: true }));
+
+/* ---------- צליל: המספר נאמר בקול נשי רגיל כשנוגעים בעיגול ---------- */
+const AU = {};
+if (CFG.audio) for (const k in CFG.audio){ const a = new Audio(CFG.audio[k]); a.preload = 'auto'; AU[k] = a; }
+let AC = null;
+function ac(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
+function note(f, d, v, t0, ty){
+  const c = ac(); if (!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (t0 || 0);
+  o.type = ty || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v || .1, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .05);
+}
+const PENTA = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+let lastN = -1;
+let _ft=0,_fx=0,_fy=0;function fingerSnd(e){const t=performance.now();if(t-_ft<60)return;const d=Math.hypot(e.clientX-_fx,e.clientY-_fy);_fx=e.clientX;_fy=e.clientY;_ft=t;if(d<2)return;note(330+Math.min(d,50)*7+Math.random()*20,.09,.035,0,'sine')}
+function startSound(){ lastN = -1; note(392, .12, .07); note(523, .14, .05, .06, 'triangle'); }
+function moved(){ const k = Math.min(PENTA.length - 1, Math.floor(idx / N * PENTA.length)); if (k !== lastN){ lastN = k; note(PENTA[k], .24, .05, 0, 'triangle'); } }
+function stopSound(){}
+(function(){var s='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA',d=false;function u(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}if(!d){d=true;try{var a=new Audio(s);a.loop=true;a.volume=.02;a.play().catch(function(){d=false})}catch(e){}}}['pointerdown','touchstart','click'].forEach(function(ev){document.addEventListener(ev,u,{capture:true,passive:true})})})();
+function strokeChime(){ note(784, .28, .11); note(1047, .34, .1, .11); note(1319, .4, .07, .22, 'triangle'); }
+function fanfare(){ [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => note(f, .45, .1, i * .09, 'triangle')); [1047, 1319, 1568, 2093].forEach((f, i) => note(f, .5, .06, .6 + i * .07)); }
+
+/* ---------- ציור באצבע / בעכבר ---------- */
+svg.addEventListener('pointerdown', e => {
+  if (cur >= S.length) return; __tol();
+  if (busy) stopDemo();                      /* נוגעים באמצע ההדגמה: ההדגמה נעצרת והכתיבה מתחילה */
+  e.preventDefault();
+  clearIdle();
+  const p = toBoard(e), s = S[cur];
+  const resume = idx > 0 && dist(p, s.cps[idx]) < START_TOL;   /*__RESUME (19.12.26): הרמת אצבע לא מוחקת, ממשיכים מהעיגול*/
+  if (resume || dist(p, s.cps[0]) < START_TOL){
+    drawing = true; if (!resume) idx = 0;
+    svg.setPointerCapture(e.pointerId);
+    s.mk.classList.add('drag');
+    setProg(s, idx, false); s.prog.style.strokeOpacity = 1;
+    startSound(s.num);
+  } else {
+    const m = s.mk;
+    m.classList.remove('shake'); void m.getBoundingClientRect(); m.classList.add('shake');
+    armIdle();
+  }
+});
+
+svg.addEventListener('pointermove', e => {
+  if (!drawing) return; fingerSnd(e);
+  const p = toBoard(e), s = S[cur];
+  let best = idx;
+  for (let k = idx + 1; k <= Math.min(idx + 10, N - 1); k++){
+    if (dist(p, s.cps[k]) < TOL) best = k;
+  }
+  if (best !== idx){
+    idx = best; setProg(s, idx, false); moved();
+    if (idx >= N - 1) finishStroke();
+  }
+});
+
+function release(){
+  if (!drawing) return;
+  drawing = false;
+  const s = S[cur];
+  if (idx >= N - 6) { idx = N - 1; finishStroke(true); return; }
+  s.mk.classList.remove('drag');
+  armIdle();
+}
+svg.addEventListener('pointerup', release);
+svg.addEventListener('pointercancel', release);
+
+function finishStroke(fromRelease){
+  if (!fromRelease) drawing = false;
+  const s = S[cur];
+  setProg(s, N - 1, true);
+  s.mk.classList.remove('drag');
+  cur++; idx = 0;
+  refresh();
+  if (cur >= S.length) celebrate(); else { strokeChime(); armIdle(); }
+}
+
+/* ---------- סיום: נצנוץ וקונפטי עדין, בלי משפט מוקלט (חן: לא נשמע טוב) ---------- */
+function celebrate(){
+  fanfare();
+  try { parent.postMessage({ wgDone: true }, '*'); } catch (e) {}
+  S.forEach(s => { s.prog.style.transition = 'stroke .7s ease'; s.prog.setAttribute('stroke', UNI); });
+  const sp = document.getElementById('spark');
+  sp.classList.remove('go'); void sp.getBoundingClientRect(); sp.classList.add('go');
+  confetti();
+  document.getElementById('btn-again').classList.remove('hidden'); doneL[LET] = 1; pick(); document.getElementById('btn-next').classList.toggle('hidden', LETS.length < 2);
+  document.getElementById('btn-demo').classList.add('hidden');
+  document.getElementById('btn-reset').classList.add('hidden');
+}
+
+function confetti(){
+  const cols = ['#FFFFFF', '#F7BFD1', '#C4E8D7', '#FFFFFF', '#F7BFD1', '#C4E8D7', '#FBD9E4'];
+  for (let i = 0; i < 34; i++){
+    const size = 9 + Math.random() * 9, shape = i % 3, col = cols[i % cols.length];
+    const c = document.createElementNS(NS, 'svg');
+    c.setAttribute('viewBox', '0 0 20 20'); c.setAttribute('width', size); c.setAttribute('height', size);
+    c.setAttribute('class', 'confetti');
+    const common = 'fill="' + col + '" stroke="#CFE0EC" stroke-width="1.6" stroke-linejoin="round"';
+    c.innerHTML = shape === 0 ? '<circle cx="10" cy="10" r="8.5" ' + common + '/>'
+      : shape === 1 ? '<path d="M10 2 L18 17 L2 17 Z" ' + common + '/>'
+      : '<rect x="2.5" y="2.5" width="15" height="15" rx="3" ' + common + '/>';
+    c.style.cssText = 'right:' + (Math.random() * 94) + '%;animation-duration:' + (1.4 + Math.random() * 1.0) + 's;animation-delay:' + (Math.random() * .25) + 's';
+    card.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+/* ---------- הדגמה: נקודה זהובה שמראה את הכיוון (בלי קול) ---------- */
+const demoDot = document.getElementById('demo-dot');
+const demoTrail = document.getElementById('demo-trail');
+
+let demoRun = 0;
+function stopDemo(){
+  demoRun++; busy = false;
+  demoDot.style.opacity = 0; demoTrail.setAttribute('d', '');
+}
+function playStroke(i, dur){
+  const run = demoRun;
+  return new Promise(res => {
+    const s = S[i];
+    demoTrail.setAttribute('d', CFG.strokes[i].d);
+    demoTrail.setAttribute('stroke', s.color);
+    demoTrail.style.strokeDasharray = s.L;
+    demoDot.style.opacity = 1;
+    const t0 = performance.now();
+    (function frame(now){
+      const t = Math.min((now - t0) / dur, 1);
+      const e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const pt = s.bed.getPointAtLength(s.L * e);
+      demoDot.setAttribute('cx', pt.x); demoDot.setAttribute('cy', pt.y);
+      demoTrail.style.strokeDashoffset = s.L - s.L * e;
+      if (run !== demoRun) return res();
+      if (t < 1) requestAnimationFrame(frame);
+      else setTimeout(() => { demoDot.style.opacity = 0; demoTrail.setAttribute('d', ''); res(); }, 250);
+    })(t0);
+  });
+}
+
+async function demo(all){
+  if (busy || drawing) return;
+  busy = true; clearIdle();
+  const from = all ? 0 : cur, to = all ? S.length : cur + 1;
+  const run = demoRun;
+  for (let i = from; i < to && i < S.length; i++){
+    await playStroke(i, 1500);
+    if (run !== demoRun) return;
+  }
+  busy = false;
+  armIdle();
+}
+
+function armIdle(){ clearIdle(); idleTimer = setTimeout(() => demo(false), 6000); }
+function clearIdle(){ clearTimeout(idleTimer); }
+
+/* ---------- כפתורים ---------- */
+document.getElementById('btn-demo').onclick = () => demo(true);
+document.getElementById('btn-reset').onclick = reset;
+document.getElementById('btn-again').onclick = reset;
+
+function reset(){
+  stopDemo(); clearIdle(); stopSound(true); document.getElementById('btn-next').classList.add('hidden');
+  document.getElementById('btn-again').classList.add('hidden');
+  document.getElementById('btn-demo').classList.remove('hidden');
+  document.getElementById('btn-reset').classList.remove('hidden');
+  build();
+  setTimeout(() => demo(false), 700);
+}
+
+/* כשהמשחק נפתח לבד (לא בתוך השיעור): כפתורי חזרה וסגירה */
+if (window.self === window.top){
+  const mk = (txt, right, fn) => { const b = document.createElement('button'); b.textContent = txt; b.style.cssText = 'position:fixed;top:10px;' + (right ? 'right:10px' : 'left:10px') + ';z-index:30;padding:7px 14px;font-size:13px'; b.onclick = fn; document.body.appendChild(b); };
+  const back = () => { if (history.length > 1) history.back(); else { try { window.close(); } catch (e) {} setTimeout(() => { location.href = 'https://www.talkwithkids.co.il/'; }, 400); } };
+  mk('חזרה לשיעור', true, back);
+  mk('סגירה', false, () => { try { window.close(); } catch (e) {} setTimeout(back, 400); });
+}
+/* בחירת אות */
+const doneL = {};
+function pick(){
+  const box = document.getElementById('pick'); if (LETS.length < 2){ box.style.display = 'none'; return; }
+  box.innerHTML = '';
+  LETS.forEach(l => { const b = document.createElement('button'); b.type = 'button'; b.textContent = l; b.setAttribute('aria-label', 'האות ' + l);
+    b.className = (l === LET ? 'on ' : '') + (doneL[l] ? 'ok' : ''); b.onclick = () => choose(l); box.appendChild(b); });
+}
+function choose(l){ LET = l; CFG.strokes = ALL[l]; document.getElementById('title').innerHTML = ttl(l); pick(); reset(); sayL(false); }
+document.getElementById('btn-next').onclick = () => { const i = LETS.indexOf(LET); const o = LETS.slice(i + 1).concat(LETS.slice(0, i)); choose(o.find(l => !doneL[l]) || o[0]); };
+/* קול: ההנחיה ואחריה שם האות, קודם בקול של חן */
+const vAu = new Audio(), INS = 'כִּתְבוּ אֶת הָאוֹת בִּכְתָב יָד';
+function sayL(full){
+  const list = [], T = '../play/assets/tts/';
+  const go = () => { let i = 0; const nx = () => { if (i >= list.length) return; vAu.src = list[i++]; vAu.onended = nx; vAu.play().catch(() => {}); }; nx(); };
+  const nm = () => HenVoice.letter(LET, '', u => { if (u) list.push(u); go(); });
+  if (full) HenVoice.url(INS, T + HenVoice.key(INS) + '.mp3', u => { if (u) list.push(u); nm(); }); else nm();
+}
+document.querySelector('.sspk').onclick = () => sayL(true);
+pick();
+build();
+setTimeout(() => demo(false), 900);
+
+/* גישה לבדיקות */
+window.__game = { let: () => LET, S: () => S, state: () => ({ cur, idx }) };
+</script>
+<script src="../fs-icon.js?v=1"></script><script>/*__CARDFIT: מסך נמוך (נייד לרוחב): מקטינים את הכרטיס כדי שייכנס בלי גלילה (חן, 20.10.26)*/(function(){var t=0;function f(){var c=document.querySelector('main.card,#card,.card');if(!c)return;c.style.zoom='';var r=c.getBoundingClientRect(),av=innerHeight-6;var z=1;for(var k=0;k<4&&r.bottom>av&&r.height>0;k++){z=Math.max(.45,z*(av-r.top)/(r.bottom-r.top)*.99);c.style.zoom=z.toFixed(3);r=c.getBoundingClientRect()}if(z===1&&innerWidth>=1000&&r.height>0){var g=Math.min(1.7,(innerWidth-40)/r.width,(av-r.top)/(r.bottom-r.top)*.97);if(g>1.1){c.style.zoom=g.toFixed(3);r=c.getBoundingClientRect();for(var k2=0;k2<3&&r.bottom>av;k2++){g=g*(av-r.top)/(r.bottom-r.top)*.99;c.style.zoom=g.toFixed(3);r=c.getBoundingClientRect()}}}}function q(){clearTimeout(t);t=setTimeout(f,120)}addEventListener('resize',q);addEventListener('orientationchange',q);if(document.readyState==='complete')q();else addEventListener('load',q)})()</script><script src="../end-fs.js"></script><script src="../first-ins.js"></script>
+</body>
+</html>
