@@ -7,10 +7,14 @@
   window.twkGuide = function (ua, tp) {
     ua = ua || navigator.userAgent; if (tp === undefined) tp = navigator.maxTouchPoints || 0;
     var ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && tp > 1), ios = ipad || /iPhone|iPod/.test(ua), an = /Android/.test(ua), tab = an && !/Mobile/.test(ua);
-    var inapp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|; wv\)/.test(ua), sams = /SamsungBrowser/.test(ua), ff = /Firefox|FxiOS/.test(ua), edge = /Edg/.test(ua), criOS = /CriOS/.test(ua), mac = /Macintosh/.test(ua) && !ipad, chr = /Chrome\//.test(ua);
+    var inapp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|; wv\)/.test(ua), sams = /SamsungBrowser/.test(ua), ff = /Firefox|FxiOS/.test(ua), edge = /Edg/.test(ua), criOS = /CriOS/.test(ua), othIos = /FxiOS|EdgiOS|GSA\/|OPiOS|OPT\/|DuckDuckGo/.test(ua), mac = /Macintosh/.test(ua) && !ipad, chr = /Chrome\//.test(ua);
     var it = 'האייקון "המשחקים של חן" יופיע ', dev = ipad ? 'באייפד' : ios ? 'באייפון' : tab ? 'בטאבלט אנדרואיד' : an ? 'בטלפון אנדרואיד' : mac ? 'במחשב מק' : 'במחשב';
+    /* חן, 29.12.26: שם הדפדפן מופיע בכותרת, כי באייפון הצעדים בספארי ובכרום שונים */
+    var brw = inapp ? '' : ios ? (criOS ? 'כרום' : othIos ? '' : 'ספארי') : sams ? 'סמסונג' : ff ? 'פיירפוקס' : edge ? 'אדג\'' : mac && !chr ? 'ספארי' : chr ? 'כרום' : '';
+    if (brw) dev += ', בדפדפן ' + brw;
+    if (ios && othIos && !inapp) return { id: 'ios-other', dev: dev, steps: ['העתיקו את הכתובת שבשורת הכתובת.', 'פתחו את ספארי או את כרום, והדביקו בו את הכתובת.', 'שם יופיע ההסבר המתאים לדפדפן.'] };
     if (inapp) return { id: 'inapp', dev: dev, steps: ['לחצו על שלוש הנקודות ' + (ios ? dotsH : dots) + ' בפינה.', 'בחרו "פתיחה בדפדפן".', 'בדפדפן יופיע ההסבר המתאים למכשיר.'] };
-    if (ios) return { id: ipad ? 'ipad' : 'iphone', dev: dev, steps: ['לחצו על כפתור השיתוף ' + share + (criOS ? ' ליד שורת הכתובת' : ipad ? ' למעלה' : ' בתחתית המסך') + '.' + (criOS ? '' : ' אם הוא לא מופיע, לחצו קודם על שלוש הנקודות ' + dotsH + '.'), 'גללו ובחרו "הוספה למסך הבית".', 'לחצו על "הוספה". ' + it + 'במסך הבית.'], note: 'בפתיחה הראשונה מהאייקון ייתכן שתצטרכו להתחבר שוב, פעם אחת.' };
+    if (ios) return { id: (ipad ? 'ipad' : 'iphone') + (criOS ? '-chrome' : ''), dev: dev, steps: ['לחצו על כפתור השיתוף ' + share + (criOS ? ' שבקצה שורת הכתובת' : ipad ? ' למעלה' : ' בתחתית המסך') + '.' + (criOS ? '' : ' אם הוא לא מופיע, לחצו קודם על שלוש הנקודות ' + dotsH + '.'), 'גללו ובחרו "הוספה למסך הבית".', 'לחצו על "הוספה". ' + it + 'במסך הבית.'], note: 'בפתיחה הראשונה מהאייקון ייתכן שתצטרכו להתחבר שוב, פעם אחת.' };
     if (an) return { id: tab ? 'android-tablet' : 'android', dev: dev, steps: sams ? ['לחצו על שלושת הקווים ' + lines + ' בתחתית המסך.', 'בחרו "הוספת דף אל" ואז "מסך הבית".', 'אשרו. ' + it + 'במסך הבית.'] : ['לחצו על שלוש הנקודות ' + dots + ' למעלה.', 'בחרו "הוספה למסך הבית" או "התקנת האפליקציה".', 'לחצו על "התקנה". ' + it + 'במסך הבית.'] };
     if (ff) return { id: 'desktop-firefox', dev: dev, steps: ['פתחו את האפליקציה בדפדפן כרום או אדג\'.', 'לחצו שם על סמל ההתקנה שבקצה שורת הכתובת.', 'לחצו על "התקנה".'] };
     if (mac && !chr) return { id: 'mac-safari', dev: dev, steps: ['פתחו את התפריט "קובץ" למעלה.', 'בחרו "הוספה ל-Dock".', 'לחצו על "הוספה". ' + it + 'ב-Dock.'] };
