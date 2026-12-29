@@ -90,8 +90,8 @@ function home() {
   const tiles = list => '<div class="grid">' + list.map(x => `<button class="tile ${isDone(x.id) ? 'done' : 'todo'}" data-id="${x.id}"><b>${x.title}</b><small>כ-${Math.round(x.dur)} שניות ברצף</small></button>`).join('') + '</div>';
   const fold = (key, label, list) => `<details data-key="${key}"${opened.has(key) ? ' open' : ''}><summary>✓ ${label}<span>לחיצה פותחת</span></summary>${tiles(list)}</details>`;
   let total = 0, got = 0; const left = [];
-  const html = signs.map(s => {
-    const sc = data[s.code].scenes.filter(x => !x.hidden), yes = sc.filter(x => isDone(x.id)), no = sc.filter(x => !isDone(x.id));
+  const html = signs.flatMap(s => [...new Set(data[s.code].scenes.filter(x => !x.hidden).map(x => x.part || ''))].map(p => ({ code: s.code + (p ? '-p2' : ''), src: s.code, part: p, name: s.name + (p ? ' - ' + p : '') }))).map(s => {
+    const sc = data[s.src].scenes.filter(x => !x.hidden && (x.part || '') === s.part), yes = sc.filter(x => isDone(x.id)), no = sc.filter(x => !isDone(x.id));
     total += sc.length; got += yes.length;
     if (!no.length) return fold(s.code, `${s.name}: הכול הוקלט (${yes.length})`, sc);
     left.push(s.name);
