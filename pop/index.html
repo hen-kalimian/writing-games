@@ -52,7 +52,7 @@ html,body{margin:0;height:100%;background:#FEF6F5;font-family:Rubik,Arial,sans-s
 <script src="../hen-voice.js"></script>
 <script>
 (function(){
-var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), /*__FOC (חן, 29.12.26): f= האותיות של השיעור. בתרגול מעורבב מא' והלאה הן מופיעות בערך בחצי מהפעמים*/FOC=(Q.get('f')||'').split('').filter(function(c){return SET.indexOf(c)>=0}), GOAL=10, BASE='../';
+var Q=new URLSearchParams(location.search), NUMS=Q.get('n'), SYL=Q.get('s'), SET=SYL?SYL.split(',').map(function(c){return c.trim()}).filter(Boolean):(NUMS||Q.get('l')||'אבגד').split('').filter(function(c){return c.trim()}), /*__FOC (חן, 29.12.26): f= האותיות של השיעור. בתרגול מעורבב מא' והלאה הן מופיעות בערך בחצי מהפעמים*/FOC=(Q.get('f')||'').split('').filter(function(c){return SET.indexOf(c)>=0}), /*__STAGED (חן, 29.12.26): st=1 מתרגלים אות אחת, אחריה השנייה, השלישית והרביעית, ובסוף כולן יחד*/ST=Q.get('st')==='1'&&SET.length>1, STK=3, GOAL=ST?SET.length*STK+6:10, BASE='../';
 var cv=document.getElementById('cv'), cx=cv.getContext('2d'), stage=document.getElementById('stage'), ov=document.getElementById('ov'), card=document.getElementById('card');
 var COLS=['#F7A8C0','#9ED8EE','#B5E3A1','#F9D77E','#C9B3EE','#F6B18E'];
 var saidF=0, muted=false, AC=null, aud=new Audio(), W=600, H=400, DPR=1, balls=[], parts=[], score=0, target=null, state='intro', clock=0, beat=0;
@@ -78,7 +78,7 @@ function fill(){ var n=W<500?5+Math.round(2*level()):7+Math.round(2*level()); wh
   /* לא מחליפים אות של בלון שכבר על המסך (חן: הבלון 'השתנה' מתחת ליד), מוסיפים בלון חדש */
   var has=balls.filter(function(b){return b.ch===target}).length; while(has<2){ balls.push(newBall(target)); has++ }
   if(SET.length>1){ var other=balls.filter(function(b){return b.ch!==target}).length; while(other<2){ var oc=SET.filter(function(c){return c!==target}); balls.push(newBall(oc[Math.floor(Math.random()*oc.length)])); other++ } } }
-function pick(){ var prev=target, opts=SET.length>1?SET.filter(function(c){return c!==prev}):SET,fo=FOC.filter(function(c){return c!==prev}); if(fo.length&&Math.random()<.5) opts=fo; target=opts[Math.floor(Math.random()*opts.length)]; fill(); document.getElementById('goal').textContent=''; say(nameOf(target)) }
+function pick(){ var prev=target, opts=SET.length>1?SET.filter(function(c){return c!==prev}):SET,fo=FOC.filter(function(c){return c!==prev}); if(fo.length&&Math.random()<.5) opts=fo; if(ST&&score<SET.length*STK) opts=[SET[Math.floor(score/STK)]]; target=opts[Math.floor(Math.random()*opts.length)]; fill(); document.getElementById('goal').textContent=''; say(nameOf(target)) }
 function dots(){ var h=''; for(var i=0;i<GOAL;i++) h+='<i class="'+(i<score?'on':'')+'"></i>'; document.getElementById('dots').innerHTML=h }
 window.__POP=function(){ return {setT:function(t){target=t;state='play';score=0}, put:function(arr){ balls=arr.map(function(o){ var b=newBall(o.ch); b.x=o.x;b.y=o.y;b.r=o.r;b.vx=0;b.vy=0; return b }) }, hit:function(x,y){hit(x,y)}, st:function(){return {score:score,left:balls.map(function(b){return b.ch}).join('')}} } };
 function hit(px,py){ if(state!=='play') return;
