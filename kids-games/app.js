@@ -15,6 +15,8 @@
   var cookie = function () { var m = document.cookie.match(new RegExp('(?:^|; )' + OK + '=(\\d+)')); return m ? +m[1] : 0 };
   /* ?check = מצב בדיקה (חן, 26.12.26): מתעלם ממה שהמכשיר זוכר ומהחריג של חן, ובודק את החשבון כמו כל משתתפת */
   var CHECK = qs.has('check');
+  /* ?add=1 = הגיעו מכפתור האפליקציה בשיעור: אחרי הכניסה נפתח לבד הסבר ההתקנה. נזכר חצי שעה, כי הכניסה עוברת דרך האתר וחוזרת */
+  if (qs.has('add')) { ls.s('gs-add-' + K, String(Date.now())); try { history.replaceState(null, '', location.pathname + location.hash) } catch (e) {} }
   var until = CHECK ? 0 : Math.max(+ls.g(OK) || 0, cookie());
   if (local || until > Date.now()) {
     if (until > Date.now()) { ls.s(OK, String(until)); try { document.cookie = OK + '=' + until + ';path=/writing-games/kids-games/;max-age=2592000;samesite=lax;secure' } catch (e) {} }
@@ -35,7 +37,8 @@
 
   /* ---------- המסך ---------- */
   var D, T = [], done = {}, cur = null, deferred = null, openS = {}, trail = [], swap = 0;
-  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e });
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; var o = $('#inst'); if (o && o.redraw) o.redraw() });
+  addEventListener('appinstalled', function () { var o = $('#inst'); if (o) o.remove() });
   var ART = [[/חלוקת/, 'drum'], [/צליל פותח/, 'ear'], [/צליל סוגר/, 'talk'], [/היכרות/, 'tablet'], [/מבדק|הגדרה/, 'find'], [/מיון/, 'basket'], [/להבין/, 'book'], [/לספר/, 'talk'], [/חברתיים/, 'faces'], [/כתיבה וקריאה/, 'pencil']];
   var thumb = function (g) { return '../thumbs/' + g.id + '.jpg' };
   var plain = function (s) { return String(s).replace(/[֑-ׇ]/g, '').replace(/[^א-ת0-9a-z ]/gi, ' ').replace(/\s+/g, ' ').trim() };
@@ -69,6 +72,7 @@
     try { done = JSON.parse(ls.g('gs-done-' + K) || '{}') || {} } catch (e) {}
     document.body.innerHTML = '<main id="home"></main><section id="play" hidden></section>';
     addEventListener('hashchange', route); addEventListener('message', onMsg); route();
+    if (Date.now() - (+ls.g('gs-add-' + K) || 0) < 18e5) { ls.s('gs-add-' + K, '0'); if (!standalone()) install() }
   }
   /* כפתור החזרה של הטלפון ושל המסך הולכים יחד: מעבר ממשחק למשחק מחליף את הכתובת, ולכן חזרה מובילה לרשימה ולא למשחק הקודם */
   function route() {
@@ -95,7 +99,7 @@
     $('#home').innerHTML = '<div class="wrap"><header class="head"><img src="../art/tablet.png" alt=""><h1>המשחקים של חן</h1><p>בחרו נושא ושחקו</p></header>' +
       (lg ? '<button class="cont" data-t="' + lt.id + '" data-g="' + lg.id + '"><img src="' + thumb(lg) + '" alt=""><span><b>המשיכו מכאן</b>' + esc(lg.n) + '<br>' + esc(lt.t + (lt.sub ? ', ' + lt.sub : '')) + '</span></button>' : '') +
       '<div class="tree">' + D.groups.map(function (g, i) { return '<button class="area ah ' + g.tone + '" type="button" data-a="' + i + '">' + ahead(g) + I('next') + '</button>' }).join('') + '</div>' +
-      (sa ? '' : '<div class="foot"><button class="btn" id="add" type="button">הוסיפו למסך הבית</button></div>') + '<p class="copy">© חן קלימיאן, לדבר עם ילדים. הגישה אישית ואין להעביר אותה.</p></div>';
+      (sa ? '' : '<div class="foot"><button class="btn" id="add" type="button">הורדת האפליקציה</button></div>') + '<p class="copy">© חן קלימיאן, לדבר עם ילדים. הגישה אישית ואין להעביר אותה.</p></div>';
     if ($('#add')) $('#add').onclick = install;
   }
   function area(i) {
@@ -162,11 +166,18 @@
 
   /* ---------- הוספה למסך הבית ---------- */
   function standalone() { return navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches }
+  /* 29.12.26: ההסבר לפי המכשיר והדפדפן בא מ-install-guide.js. כשהדפדפן מאפשר התקנה בלחיצה (כרום, אדג'), מוצג גם כפתור התקנה */
   function install() {
-    if (deferred) { var d = deferred; deferred = null; d.prompt(); return }
-    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), an = /Android/.test(navigator.userAgent);
-    var A = '<div class="st"><b>באייפון ובאייפד</b><ol><li>פתחו את הדף בספארי.</li><li>לחצו על כפתור השיתוף ' + I('share') + '.</li><li>בחרו "הוספה למסך הבית" ואז "הוספה".</li></ol></div>', B = '<div class="st"><b>בטלפון ובטאבלט אנדרואיד</b><ol><li>פתחו את הדף בכרום.</li><li>לחצו על שלוש הנקודות למעלה.</li><li>בחרו "הוספה למסך הבית" ואז "התקנה".</li></ol></div>';
-    var o = document.createElement('div'); o.id = 'inst'; o.innerHTML = '<div class="box" role="dialog" aria-label="הוספה למסך הבית"><img src="../art/icon-192.png" alt="" width="84" style="border-radius:20px"><h2>הוסיפו למסך הבית</h2><p>האייקון יופיע ליד שאר האפליקציות, והמשחקים ייפתחו בלחיצה אחת.</p>' + (ios ? A : an ? B : A + B) + '<button class="btn" type="button">הבנתי</button></div>';
-    document.body.appendChild(o); o.onclick = function (e) { if (e.target === o || e.target.closest('.btn')) o.remove() };
+    var old = $('#inst'); if (old) old.remove();
+    var G = window.twkGuide(), o = document.createElement('div'); o.id = 'inst';
+    var st = '<div class="st"><b>' + G.dev + '</b><ol>' + G.steps.map(function (x) { return '<li>' + x + '</li>' }).join('') + '</ol></div>' + (G.note ? '<p>' + G.note + '</p>' : '');
+    o.innerHTML = '<div class="box" role="dialog" aria-label="הורדת האפליקציה"><img src="../art/icon-192.png" alt="" width="84" style="border-radius:20px"><h2>הורדת האפליקציה</h2><div id="ib"></div></div>';
+    document.body.appendChild(o);
+    var body = function () { $('#ib').innerHTML = deferred ? '<p>האייקון יופיע ליד שאר האפליקציות, והמשחקים ייפתחו בלחיצה אחת.</p><button class="btn" id="ip" type="button">התקינו עכשיו</button> <button class="btn alt" data-x type="button">לא עכשיו</button>' : st + '<button class="btn" data-x type="button">הבנתי</button>' };
+    body(); o.redraw = body;
+    o.onclick = function (e) {
+      if (e.target === o || e.target.closest('[data-x]')) return o.remove();
+      if (e.target.closest('#ip') && deferred) { var d = deferred; deferred = null; d.prompt(); d.userChoice.then(function (r) { if (r.outcome === 'accepted') o.remove(); else body() }) }
+    };
   }
 })();
