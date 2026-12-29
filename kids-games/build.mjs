@@ -28,6 +28,7 @@ function one(url, topic) {
   else if (k === 'letters' || k === 'numbers' || k === 'coloring') { const s = title(p), num = (s.match(/\d+/) || [])[0], l = (s.match(/(?:אות|צביעה:?)\s+([א-ת])(?![א-ת])/) || [])[1]; const c = num || l || ''; if (!c) bad.push('בלי אות: ' + s + ' ' + p); n = (k === 'coloring' ? 'צבעו את ' : 'כתבו את ') + (num ? (num.length > 1 ? 'המספר ' : 'הספרה ') : 'האות ') + c; t = k + ':' + c }
   else if (k === 'story') { const sid = (q.get('s') || '').toLowerCase(); const m = fs.readFileSync(path.join(WG, 'story/data.js'), 'utf8').match(new RegExp('\\b' + sid + ": \\{\\s*title: '([^']+)'")); n = m ? m[1] : (bad.push('סיפור לא ידוע ' + u), 'סיפור') }
   else if (k === 'abgd') n = 'האותיות א ב ג ד'; else if (k === 'mult') n = 'כפולות של ' + q.get('n'); else if (k === 'drive') n = topic.num ? 'הובילו את המספר' : 'הובילו את האות';
+  if (k === 'spell') { t = 'spell-' + (q.get('m') || 'wood'); n = { wood: 'פאזל עץ: כתבו מילים', keys: 'הקלידו את המילה', read: 'קראו את המילה' }[q.get('m') || 'wood'] }
   if (k === 'match' && topic.num) n = 'התאמת מספרים';
   if (!n) { bad.push('בלי שם ' + u); n = 'משחק' }
   return { id: crypto.createHash('md5').update(p + '?' + [...q].filter(([a]) => a !== 'v').sort().map(x => x.join('=')).join('&')).digest('hex').slice(0, 8), n, t, u: p + (U.search || '') };
