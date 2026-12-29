@@ -76,6 +76,8 @@ main{max-width:760px;margin:0 auto}
 .tile.sent{border-color:var(--sky-deep)}
 .tile .nik{font-size:19px;line-height:1.4;margin:0;flex:1;display:flex;align-items:center;justify-content:center;max-height:7.2em;overflow:hidden;letter-spacing:0}
 .tile.wide .nik{font-size:17px}
+/* 29.12.26: סיפור שלם לא נחתך בכרטיס */
+.tile.long{grid-column:1/-1}.tile.long .nik{max-height:none;overflow:visible;display:block;font-size:20px;line-height:1.65;text-align:right;max-width:680px;padding:6px 8px}
 .tile .pimg{height:64px;margin:0 auto}
 .tile .st{min-height:26px;margin:0;font-size:12px;line-height:1.25;display:flex;align-items:center;justify-content:center}
 .tile .trow{display:flex;flex-direction:column;gap:5px;width:100%}
@@ -228,7 +230,7 @@ const PLAY = '<svg viewBox="0 0 24 24" width="13" height="13"><path d="M7 5l12 7
 function tile(it) {
   const st = status(it), gs = (it.games || []).filter(n => G[n]), long = (it.nik || '').length > 34;
   const txt = st === 'done' ? 'בקול שלך במשחקים' : st === 'sent' ? 'נשמר, ייכנס בעוד כמה דקות' : '';
-  return '<section class="item tile ' + st + (long ? ' wide' : '') + '" id="' + it.id + '">' +
+  return '<section class="item tile ' + st + (long ? ' wide' : '') + ((it.nik || '').length > 110 ? ' long' : '') + '" id="' + it.id + '">' +
     (Q.trim() ? '<div class="srcl">' + esc(secName(it)) + '</div>' : '') +
     (it.img ? '<img class="pimg" loading="lazy" src="../play/assets/' + it.img + '" alt="">' : '') +
     '<div class="nik">' + esc(it.nik) + '</div>' +
@@ -334,6 +336,10 @@ async function heardVoice(blob, text) {
 }
 function setSt(id, msg, cls) { const e = document.querySelector('#' + id + ' .st'); if (e) { e.className = 'st ' + (cls || ''); e.textContent = msg; } }
 const auto = {};
+/* 29.12.26: סיפור שלם (מעל 20 מילים) מקבל זמן לפי אורכו, ואיכות שמתאימה לגודל המותר לשמירה (480,000 תווים) */
+const maxSec = id => { const w = wordsOf(D.items.find(i => i.id === id) || {}); return w > 20 ? Math.min(75, Math.round(15 + 0.8 * w)) : 30; };
+const LMIME = (typeof MediaRecorder !== 'undefined' && ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus'].find(m => MediaRecorder.isTypeSupported(m))) || MIME; /* AAC במחשב לא יורד מתחת ל-96k, אז סיפור ארוך ב-opus */
+const bitsOf = id => maxSec(id) > 30 ? Math.min(128000, Math.floor(2590000 / maxSec(id))) : 128000;
 async function startRec(id) {
   if (rec) { stopRec(); if (recItem === id) return; }
   if (auto[id]) { clearInterval(auto[id]); delete auto[id]; }
@@ -342,12 +348,13 @@ async function startRec(id) {
   try { await openMic(); }
   catch (e) { stream = null; setSt(id, micMsg(e), 'err'); return; }
   chunks = []; recItem = id;
-  rec = new MediaRecorder(stream, MIME ? { mimeType: MIME, audioBitsPerSecond: 128000 } : undefined);
+  const mt = maxSec(id) > 30 ? LMIME : MIME;
+  rec = new MediaRecorder(stream, mt ? { mimeType: mt, audioBitsPerSecond: bitsOf(id) } : undefined);
   rec.ondataavailable = e => e.data.size && chunks.push(e.data);
   rec.onstop = () => { const b = new Blob(chunks, { type: rec.mimeType || MIME || 'audio/mp4' }); takes[id] = b; const s = document.getElementById(id); const pb = s && s.querySelector('[data-a=play]'); if (pb) pb.disabled = false; if (CONT.on && CONT.id === id) { rec = null; contStopped(id); return; } let left = 3; const msg = n => 'נשמר בעוד ' + n + '... או "מחדש"'; setSt(id, msg(left)); auto[id] = setInterval(() => { left--; if (left > 0) setSt(id, msg(left)); else { clearInterval(auto[id]); delete auto[id]; save(id); } }, 1000); rec = null; };
   rec.start(); t0 = Date.now();
   const s = document.getElementById(id), b = s.querySelector('[data-a=rec]'); b.classList.add('live'); b.lastChild.textContent = 'עצירה';
-  clearInterval(tmr); tmr = setInterval(() => { const sec = Math.floor((Date.now() - t0) / 1000); setSt(id, 'מקליטה... ' + sec + ' שניות'); if (sec >= 30) stopRec(); }, 250);
+  clearInterval(tmr); tmr = setInterval(() => { const sec = Math.floor((Date.now() - t0) / 1000); setSt(id, 'מקליטה... ' + sec + ' שניות'); if (sec >= maxSec(id)) stopRec(); }, 250);
 }
 function stopRec() { clearInterval(tmr); if (!rec) return; const s = document.getElementById(recItem); if (s) { const b = s.querySelector('[data-a=rec]'); b.classList.remove('live'); b.lastChild.textContent = 'מחדש'; } try { rec.stop() } catch (e) {} }
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
@@ -374,6 +381,7 @@ async function save(id) {
 }
 /* ===== הקלטה רציפה (חן, 18.11.26): לחיצה אחת בראש הקבוצה, והמילים נקראות אחת אחרי השנייה. עצירה אוטומטית כשהיא מסיימת לדבר (הנחיה ארוכה מקבלת יותר זמן), שמירה אוטומטית ומעבר למילה הבאה ===== */
 var CONT = { on: false };
+const cbTxt = it => { const t = it.nik0 || it.nik; return t.length > 110 ? 'הסיפור שבכרטיס המסומן' : t; };
 const wordsOf = it => String(it.nik0 || it.nik || it.text || '').replace(/[֑-ׇ.…?!,]/g, ' ').split(/\s+/).filter(Boolean).length || 1;
 function cbShow(msg, p) { const b = document.getElementById('contbar'); if (!b) return; b.classList.add('on'); document.getElementById('cbT').textContent = msg; if (p != null) document.getElementById('cbP').style.width = Math.max(0, Math.min(100, p)) + '%'; }
 function cbCur(id) { document.querySelectorAll('.tile.cur').forEach(e => e.classList.remove('cur')); const t = id && document.getElementById(id); if (t) { const d = t.closest('details'); if (d) d.open = true; t.classList.add('cur'); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
@@ -392,14 +400,14 @@ async function contBegin() {
   if (!CONT.on) return; const gen = ++CONT.gen; const id = CONT.ids[CONT.i];
   if (id == null) return contEnd('done');
   const it = D.items.find(i => i.id === id); CONT.id = id; CONT.heard = false; cbCur(id);
-  cbShow('מוכנה? ' + (CONT.i + 1) + ' מתוך ' + CONT.ids.length + ': ' + (it.nik0 || it.nik), 0);
+  cbShow('מוכנה? ' + (CONT.i + 1) + ' מתוך ' + CONT.ids.length + ': ' + cbTxt(it), 0);
   await new Promise(r => setTimeout(r, 900)); if (!CONT.on || CONT.gen !== gen) return;
   await startRec(id); if (!CONT.on || CONT.gen !== gen || !rec) return;
-  const w = wordsOf(it), tail = w > 5 ? 1600 : 1100, hard = Math.min(25000, 3500 + 1000 * w), noSp = Math.min(hard, 3000 + 600 * w);
+  const w = wordsOf(it), tail = w > 20 ? 3500 : w > 5 ? 1600 : 1100, hard = w > 20 ? maxSec(id) * 1000 : Math.min(25000, 3500 + 1000 * w), noSp = Math.min(hard, 3000 + 600 * w);
   let an = null, src = null, buf = null;
   try { src = actx.createMediaStreamSource(stream); an = actx.createAnalyser(); an.fftSize = 1024; src.connect(an); buf = new Float32Array(an.fftSize); } catch (e) {}
   const t0 = Date.now(), mins = []; let base = null, speechAt = 0, last = 0;
-  cbShow('מקליטה (' + (CONT.i + 1) + ' מתוך ' + CONT.ids.length + '): ' + (it.nik0 || it.nik), 0);
+  cbShow('מקליטה (' + (CONT.i + 1) + ' מתוך ' + CONT.ids.length + '): ' + cbTxt(it), 0);
   clearInterval(CONT.timer);
   CONT.timer = setInterval(() => {
     if (!CONT.on || CONT.gen !== gen || !rec) { clearInterval(CONT.timer); try { src && src.disconnect(); } catch (e) {} return; }
