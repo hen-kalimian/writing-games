@@ -44,7 +44,7 @@
     HTMLMediaElement.prototype.play = function () {
       var r = P.apply(this, arguments), a = this;
       try {
-        if (!(a instanceof HTMLVideoElement) && !a.loop && !a.muted && a.volume > 0 && !/^data:/.test(a.currentSrc || a.src || '') && isInstr()) {
+        if (!(a instanceof HTMLVideoElement) && !a.loop && !a.muted && a.volume > 0 && !/^data:/.test(a.src || a.currentSrc || '') && isInstr()) {
           var o = { k: 'a', a: a, t: now() }; track(o);
           if (r && r.catch) r.catch(function () { o.t = 0; upd() });
         }
@@ -72,6 +72,8 @@
   function down(e) {
     if (!e.isTrusted) return;
     if (locked() && !allowed(e.target)) { blockedSeq = now(); e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); return }
+    /* __NEWTOUCH (30.12.26): נגיעה חדשה אחרי שההנחיה נגמרה. בלי זה השחרור שלה נבלע בגלל נגיעה קודמת שנחסמה, והפריט נשאר תקוע באוויר */
+    if (e.type === 'pointerdown') blockedSeq = 0;
     if (e.type === 'pointerdown' || (e.type === 'touchstart' && !window.PointerEvent)) { var t = now(); if (!firstTap) firstTap = t; lastTap = t; pressing = true }
   }
   function after(e) {

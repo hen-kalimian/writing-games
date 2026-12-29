@@ -6,7 +6,8 @@
 <title>כתיב פונטי</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* כתיב פונטי (חן, 29.12.26). שלושה משחקים בקובץ אחד:
+/* כתיב פונטי (חן, 29.12.26). ארבעה משחקים בקובץ אחד:
+   ?m=copy  רמה 1, העתקה: המילה כתובה, מניחים אות מתחת לאות לפי הסדר, ובכל התאמה נשמע הצליל שלה (מַ חְ שֵׁ ב) ובסוף המילה
    ?m=wood  פאזל עץ: בוחרים 5 מילים מתוך 10, ומסדרים אותיות עץ זהות בגודלן. אין חורים בצורת האות ואין רמז לכמה אותיות יש. רק בסוף המילה מגלים אם זה נכון
    ?m=keys  מקלדת עם 10 אותיות: שומעים מילה ומקלידים אותה
    ?m=read  קריאת מילים: כל מילה מתחילה באות ובצליל אחרים, שומעים מילה ומוצאים אותה
@@ -21,6 +22,8 @@ button{font-family:inherit}
 .ic{width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 0 0 3px var(--pink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;padding:0}
 .ic svg{width:21px;height:21px}
 .dots{display:flex;gap:4px;flex:none;flex-wrap:wrap;width:80px}.dots.d6{width:44px}.wide .dots{width:auto}.dots i{width:12px;height:12px;border-radius:50%;background:#F6D3DC;display:block}.dots i.on{background:var(--ok)}
+/* בתוך השיעור בנייד המסגרת צרה (כ-280): ההנחיה מקבלת שורה משלה */
+@media(max-width:345px){.hud{flex-wrap:wrap;gap:4px 6px}.dots{order:1;margin-inline-end:auto}.ic{width:34px;height:34px}.ic svg{width:18px;height:18px}#mute{order:2}#fs{order:3}.goal{order:4;flex:1 0 100%;font-size:15.5px;gap:6px}.wrap{gap:6px;padding:6px}.typed{height:60px;font-size:42px;min-width:170px}.kb{gap:10px 6px;padding:10px 8px 14px}.k{height:54px;font-size:30px}}
 #stage{position:relative;flex:1;min-height:0;width:100%;max-width:900px;touch-action:none}
 .hide{display:none!important}
 /* ---- עץ ---- */
@@ -48,6 +51,11 @@ button{font-family:inherit}
 .shake{animation:shk .5s}
 @keyframes shk{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
 .tile.wig{animation:wg 1s ease-in-out 3}@keyframes wg{30%{transform:translateY(-14px)}}
+/* ---- העתקה ---- */
+.mod{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 3px var(--pink2),0 3px 6px rgba(120,70,30,.15);font-weight:800;color:var(--deep);transition:box-shadow .2s,background .2s}
+.mod.now{box-shadow:inset 0 0 0 4px var(--fuchsia),0 4px 8px rgba(239,64,110,.25)}.mod.ok{background:#EAF8F1;box-shadow:inset 0 0 0 3px #8FD3B6;color:#23795A}.mod.hop{animation:hop .6s ease}
+.tile.good.in{box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 3px 0 #7CC3A4,0 4px 5px rgba(80,45,18,.4)}
+.rail.now{box-shadow:inset 0 7px 9px rgba(80,45,18,.5),0 0 0 3px var(--fuchsia)}
 /* ---- מקלדת ---- */
 .comp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:0}
 .scr{flex:1;min-height:0;width:min(100%,560px);background:#fff;border:10px solid var(--pink2);border-radius:26px 26px 8px 8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px var(--pink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px}
@@ -97,15 +105,17 @@ button{font-family:inherit}
 <script src="../hen-voice.js"></script>
 <script>
 (function(){
-var Q=new URLSearchParams(location.search), M=/^(wood|keys|read)$/.test(Q.get('m'))?Q.get('m'):'wood', $=function(i){return document.getElementById(i)}, stage=$('stage');
+var Q=new URLSearchParams(location.search), M=/^(copy|wood|keys|read)$/.test(Q.get('m'))?Q.get('m'):'wood', $=function(i){return document.getElementById(i)}, stage=$('stage');
 /* מילה, ניקוד להשמעה, ציור */
 var W={ 'גזר':['גֶּזֶר','carrot'],'גמל':['גָּמָל','camel'],'דג':['דָּג','fish'],'שמש':['שֶׁמֶשׁ','sun'],'נחש':['נָחָשׁ','snake'],'פרח':['פֶּרַח','flower'],'דלת':['דֶּלֶת','door'],'ברז':['בֶּרֶז','faucet'],'קשת':['קֶשֶׁת','rainbow'],'מזלג':['מַזְלֵג','fork'],
- 'פרפר':['פַּרְפַּר','butterfly'],'גלגל':['גַּלְגַּל','wheel'],'סל':['סַל','basket'],'נר':['נֵר','candle'],'בצל':['בָּצָל','onion'],'גשר':['גֶּשֶׁר','bridge'],'סלט':['סָלָט','salad'],'שלט':['שַׁלָּט','remote'],'קרח':['קֶרַח','ice'],'קלמר':['קַלְמָר','pencilcase'],'ענן':['עָנָן','cloud'] };
-var SETS={ wood:['גזר','גמל','דג','שמש','נחש','פרח','דלת','ברז','קשת','מזלג'], keys:['פרפר','גלגל','סל','נר','בצל','גשר','סלט','שלט','קרח','קלמר'], read:['בצל','גזר','דלת','סלט','מזלג','נחש','ענן','פרפר','קשת','שמש'] };
-var INS={ pick:['בַּחֲרוּ 5 מִלִּים שֶׁתִּרְצוּ לִכְתֹּב','בַּחֲרוּ חָמֵשׁ מִלִּים שֶׁתִּרְצוּ לִכְתֹּב'], wood:['סַדְּרוּ אֶת הָאוֹתִיּוֹת וְכִתְבוּ אֶת הַמִּלָּה'], keys:['הַקְלִידוּ אֶת הַמִּלָּה שֶׁשּׁוֹמְעִים'], read:['הַקְשִׁיבוּ וּמִצְאוּ אֶת הַמִּלָּה'] };
+ 'פרפר':['פַּרְפַּר','butterfly'],'גלגל':['גַּלְגַּל','wheel'],'סל':['סַל','basket'],'נר':['נֵר','candle'],'בצל':['בָּצָל','onion'],'גשר':['גֶּשֶׁר','bridge'],'סלט':['סָלָט','salad'],'שלט':['שַׁלָּט','remote'],'קרח':['קֶרַח','ice'],'קלמר':['קַלְמָר','pencilcase'],'ענן':['עָנָן','cloud'],'מחשב':['מַחְשֵׁב','computer'] };
+/* הצליל של כל אות במילה, מההקלטות של חן */
+var SND={ 'דג':'דָ גְ','סל':'סַ לְ','נר':'נֵ רְ','גזר':'גֶּ זֶ רְ','שמש':'שֶׁ מֶ שְׁ','נחש':'נָ חָ שְׁ','דלת':'דֶּ לֶ תְ','בצל':'בָּ צָ לְ','גמל':'גָּ מָ לְ','סלט':'סָ לָ טְ','קשת':'קֶ שֶׁ תְ','מחשב':'מַ חְ שֵׁ בְ','מזלג':'מַ זְ לֵ גְ','קלמר':'קַ לְ מָ רְ' };
+var SETS={ copy:Object.keys(SND), wood:['גזר','גמל','דג','שמש','נחש','פרח','דלת','ברז','קשת','מזלג'], keys:['פרפר','גלגל','סל','נר','בצל','גשר','סלט','שלט','קרח','קלמר'], read:['בצל','גזר','דלת','סלט','מזלג','נחש','ענן','פרפר','קשת','שמש'] };
+var INS={ copy:['סַדְּרוּ אֶת הָאוֹתִיּוֹת לְפִי הַסֵּדֶר'], pick:['בַּחֲרוּ 5 מִלִּים שֶׁתִּרְצוּ לִכְתֹּב','בַּחֲרוּ חָמֵשׁ מִלִּים שֶׁתִּרְצוּ לִכְתֹּב'], wood:['סַדְּרוּ אֶת הָאוֹתִיּוֹת וְכִתְבוּ אֶת הַמִּלָּה'], keys:['הַקְלִידוּ אֶת הַמִּלָּה שֶׁשּׁוֹמְעִים'], read:['הַקְשִׁיבוּ וּמִצְאוּ אֶת הַמִּלָּה'] };
 var ASK='רוֹצִים לְהַתְחִיל מֵחָדָשׁ?';
-var GOAL=M==='wood'?5:M==='keys'?6:10, doneW={}, n=0, cur='', busy=false, muted=false, AC=null, insKey=M==='wood'?'pick':M, insWord=false, aud=window.aud=new Audio(), sayId=0, firstBoard=true;
-document.title={wood:'פאזל עץ: כותבים מילים',keys:'מקלדת: מקלידים מילים',read:'קוראים מילים'}[M];
+var GOAL=M==='wood'?5:M==='read'?10:6, doneW={}, n=0, cur='', busy=false, muted=false, AC=null, insKey=M==='wood'?'pick':M, insWord=false, aud=window.aud=new Audio(), sayId=0, firstBoard=true;
+document.title={copy:'מעתיקים מילים אות אחר אות',wood:'פאזל עץ: כותבים מילים',keys:'מקלדת: מקלידים מילים',read:'קוראים מילים'}[M];
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function key(t){return HenVoice.key(t)}
 /* ---- קול: קודם ההקלטה של חן, ורק אם אין קול ממוחשב ---- */
@@ -148,7 +158,7 @@ function css(e,x,y,w,h){ e.style.left=x+'px'; e.style.top=y+'px'; e.style.width=
 function place(gap){ tiles.forEach(function(t){ if(t.el.classList.contains('drag')) return; var i=order.indexOf(t); if(i<0){ t.el.classList.remove('in'); css(t.el,t.hx,t.hy,T.w,T.h); return } if(gap!=null&&i>=gap) i++; t.el.classList.add('in'); css(t.el,rail._x+rail._w-10-(i+1)*T.w-i*4,rail._y+6,T.w,T.h) }) }
 function idxAt(cx){ var i=0; order.forEach(function(t,k){ var c=rail._x+rail._w-10-(k+.5)*T.w-k*4; if(cx<c) i=k+1 }); return i }
 function drag(t){ var e=t.el, ox,oy,sx,sy,mv=false,on=false;
-  e.addEventListener('pointerdown',function(ev){ if(busy) return; ev.preventDefault(); ac(); on=true; mv=false; idle=0; tiles.forEach(function(x){x.el.classList.remove('wig')}); try{e.setPointerCapture(ev.pointerId)}catch(x){} var r=e.getBoundingClientRect(); ox=ev.clientX-r.left; oy=ev.clientY-r.top; sx=ev.clientX; sy=ev.clientY; sayLetter(t.c) });
+  e.addEventListener('pointerdown',function(ev){ if(busy) return; ev.preventDefault(); ac(); on=true; mv=e.classList.contains('drag'); idle=0; tiles.forEach(function(x){x.el.classList.remove('wig')}); try{e.setPointerCapture(ev.pointerId)}catch(x){} var r=e.getBoundingClientRect(); ox=ev.clientX-r.left; oy=ev.clientY-r.top; sx=ev.clientX; sy=ev.clientY; sayLetter(t.c) });
   e.addEventListener('pointermove',function(ev){ if(!on) return; if(!mv){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<7) return; mv=true; e.classList.add('drag'); var k=order.indexOf(t); if(k>=0){ order.splice(k,1) } } var r=sr(), x=ev.clientX-r.left-ox, y=ev.clientY-r.top-oy; e.style.left=x+'px'; e.style.top=y+'px'; place(over(y)?idxAt(x+T.w/2):null) });
   function over(y){ return y+T.h/2<rail._y+T.h+34 }
   function up(ev){ if(!on) return; on=false; if(!mv) return; e.classList.remove('drag'); var x=parseFloat(e.style.left), y=parseFloat(e.style.top); if(ev.type!=='pointercancel'&&over(y)&&order.length<cur.length){ order.splice(idxAt(x+T.w/2),0,t); knock() } place(); if(order.length===cur.length) check() }
@@ -161,6 +171,28 @@ function check(){ busy=true; var ok=order.map(function(t){return t.c}).join('')=
 function after(cb){ var t0=Date.now(); (function w(){ if(!muted&&!aud.paused&&!aud.ended&&Date.now()-t0<1500) return setTimeout(w,60); setTimeout(cb,180) })() }
 /* ================= מקלדת ================= */
 var kq=[], typed='';
+/* ================= רמה 1: העתקה, אות מתחת לאות ================= */
+var slots=[], mods=[];
+function copyStart(){ var by=function(k){ return shuf(SETS.copy.filter(function(w){return w.length===k})) }; kq=by(2).slice(0,1).concat(by(3).slice(0,3),by(4).filter(function(w){return w!=='מחשב'}).slice(0,1),'מחשב'); setIns('copy',true); copyNext(true) }
+function copyNext(first){ cur=kq[n]; order=[]; busy=false; idle=0; dots(); stage.innerHTML=''; board=el('board woodc'); pic=el('pic','','img'); pic.src=img(cur); pic.alt=''; stage.appendChild(board); stage.appendChild(pic); var L=cur.split('');
+  mods=L.map(function(c){ var e=el('mod'); e.textContent=c; stage.appendChild(e); return e }); slots=L.map(function(){ var e=el('rail'); stage.appendChild(e); return e });
+  var ix=L.map(function(c,i){return i}), sh=shuf(ix), g=0; while(g++<20&&sh.map(function(i){return L[i]}).join('')===cur) sh=shuf(ix);
+  tiles=sh.map(function(i,k){ var e=el('tile woodc'); e.textContent=L[i]; stage.appendChild(e); var t={c:L[i],el:e,home:k}; dragC(t); return t }); layoutC(); mark(); if(!first) sayWord() }
+function layoutC(){ if(!tiles.length) return; var r=sr(), H=r.height, WD=r.width, wd=wide(), N=tiles.length, g=wd?14:8; T.w=Math.min(wd?104:84,(WD-44-g*3)/4,H*.16); T.h=T.w*1.08; T.g=g;
+  var bh=H-T.h-26; board.style.height=bh+'px'; var tw=N*T.w+(N-1)*g, x0=(WD+tw)/2, sy=bh-T.h-24, my=sy-T.h*.86-10;
+  slots.forEach(function(e,i){ css(e,x0-(i+1)*T.w-i*g-3,sy-3,T.w+6,T.h+6) }); mods.forEach(function(e,i){ css(e,x0-(i+1)*T.w-i*g,my,T.w,T.h*.86); e.style.fontSize=Math.round(T.h*.62)+'px' });
+  T.x0=x0; T.sy=sy; var sp=my-28, ph=Math.min(sp,400), pw=Math.min(WD*.7,ph*1.25); css(pic,(WD-pw)/2,17+(sp-ph)/2,pw,ph);
+  tiles.forEach(function(t){ t.hx=x0-(t.home+1)*T.w-t.home*g; t.hy=bh+16; t.el.style.fontSize=Math.round(T.h*.66)+'px'; putC(t) }) }
+function putC(t){ var i=order.indexOf(t); if(i<0) css(t.el,t.hx,t.hy,T.w,T.h); else css(t.el,T.x0-(i+1)*T.w-i*T.g,T.sy,T.w,T.h) }
+function mark(){ mods.forEach(function(e,i){ e.classList.toggle('now',i===order.length); e.classList.toggle('ok',i<order.length) }); slots.forEach(function(e,i){ e.classList.toggle('now',i===order.length) }) }
+function dragC(t){ var e=t.el, ox,oy,sx,sy,on=false,mv=false;
+  e.addEventListener('pointerdown',function(ev){ if(busy||order.indexOf(t)>=0) return; ev.preventDefault(); ac(); on=true; mv=e.classList.contains('drag'); idle=0; e.classList.remove('wig'); try{e.setPointerCapture(ev.pointerId)}catch(x){} var r=e.getBoundingClientRect(); ox=ev.clientX-r.left; oy=ev.clientY-r.top; sx=ev.clientX; sy=ev.clientY });
+  e.addEventListener('pointermove',function(ev){ if(!on) return; if(!mv){ if(Math.hypot(ev.clientX-sx,ev.clientY-sy)<7) return; mv=true; e.classList.add('drag') } var r=sr(); e.style.left=(ev.clientX-r.left-ox)+'px'; e.style.top=(ev.clientY-r.top-oy)+'px' });
+  function up(ev){ if(!on) return; on=false; if(!mv) return; e.classList.remove('drag'); var up=parseFloat(e.style.top)+T.h/2<T.sy+T.h+16, k=order.length;
+    if(ev.type!=='pointercancel'&&up&&t.c===cur[k]){ order.push(t); putC(t); e.classList.add('in','good'); knock(); mark(); var last=order.length===cur.length; if(last) busy=true; mods[k].classList.add('hop'); say(SND[cur].split(' ')[k],last?copyDone:null) }
+    else { putC(t); if(up&&ev.type!=='pointercancel'){ soft(); e.classList.add('shake'); setTimeout(function(){e.classList.remove('shake')},520) } } }
+  e.addEventListener('pointerup',up); e.addEventListener('pointercancel',up) }
+function copyDone(){ setTimeout(function(){ pic.classList.add('hop'); burst(40); sayWord(function(){ chime(); setTimeout(function(){ n++; dots(); if(n>=GOAL) finish(); else copyNext() },900) }) },250) }
 function keysStart(){ kq=shuf(SETS.keys).slice(0,GOAL); setIns('keys',true); keysNext(true) }
 function keysNext(first){ cur=kq[n]; typed=''; busy=false; dots(); wide(); stage.innerHTML=''; var L=cur.split('').filter(function(c,i,a){return a.indexOf(c)===i}), ks=shuf(L.concat(extra(cur,10-L.length)));
   var c=el('comp','<div class="scr"><img src="'+img(cur)+'" alt=""><div class="typed" id="typed"></div></div>'), kb=el('kb');
@@ -179,18 +211,18 @@ function tapWord(w,b){ if(busy||doneW[w]||stage.querySelector('.rveil:not(.up)')
 /* ================= סיום ================= */
 function finish(){ busy=true; setTimeout(function(){ $('ov').classList.remove('hide'); fanfare(); burst(110); setTimeout(function(){burst(90)},700); setTimeout(function(){burst(90)},1500); setTimeout(function(){ say(ASK) },1500); try{ window.WGEnd&&(WGEnd.replay=restart,WGEnd()) }catch(e){} },250) }
 function restart(){ $('ov').classList.add('hide'); doneW={}; n=0; firstBoard=false; busy=false; begin(); ins() }
-function begin(){ if(M==='wood') pickScreen(); else if(M==='keys') keysStart(); else readStart() }
+function begin(){ if(M==='copy') copyStart(); else if(M==='wood') pickScreen(); else if(M==='keys') keysStart(); else readStart() }
 $('again').onclick=restart;
 /* קונפטי */
 var cf=$('cf'), cx=cf.getContext('2d'), P=[], running=false;
 function burst(k){ cf.width=innerWidth; cf.height=innerHeight; var C=['#F8B9B6','#8FD3B6','#B7CDE0','#F6DC8A','#EF8CA5']; for(var i=0;i<k;i++) P.push({x:cf.width/2+(Math.random()-.5)*cf.width*.5,y:cf.height*.32,vx:(Math.random()-.5)*11,vy:-Math.random()*9-2,r:5+Math.random()*6,c:C[i%5],a:1}); if(!running){ running=true; run() } }
 function run(){ cx.clearRect(0,0,cf.width,cf.height); P.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.vy+=.33; p.a-=.011; cx.globalAlpha=Math.max(0,p.a); cx.fillStyle=p.c; cx.fillRect(p.x,p.y,p.r,p.r*1.4) }); P=P.filter(function(p){return p.a>0}); if(P.length) requestAnimationFrame(run); else { cx.clearRect(0,0,cf.width,cf.height); running=false } }
 /* רמז עדין: אם לא גוררים, אות אחת קופצת לכיוון הלוח */
-setInterval(function(){ if(M!=='wood'||!tiles.length||busy||order.length) return; if(++idle===9){ var t=tiles[Math.floor(Math.random()*tiles.length)]; t.el.classList.add('wig'); idle=0; setTimeout(function(){t.el.classList.remove('wig')},3100) } },1000);
+setInterval(function(){ if(!/wood|copy/.test(M)||!tiles.length||busy||(M==='wood'&&order.length)) return; if(++idle===9){ var t=M==='copy'?tiles.filter(function(x){return x.c===cur[order.length]&&order.indexOf(x)<0})[0]:tiles[Math.floor(Math.random()*tiles.length)]; if(!t) return; t.el.classList.add('wig'); idle=0; setTimeout(function(){t.el.classList.remove('wig')},3100) } },1000);
 $('spk').onclick=function(){ ac(); if(insWord&&n+(typed.length||order.length)>0) sayWord(); else ins() };
 $('mute').onclick=function(){ muted=!muted; $('muteX').style.display=muted?'':'none'; if(muted) try{aud.pause()}catch(e){} };
 $('fs').onclick=function(){ var d=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d) };
-addEventListener('resize',function(){ wide(); layout() });
+addEventListener('resize',function(){ wide(); if(M==='copy') layoutC(); else layout() });
 document.addEventListener('touchmove',function(e){ if(e.cancelable) e.preventDefault() },{passive:false}); document.addEventListener('contextmenu',function(e){e.preventDefault()});
 /* טוענים מראש את כל הציורים, כדי שלא יופיעו באיחור */
 SETS[M].map(img).concat('art/trophy.webp').forEach(function(u){ var i=new Image(); i.src=u });
