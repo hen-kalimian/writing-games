@@ -79,6 +79,11 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
 .cb svg.f{fill:currentColor;stroke-width:0}
 .cb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .hide{display:none!important}
+/* מסע עם עומק: השביל מצויר על קנבס, והוא גם ציר הזמן */
+#road{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:0;touch-action:none;cursor:pointer}
+#stage.far #road{display:block}#stage.far #bar{display:none}#stage.far::before{background:rgba(255,255,255,.22)}
+#stage.far #goal{z-index:2}#stage.far #hero{z-index:1;transform-origin:50% 100%}#stage.far #hero.near{z-index:3}
+#stage.far #hero img{filter:drop-shadow(0 0 3px rgba(150,50,110,.55)) drop-shadow(0 4px 6px rgba(120,60,90,.3))}
 /* סיום */
 #fin{position:absolute;left:50%;top:clamp(70px,11vh,110px);transform:translateX(-50%);width:min(520px,92%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:3px solid var(--pink2);border-radius:32px;z-index:5;text-align:center;padding:12px 14px 16px}
 #fin.on{display:flex}
@@ -137,6 +142,7 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
 <!-- 3: המסע -->
 <section class="scr" id="s3" style="padding:0;gap:0;justify-content:flex-start;align-items:stretch">
   <div id="stage">
+    <canvas id="road" role="slider" aria-label="השביל, אפשר לגרור עליו את הדמות"></canvas>
     <div id="goal"><img id="goalimg" alt=""></div>
     <div id="hero"><img id="heroimg" alt=""></div>
     <div id="hud"><div id="clock">0:00</div></div>
@@ -171,13 +177,13 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
 <script>
 (function(){
 var CH=[
- {id:'snail',name:'החילזון והחסה',sub:'זוחל לאט עד החסה',hero:'art/snail.png',goal:'art/lettuce.png',prize:'art/prize_snail.png',bg:'art/bg_garden.jpg',color:'#cfeaf7',
-  hh:.26,lift:0,gh:.3,endAt:1,off:.35,anim:'crawl',goalTxt:'החילזון הגיע לחסה וקיבל מדליה',verb:'זוחל'},
- {id:'unicorn',name:'החד קרן והקשת',sub:'מעופף לאט עד הקשת',hero:'art/unicorn.png',goal:'art/rainbow.png',prize:'art/prize_unicorn.png',bg:'art/bg_sky.jpg',color:'#dff0fb',
-  hh:.3,lift:.05,gh:.38,gx:-.12,endAt:.5,off:0,anim:'fly',goalTxt:'החד קרן הגיע אל הקשת ומצא אוצר',verb:'מעופף'},
- {id:'guy',name:'גיא הולך לבית הספר',sub:'מהאותיות הסודיות',hero:'art/guy_walk.png',goal:'art/school.png',prize:'art/prize_guy.png',bg:'art/bg_street.jpg',color:'#d6ecf8',
+ {id:'snail',name:'החילזון והחסה',sub:'זוחל לאט עד החסה',hero:'art/snail.png',goal:'art/lettuce.png',prize:'art/prize_snail.png',bg:'art/bg_garden.jpg',far:'art/far_garden.jpg',hz:.5,color:'#cfeaf7',
+  hh:.3,v0:.3,lift:0,gh:.3,endAt:1,off:.35,anim:'crawl',goalTxt:'החילזון הגיע לחסה וקיבל מדליה',verb:'זוחל'},
+ {id:'unicorn',name:'החד קרן והקשת',sub:'מעופף לאט עד הקשת',hero:'art/unicorn.png',goal:'art/rainbow.png',prize:'art/prize_unicorn.png',bg:'art/bg_sky.jpg',far:'art/far_sky.jpg',hz:.5,color:'#dff0fb',
+  hh:.32,v0:.3,lift:.05,gh:.38,gx:-.12,endAt:.5,off:0,anim:'fly',goalTxt:'החד קרן הגיע אל הקשת ומצא אוצר',verb:'מעופף'},
+ {id:'guy',name:'גיא הולך לבית הספר',sub:'מהאותיות הסודיות',hero:'art/guy_walk.png',goal:'art/school.png',prize:'art/prize_guy.png',bg:'art/bg_street.jpg',far:'art/far_street.jpg',hz:.5,color:'#d6ecf8',
   hh:.44,lift:0,gh:.5,gx:-.185,endAt:.56,off:0,anim:'walk',goalTxt:'גיא הגיע לבית הספר וקיבל כוכב',verb:'הולך'},
- {id:'soccer',name:'הכדורגלן והגביע',sub:'רץ עם הכדור עד הגביע',hero:'art/soccer.png',goal:'art/soccer_goal.png',prize:'art/trophy.png',bg:'art/bg_pitch.jpg',color:'#c9e7f6',
+ {id:'soccer',name:'הכדורגלן והגביע',sub:'רץ עם הכדור עד הגביע',hero:'art/soccer.png',goal:'art/soccer_goal.png',prize:'art/trophy.png',bg:'art/bg_pitch.jpg',far:'art/far_pitch.jpg',hz:.5,color:'#c9e7f6',
   hh:.42,lift:0,gh:.32,gx:-.08,endAt:.8,off:.3,anim:'run',word:'גול!',goalTxt:'הכדורגלן הבקיע גול וזכה בגביע',verb:'רץ'}
 ];
 var TM=[1,2,5,10];
@@ -209,13 +215,71 @@ function layout(){
   var gw=c.gh*u*ratio,hw=c.hh*u*hr;
   var ground=Hh-bar.offsetTop-2;
   var gl=c.gx?c.gx*gw:W*.03;$('goal').style.left=gl+'px'; /* gx: היעד יוצא מעט משמאל, כדי שהדרך תהיה ארוכה יותר (חן, 30.12.26) */
+  if(FAR){$('hero').style.bottom='auto';$('hero').style.top='0';layoutFar();return}
   $('goal').style.bottom=ground+'px';$('hero').style.bottom=(ground+(c.lift||0)*u)+'px';
   var R=bar.offsetLeft+bar.offsetWidth;
   L.R=R;L.kS=R-14;
   L.kE=Math.min(gl+gw*c.endAt+hw*c.off,L.kS-W*.22);
   bar.style.left=Math.max(6,L.kE-20)+'px';
 }
-function stageBg(){var c=st.c,s=$('stage');s.style.backgroundColor=c.color;s.style.backgroundImage='url('+c.bg+')'}
+function stageBg(){var c=st.c,s=$('stage');s.classList.toggle('far',FAR);s.style.backgroundColor=c.color;s.style.backgroundImage='url('+(FAR?c.far:c.bg)+')'}
+/* ---------- מסע עם עומק (חן, 30.12.26) ----------
+   v = קנה המידה: כמעט 0 באופק, 1 מקדימה. הגובה על המסך, הגודל של הדמות ורוחב השביל נגזרים כולם ממנו, ולכן הפרופורציות נשמרות */
+var FAR=/[?&]far=1/.test(location.search),V0=.17,NS=260,RD={pts:[],sp:[]};
+function layoutFar(){
+  var c=st.c,S=$('stage'),W=S.clientWidth,H=S.clientHeight,u=U(),gi=$('goalimg'),hi=$('heroimg');
+  var gw=c.gh*u*(gi.naturalWidth?gi.naturalWidth/gi.naturalHeight:1.2),hw=c.hh*u*(hi.naturalWidth?hi.naturalWidth/hi.naturalHeight:1);
+  var h0=H*.4,ih=Math.max(W*9/16,H*.4/c.hz,H*.6/(1-c.hz)),yb=H-$('ctl').offsetHeight-Math.max(8,H*.02),G=yb-h0;
+  S.style.backgroundSize='auto '+Math.ceil(ih)+'px';S.style.backgroundPosition='center '+Math.round(h0-ih*c.hz)+'px';
+  var gl=(c.gx||.03)*gw;$('goal').style.left=gl+'px';$('goal').style.bottom=(H-(h0+G*.95))+'px';
+  var xe=gl+gw*c.endAt+hw*c.off,A=Math.min(W*.36,G*1.5),mid=W*.53;
+  RD.h0=h0;RD.G=G;RD.hw=hw;RD.pts=[];
+  for(var i=0;i<=NS;i++){
+    var t=i/NS*1.12-.12,z0=c.v0||V0,v=z0*Math.pow(1/z0,t),a=Math.min(1,t/.8),x=mid+A*Math.pow(v,.55)*Math.cos(Math.PI*3*(1-a));
+    x=Math.max(hw*v*.5+8,Math.min(W-hw*v*.5-8,x));
+    if(t>.8){var k=(t-.8)/.2;k=k*k*(3-2*k);x=x+(xe-x)*k}
+    RD.pts.push({x:x,y:h0+G*v,v:v,t:t});
+  }
+  RD.i0=RD.pts.findIndex(function(q){return q.t>=0});RD.len=[0];
+  for(i=1;i<=NS;i++){var q=RD.pts[i],o=RD.pts[i-1];RD.len[i]=i<=RD.i0?0:RD.len[i-1]+Math.hypot(q.x-o.x,(q.y-o.y)*1.6)}
+  var w=Math.min(W,H)*.085;RD.L=[];RD.R=[];
+  for(i=0;i<=NS;i++){var a1=RD.pts[Math.max(0,i-1)],b1=RD.pts[Math.min(NS,i+1)],dx=b1.x-a1.x,dy=(b1.y-a1.y)*2.4,m=Math.hypot(dx,dy)||1,z=w*RD.pts[i].v;q=RD.pts[i];
+    RD.L.push([q.x-dy/m*z,q.y+dx/m*z*.42]);RD.R.push([q.x+dy/m*z,q.y-dx/m*z*.42])}
+  var cv=$('road'),d=Math.min(2,window.devicePixelRatio||1);cv.width=W*d;cv.height=H*d;RD.cx=cv.getContext('2d');RD.cx.setTransform(d,0,0,d,0,0);RD.W=W;RD.H=H;
+}
+window.__at=function(f){RD.face=undefined;st.el=f*st.m*60;drawFar(f)}; /* לבדיקות */
+/* המקום על השביל אחרי חלק p מהזמן: התקדמות שווה לאורך השביל שרואים על המסך */
+function onRoad(p){
+  var T=RD.len[NS]*Math.max(0,Math.min(1,p)),i=RD.i0+1;while(i<NS&&RD.len[i]<T)i++;
+  var a=RD.pts[i-1],b=RD.pts[i],f=RD.len[i]>RD.len[i-1]?Math.max(0,Math.min(1,(T-RD.len[i-1])/(RD.len[i]-RD.len[i-1]))):0;
+  return {i:i,f:f,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,v:a.v+(b.v-a.v)*f,dx:b.x-a.x};
+}
+function ribbon(c,a,b,f){
+  c.beginPath();c.moveTo(RD.L[a][0],RD.L[a][1]);for(var i=a+1;i<=b;i++)c.lineTo(RD.L[i][0],RD.L[i][1]);
+  if(f){var n=b+1,q=function(P){return [P[b][0]+(P[n][0]-P[b][0])*f,P[b][1]+(P[n][1]-P[b][1])*f]},l=q(RD.L),r=q(RD.R);c.lineTo(l[0],l[1]);c.lineTo(r[0],r[1])}
+  for(i=b;i>=a;i--)c.lineTo(RD.R[i][0],RD.R[i][1]);c.closePath();
+}
+function drawFar(p){
+  if(!RD.cx||!RD.pts.length)return;
+  var c=st.c,x=RD.cx,o=onRoad(p),t=performance.now()/1000,on=(st.run||st.rush)?1:.25;
+  x.clearRect(0,0,RD.W,RD.H);x.lineJoin='round';
+  /* קצה מעוגל ליד היעד */
+  var e=RD.pts[NS],ew=Math.min(RD.W,RD.H)*.085,cap=function(){x.beginPath();x.ellipse(e.x,e.y,ew*1.05,ew*.42,0,0,7)};
+  cap();x.strokeStyle='#F5A9C3';x.lineWidth=3;x.stroke();
+  ribbon(x,0,NS);x.strokeStyle='#F5A9C3';x.lineWidth=3;x.stroke();x.fillStyle='#FFF6EE';x.fill();cap();x.fill();
+  if(p>0){ribbon(x,RD.i0,Math.max(RD.i0,o.i-1),o.f);var g=x.createLinearGradient(0,RD.h0,0,RD.h0+RD.G);g.addColorStop(0,'#FBC5D6');g.addColorStop(1,'#EF406E');x.fillStyle=g;x.fill();if(p>=1){cap();x.fill()}}
+  /* צל על הקרקע מחבר את הדמות לשביל */
+  x.beginPath();x.ellipse(o.x,o.y,RD.hw*o.v*.4,RD.hw*o.v*.09,0,0,7);x.fillStyle='rgba(90,40,70,.24)';x.fill();
+  var hero=$('hero'),hw=hero.offsetWidth,hh=hero.offsetHeight,y=0,sc='';
+  if(c.anim==='crawl')sc='scale('+(1+Math.sin(t*3)*.03*on)+','+(1-Math.sin(t*3)*.04*on)+')';
+  else if(c.anim==='fly'){y=-hh*.16-Math.sin(t*1.3)*hh*.07*on;sc='rotate('+Math.sin(t*1.3)*2.5+'deg)'}
+  else if(c.anim==='walk'){y=-Math.abs(Math.sin(t*5))*hh*.028*on;sc='rotate('+Math.sin(t*5)*1.6*on+'deg)'}
+  else{y=-Math.abs(Math.sin(t*7))*hh*.045*on;sc='rotate('+Math.sin(t*7)*2*on+'deg)'}
+  /* הדמות מסתובבת לכיוון ההליכה בכל פיתול */
+  var want=o.dx<0?-1:1;if(RD.face===undefined||!on||p===0)RD.face=want;RD.face+=(want-RD.face)*.16;var fc=Math.abs(RD.face)<.12?(want*.12):RD.face;
+  hero.style.transform='translate('+(o.x-hw/2)+'px,'+(o.y-hh+hh*.02*o.v+y*o.v)+'px) scale('+o.v+')';
+  hero.firstElementChild.style.transform='scaleX('+fc+') '+sc;hero.classList.toggle('near',o.v>.8);
+}
 
 /* מסך 1 */
 CH.forEach(function(c){
@@ -264,6 +328,7 @@ function hash(){try{history.replaceState(null,'','#'+(st.c?st.c.id:'')+(st.m&&$(
 
 /* תנועה */
 function draw(p){
+  if(FAR)return drawFar(p);
   var c=st.c,Hh=$('stage').clientHeight;
   var hero=$('hero'),hw=hero.offsetWidth||Hh*c.hh;
   var cx=L.kS-(L.kS-L.kE)*p;                      /* מרכז הדמות = מקום הידית על הציר */
@@ -321,7 +386,10 @@ $('done').onclick=function(){
   var bar=$('bar'),drag=false;
   function seek(x){
     if(!st.c)return;
-    var r=$('stage').getBoundingClientRect(),f=Math.max(0,Math.min(1,(L.kS-(x-r.left))/(L.kS-L.kE))),total=st.m*60;
+    var r=$('stage').getBoundingClientRect();seekP(Math.max(0,Math.min(1,(L.kS-(x-r.left))/(L.kS-L.kE))))
+  }
+  function seekP(f){
+    var total=st.m*60;
     st.rush=null;st.el=f*total;
     if(st.done){st.done=false;endClean();$('fin').classList.remove('on');$('goal').style.transform=''}
     if(f>0)$('ready').classList.add('hide');
@@ -332,6 +400,13 @@ $('done').onclick=function(){
   bar.addEventListener('pointermove',function(e){if(drag)seek(e.clientX)});
   function up(e){if(!drag)return;drag=false;bar.classList.remove('drag');if(st.el>=st.m*60-0.05)finish()}
   bar.addEventListener('pointerup',up);bar.addEventListener('pointercancel',up);
+  /* בשביל המתפתל גוררים את הדמות לאורך השביל. הדמות תמיד במקום שעל השביל שהכי קרוב לאצבע */
+  var road=$('road'),rd=false;
+  function near(e,all){var b=road.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top,bi=-1,bd=1e9;for(var i=RD.i0;i<=NS;i++){var q=RD.pts[i],d=Math.hypot(q.x-X,(q.y-RD.hw*q.v*(all?.3:0))-Y);if(d<bd){bd=d;bi=i}}if(all&&bd>64)return false;seekP(RD.len[bi]/RD.len[NS]);return true}
+  road.addEventListener('pointerdown',function(e){if(!st.c||!near(e,1))return;rd=true;try{road.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+  road.addEventListener('pointermove',function(e){if(rd)near(e)});
+  function rup(){if(!rd)return;rd=false;if(st.el>=st.m*60-0.05)finish()}
+  road.addEventListener('pointerup',rup);road.addEventListener('pointercancel',rup);
 })();
 $('reset').onclick=function(){prepare()};
 $('tomain').onclick=function(){leave();show('s1');history.replaceState(null,'','#')};
@@ -432,7 +507,7 @@ function endClean(){
   var el=$(id);el.addEventListener('pointerdown',function(ev){
     if(!st.done)return;ev.preventDefault();var S=$('stage').getBoundingClientRect(),r=el.getBoundingClientRect();
     burst(r.left-S.left+r.width/2,r.top-S.top+r.height/2);playPop();counted();
-    if(id==='prize')tapBump(el,'translateX(-50%)');else if(id==='goal')tapBump(el,'');else tapBump(el.firstElementChild,'scaleX(-1)');
+    if(id==='prize')tapBump(el,'translateX(-50%)');else if(id==='goal')tapBump(el,'');else tapBump(el.firstElementChild,FAR?'scaleX('+(RD.face<0?-1:1)+')':'scaleX(-1)');
   });
 });
 function setMute(m){st.mute=m;$('mute').innerHTML=(m?SVG.sndOff:SVG.sndOn)+'<small>'+(m?'מושתק':'צליל')+'</small>';try{localStorage.setItem('twk-timer-mute',m?'1':'')}catch(e){}}
