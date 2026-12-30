@@ -146,7 +146,7 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
     <div id="goal"><img id="goalimg" alt=""></div>
     <div id="hero"><div><img id="heroimg" alt=""><img class="st s1" alt=""><img class="st s2" alt=""><img class="st s3" alt=""></div></div>
     <div id="hud"><div id="clock">0:00</div></div>
-    <div id="ready"><span id="readyTxt">הכול מוכן, מתחילים כשההורה לוחץ</span></div>
+    <div id="ready"><span id="readyTxt">הכול מוכן, מתחילים כשהמבוגר לוחץ</span></div>
     <div id="bar" role="slider" aria-label="ציר הזמן"><i id="barfill"></i><b id="knob"></b></div>
     <div id="ctl">
       <button class="cb main ic" id="go" aria-label="התחלה"></button>
@@ -323,7 +323,7 @@ function prepare(){
   $('fin').classList.remove('on');$('goal').style.transform='';
   $('go').classList.remove('hide');st.rush=null;
   $('pause').classList.add('hide');$('ready').classList.remove('hide');
-  $('readyTxt').textContent='הכול מוכן: '+tl(Math.round(st.m*60))+', והמסע מתחיל כשההורה לוחץ';
+  $('readyTxt').textContent='הכול מוכן: '+tl(Math.round(st.m*60))+', והמסע מתחיל כשהמבוגר לוחץ';
   $('clock').textContent=fmt(st.m*60);$('s3').classList.toggle('lg',st.m>10);
   show('s3');layout();draw(0);hash();wake(false);
 }
