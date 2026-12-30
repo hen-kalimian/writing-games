@@ -1,3 +1,11 @@
+(function () { /* פס "חזרה לקיצורים" (חן, 30.12.26), רק למי שהגיעה מדפי הקיצורים */
+  try {
+    if (window.top !== window.self) return;
+    var m = /[?&]hub=(0|1|mom)(?=&|$)/.exec(location.search); if (m) sessionStorage.setItem('twk-hub', m[1]);
+    if (!sessionStorage.getItem('twk-hub')) return;
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-back.js?v=1'; document.head.appendChild(s);
+  } catch (e) { }
+})();
 /* "המשחקים של חן" (חן, 25.12.26): מסך משחקים לילדים בקיצור נפרד. רק משחקים, בלי סרטונים והדרכות.
    training = משתתפות ההכשרה, prep = הכנה לכיתה א' + בונוסים. הכניסה: שם משתמש וסיסמה של האתר, ורק עם מנוי פעיל באותה תוכנית (gate-return.html).
    הנתונים: data.json (נבנה ב-build.mjs מתוך התוכניות). המשחקים עצמם לא משתנים, הם נפתחים כאן במסגרת. */

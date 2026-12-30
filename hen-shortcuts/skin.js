@@ -41,3 +41,18 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* חזרה לקיצורים (חן, 30.12.26): קישור שנפתח בחלון חדש בתוך וואטסאפ נשאר בלי דרך חזרה.
+   בנייד ובטאבלט הקישורים נפתחים באותו חלון, ולדפים שלנו מצורף hub= כדי שיופיע בהם פס "חזרה לקיצורים" (hub-back.js). */
+(function () {
+  var p = location.pathname, hub = /talkwithkids-prep-links/.test(p) ? '0' : /talkwithkids-training-links/.test(p) ? '1' : /mom-club-home/.test(p) ? 'mom' : null;
+  if (!hub) return;
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a || !/^https?:$/.test(a.protocol)) return;
+      var ours = /(^|\.)talkwithkids\.co\.il$/.test(a.hostname) || (a.hostname === 'hen-kalimian.github.io' && /^\/writing-games\/(kids-games|checklist)\//.test(a.pathname));
+      if (ours && !/^\/welcome/.test(a.pathname) && !/[?&]hub=/.test(a.search)) a.search = (a.search ? a.search + '&' : '?') + 'hub=' + hub;
+      if ((navigator.maxTouchPoints || 0) > 0 && a.target === '_blank') a.target = '_top';
+    } catch (x) { }
+  }, true);
+})();
