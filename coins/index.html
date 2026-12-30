@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl"><head><script src="https://hen-kalimian.github.io/writing-games/wg-gate.js?v=4"></script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>זורקים מטבע לקופה</title>
-<style>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;background:linear-gradient(180deg,#fff 0%,#FEF6F5 100%);font-family:Rubik,'Open Sans',Arial,sans-serif;color:#4A2C3A;touch-action:none;user-select:none;-webkit-user-select:none}
 #app{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;padding:8px;gap:6px}
@@ -33,11 +33,11 @@ html,body{margin:0;height:100%;width:100%;overflow:hidden;position:fixed;backgro
 .cf{position:fixed;width:10px;height:14px;z-index:30;pointer-events:none}
 </style></head><body>
 <div id="app">
- <div class="bar"><div style="width:40px"></div><h1>זרקו את המטבע לקופה הנכונה</h1><button class="ib" id="fs" type="button" aria-label="מסך מלא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib" id="mute" type="button" aria-label="השתקה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path id="mx" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button></div>
+ <div class="bar"><button class="ib" id="spkI" type="button" aria-label="השמעת ההנחיה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><h1>זרקו את המטבע לקופה הנכונה</h1><button class="ib" id="fs" type="button" aria-label="מסך מלא"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib" id="mute" type="button" aria-label="השתקה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17V5l10-2v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="3"/><circle cx="17" cy="15" r="3"/><path id="mx" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="display:none"/></svg></button></div>
  <div id="dots" class="dots"></div>
  <div id="field"><div id="coinzone"></div><div id="kupot"></div><div class="end" id="end"><h2>כל הכבוד!</h2><button class="btn" id="again" type="button">עוד פעם</button></div></div>
 </div>
-<script src="../ios-audio.js"></script>
+<script src="../ios-audio.js"></script><script src="../hen-voice.js"></script>
 <script>
 (function(){
 var Q=new URLSearchParams(location.search);
@@ -63,7 +63,10 @@ function good(){tone(660,990,.12,'triangle',.16);setTimeout(function(){tone(880,
 function bad(){tone(330,250,.25,'sine',.09)}
 function whoosh(){tone(300,900,.16,'sine',.05)}
 function confetti(){var cols=['#EF406E','#8FD3B6','#B7CDE0','#F3DE98','#FBC5D6'];for(var i=0;i<40;i++){var c=document.createElement('i');c.className='cf';c.style.left=rnd(5,95)+'vw';c.style.top='-20px';c.style.background=cols[i%5];c.style.borderRadius=i%2?'50%':'2px';document.body.appendChild(c);c.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY('+(innerHeight+40)+'px) rotate('+rnd(180,720)+'deg)'}],{duration:rnd(1400,2600),easing:'ease-in'}).onfinish=(function(x){return function(){x.remove()}})(c)}}
-document.getElementById('mute').onclick=function(){muted=!muted;document.getElementById('mx').style.display=muted?'':'none'};
+/* ההוראה נשמעת לבד בנגיעה הראשונה (first-ins.js) וברמקול, בקול של חן אם הוקלט (30.12.26) */
+var INS='זִרְקוּ אֶת הַמַּטְבֵּעַ לַקֻּפָּה הַנְּכוֹנָה',vo=null;
+document.getElementById('spkI').onclick=function(){if(muted)return;HenVoice.url(INS,BASE+'tts/f4e3fe07.mp3',function(u){if(muted)return;if(vo)vo.pause();vo=new Audio(u);vo.play().catch(function(){})})};
+document.getElementById('mute').onclick=function(){muted=!muted;if(muted&&vo)vo.pause();document.getElementById('mx').style.display=muted?'':'none'};
 var field=document.getElementById('field'),zone=document.getElementById('coinzone'),kup=document.getElementById('kupot'),dotsEl=document.getElementById('dots'),endEl=document.getElementById('end');
 var queue=[],idx=0,coin=null,lock=false,PER=3;
 function build(){ queue=[];keys.forEach(function(k){sh(CAT[k].items).slice(0,PER).forEach(function(i){queue.push({k:k,i:i})})}); queue=sh(queue); idx=0; lock=false;
@@ -93,5 +96,5 @@ window.__C={left:function(){return queue.length-idx},cur:function(){return coin&
 build();
 })();
 </script>
-<script src="../end-fs.js"></script>
+<script src="../end-fs.js"></script><script src="../first-ins.js"></script>
 <script>/*__FSBTN (חן, 21.12.26: מסך מלא בכל המשחקים): במחשב ובאנדרואיד מסך מלא אמיתי; באייפד ובאייפון fs-top.js פותח שכבה בתוך השיעור*/(function(){var d=document,e=d.documentElement,ua=navigator.userAgent,apple=/iPad|iPhone|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),can=!apple&&!!(e.requestFullscreen||e.webkitRequestFullscreen)&&!!(d.fullscreenEnabled||d.webkitFullscreenEnabled||window.self===window.top);window.__fsOK=can;var b=d.getElementById("fs");if(!b)return;if(!can&&window.self===window.top){b.style.display="none";return}b.onclick=function(){if(!can)return;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}try{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}catch(x){}}})()</script></body></html>
