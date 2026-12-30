@@ -249,5 +249,6 @@ var started=false;$('ov').addEventListener('click',function(){if(started)return;
 dots();qt.textContent=S.title;
 })();
 </script>
+<script>/*30.12.26: במחשב לכפתור ההגדלה לא הייתה פעולה*/document.getElementById('fs').addEventListener('click',function(){var d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}var f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){var r=f.call(e);if(r&&r.catch)r.catch(function(){})}});</script>
 <script src="../end-fs.js"></script>
 </body></html>
