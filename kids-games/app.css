@@ -73,7 +73,7 @@ h1.ah b{font-size:clamp(23px,5vw,30px);color:#B8236B}.area.page{max-width:720px;
 .nav button:not(.go){font-size:15px}
 .bar:has(+.area.page){max-width:720px;margin-inline:auto}
 /* מסך המשחק */
-#play{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto;background:#FDE1EA;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#play{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:#FDE1EA;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .tb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
 .tb button{display:flex;flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:4px 14px;border-radius:99px;background:#fff;color:#B8236B;font-weight:800;font-size:16px}
 .tb div{flex:1;min-width:0;text-align:center}

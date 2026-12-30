@@ -22,20 +22,54 @@
   }
   addEventListener('message', function (e) {
     if (e.source !== T || !e.data) return;
-    if (e.data.wgTopFs) { window.__wgTopFs = 1; window.__wgTopFsForce = !!e.data.force }
-    if (e.data.wgMute) { try { [].forEach.call(document.querySelectorAll('audio,video'), function (a) { a.pause() }) } catch (x) {} }
+    if (e.data.wgTopFs) { window.__wgTopFs = 1; window.__wgTopFsForce = !!e.data.force; if (e.data.inplace && !window.__wgTopIn) post({ wgHere: 1 }); window.__wgTopIn = !!e.data.inplace }
+    if (e.data.wgMute) hush();
+    if ('wgOv' in e.data) over(!!e.data.wgOv);
+    if (e.data.wgOpen && !window.__wgInOverlay) ask(''); /* האתר פותח את המשחק הזה כהבא ברצף */
   });
+  post({ wgHere: 1 });
+  window.__wgOvNext = function () { post({ wgNext: 1 }) };
+  /* הגדלה במקום (30.12.26): האתר מגדיל את המשחק הזה עצמו, בלי לטעון אותו מחדש. כאן רק מסתירים את כפתורי המסך המלא ומדווחים את הגודל */
+  var st = null, drew = 0, size = function () { return { w: innerWidth, h: innerHeight, fix: /coloring/.test(location.pathname) || document.documentElement.classList.contains('clrg') || drew ? 1 : 0 } }, tell = function () { if (st) post({ wgSize: size() }) };
+  function over(on) {
+    window.__wgInOverlay = on ? 1 : 0; window.__wgOvExit = on ? function (done) { post({ wgFsExit: 1, done: done ? 1 : 0 }) } : null; if (on) wake();
+    if (on && !st) { st = document.createElement('style'); st.textContent = SEL + '{display:none!important}'; (document.head || document.documentElement).appendChild(st); tell(); [300, 650, 1200].forEach(function (t) { setTimeout(tell, t) }); hid = []; hideB(); hiv = setInterval(hideB, 400) }
+    if (!on) { var we = document.getElementById('wgend'); if (we) we.remove() }
+    if (!on && st) { st.remove(); st = null; clearInterval(hiv); hid.forEach(function (a) { if (a[1]) a[0].style.setProperty('display', a[1], a[2]); else a[0].style.removeProperty('display') }) }
+  }
+  var hid = [], hiv = 0;
+  function hideB() { [].forEach.call(document.querySelectorAll(SEL), function (b) { if (getComputedStyle(b).display === 'none') return; hid.push([b, b.style.getPropertyValue('display'), b.style.getPropertyPriority('display')]); b.style.setProperty('display', 'none', 'important') }) }
+  /* fix: משחק צביעה או כתיבה על לוח. שינוי הגודל הפנימי מוחק את מה שהילד כבר צייר, ולכן האתר רק מגדיל אותו כמו זכוכית מגדלת */
+  addEventListener('pointerdown', function (e) { if (/\/play\//.test(location.pathname) && e.target && e.target.tagName === 'CANVAS') drew = 1 }, true);
+  addEventListener('resize', tell);
+  /* קול אחד בכל רגע (30.12.26): כשנוגעים במשחק הזה, האתר משתיק את האחרים. משחק מושתק ממשיך בשקט ולא נתקע, וחוזר להישמע בנגיעה בו */
+  var hushed = 0, active = 0, meds = [], ctxs = [], off = function () { try { return sessionStorage.getItem('twk_mute') === '1' } catch (e) { return false } };
+  function own(m) { meds.forEach(function (a) { try { if (m && !a.muted) { a.muted = true; a.__hu = 1 } else if (!m && a.__hu) { a.muted = false; a.__hu = 0 } } catch (e) {} }); ctxs.forEach(function (c) { try { c.__hg.gain.value = m ? 0 : 1 } catch (e) {} }) }
+  function hush() { active = 0; if (hushed) return; hushed = 1; if (window.__twkMute) { if (!off()) window.__twkMute(true) } else own(true) }
+  function wake() { if (hushed) { hushed = 0; if (window.__twkMute) { if (!off()) window.__twkMute(false) } else own(false) } if (!active) { active = 1; post({ wgTouch: 1 }) } }
+  ['pointerdown', 'touchstart'].forEach(function (t) { addEventListener(t, wake, { capture: true, passive: true }) });
+  /* משחקים בלי בקר הקול הקבוע */
+  function track() {
+    if (window.__twkAudio) return;
+    try { var op = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (meds.indexOf(this) < 0) meds.push(this); if (hushed && !this.muted) { this.muted = true; this.__hu = 1 } return op.apply(this, arguments) } } catch (e) {}
+    try { var oc = AudioNode.prototype.connect; AudioNode.prototype.connect = function (d) { if (d instanceof AudioDestinationNode) { var c = d.context; if (!c.__hg) { c.__hg = c.createGain(); oc.call(c.__hg, d); c.__hg.gain.value = hushed ? 0 : 1; ctxs.push(c) } if (this !== c.__hg) { var a = [].slice.call(arguments); a[0] = c.__hg; return oc.apply(this, a) } } return oc.apply(this, arguments) } } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', track); else track();
+  function ask(extra) {
+    var u = location.href.split('#')[0].replace(/[?&]fsm=1/g, '');
+    u += (u.indexOf('?') < 0 ? '?' : '&') + 'wgov=1' + extra;
+    post({ wgFsReq: 1, url: u, size: window.__wgTopIn ? size() : null });
+  }
   addEventListener('click', function (ev) {
     if (document.fullscreenElement || document.webkitFullscreenElement) return; /* המשחק עצמו במסך מלא אמיתי: הכפתור יוצא ממנו כרגיל (23.12.26) */
     var ua = navigator.userAgent, apple = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     /* משחקים בלי הסקריפט של מסך מלא לא מדווחים __fsOK: במחשב ובאנדרואיד המסגרת מתירה מסך מלא אמיתי (23.12.26) */
     var fsOK = window.__fsOK !== undefined ? window.__fsOK : (!apple && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled));
-    if (!window.__wgTopFs || (fsOK && !window.__wgTopFsForce)) return; // מסך מלא אמיתי עובד (מחשב, אנדרואיד): נשאר כמו שהיה
+    if (!window.__wgTopFs || (fsOK && !window.__wgTopFsForce && !(window.__wgTopIn && /Android/i.test(ua)))) return; // מסך מלא אמיתי עובד (מחשב, אנדרואיד): נשאר כמו שהיה
     var t = ev.target && ev.target.closest && ev.target.closest(SEL); if (!t) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
-    var u = location.href.split('#')[0].replace(/[?&]fsm=1/g, '');
-    u += (u.indexOf('?') < 0 ? '?' : '&') + 'wgov=1' + (t.id === 'gofs' ? '&autostart=1' : '');
-    post({ wgFsReq: 1, url: u });
+    ask(t.id === 'gofs' ? '&autostart=1' : '');
+    if (window.__wgTopIn && t.id === 'gofs') { var g = document.getElementById('go'); if (g) g.click() }
   }, true);
 })();
 

@@ -18,13 +18,13 @@
       '@keyframes wgendIn{from{opacity:0}to{opacity:1}}' +
       '#wgend button{position:static!important;transform:none;margin:0!important;padding:0!important;flex:none!important;width:clamp(96px,22vw,150px);height:clamp(96px,22vw,150px);border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 0 rgba(0,0,0,.12),0 0 0 6px #fff;animation:wgendPop .5s cubic-bezier(.2,1.6,.4,1)}' +
       '#wgend button:active{transform:translateY(4px)}#wgend svg{width:50%;height:50%}' +
-      '#wgend .wgx{background:#FBC5D6!important}#wgend .wgagain{background:#EF406E!important}' +
+      '#wgend .wgx{background:#FBC5D6!important}#wgend .wgagain{background:#EF406E!important}#wgend .wgnext{background:#EF406E!important;order:-1}#wgend.n3 .wgagain{background:#fff!important}#wgend.n3{gap:clamp(12px,4vw,44px)}#wgend.n3 button{width:clamp(66px,17vw,120px);height:clamp(66px,17vw,120px)}#wgend.n3 .wgnext{width:clamp(104px,30vw,176px);height:clamp(104px,30vw,176px)}' +
       '@keyframes wgendPop{from{transform:scale(.4)}to{transform:scale(1)}}';
     (d.head || d.documentElement).appendChild(s);
   }
   function close() {
     var o = d.getElementById('wgend'); if (o) o.remove();
-    if (window.__wgInOverlay && window.__wgOvExit) { window.__wgOvExit(); return } // מסך מלא בשכבה מעל השיעור (fs-top.js)
+    if (window.__wgInOverlay && window.__wgOvExit) { window.__wgOvExit(1); return } // מסך מלא בשכבה מעל השיעור (fs-top.js)
     try { if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d) } catch (e) {}
     if (FSM && top) { // הלשונית הנפרדת: סוגרים אותה, והשיעור פתוח בלשונית הקודמת
       var b = [].filter.call(d.querySelectorAll('button,[role=button],a'), function (x) { return /סגירה|יציאה/.test(x.textContent || x.getAttribute('aria-label') || '') })[0];
@@ -50,6 +50,12 @@
       css(); var o = d.createElement('div'); o.id = 'wgend'; o.setAttribute('dir', 'rtl');
       o.innerHTML = '<button class="wgx" type="button" aria-label="סגירה וחזרה לאתר"><svg viewBox="0 0 24 24" fill="none" stroke="#B8236B" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
         '<button class="wgagain" type="button" aria-label="שחקו שוב"><svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>';
+      /* המשחק הבא (חן, 30.12.26): רצף בלי לצאת ולחפש. רק בתוך השיעור, כשהאתר יודע לפתוח את הבא */
+      if (window.__wgTopIn && window.__wgOvNext) {
+        o.className = 'n3'; o.querySelector('.wgagain').innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#B8236B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/></svg>'; var n = d.createElement('button'); n.className = 'wgnext'; n.type = 'button'; n.setAttribute('aria-label', 'המשחק הבא');
+        n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>';
+        n.onclick = function () { o.remove(); try { if (d.fullscreenElement) d.exitFullscreen() } catch (e) {} window.__wgOvNext() }; o.appendChild(n);
+      }
       o.querySelector('.wgx').onclick = close; o.querySelector('.wgagain').onclick = again;
       (d.body || d.documentElement).appendChild(o);
     }, 1600);
