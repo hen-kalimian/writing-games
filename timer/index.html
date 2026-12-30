@@ -225,18 +225,18 @@ function layout(){
 function stageBg(){var c=st.c,s=$('stage');s.classList.toggle('far',FAR);s.style.backgroundColor=c.color;s.style.backgroundImage='url('+(FAR?c.far:c.bg)+')'}
 /* ---------- מסע עם עומק (חן, 30.12.26) ----------
    v = קנה המידה: כמעט 0 באופק, 1 מקדימה. הגובה על המסך, הגודל של הדמות ורוחב השביל נגזרים כולם ממנו, ולכן הפרופורציות נשמרות */
-var FAR=/[?&]far=1/.test(location.search),V0=.17,NS=260,RD={pts:[],sp:[]};
+var FAR=!/[?&]far=0/.test(location.search) /* חן, 30.12.26: "תעשה את הטיימרים ככה". far=0 = הדרך הישרה הקודמת */,V0=.17,NS=260,RD={pts:[],sp:[]};
 function layoutFar(){
   var c=st.c,S=$('stage'),W=S.clientWidth,H=S.clientHeight,u=U(),gi=$('goalimg'),hi=$('heroimg');
   var gw=c.gh*u*(gi.naturalWidth?gi.naturalWidth/gi.naturalHeight:1.2),hw=c.hh*u*(hi.naturalWidth?hi.naturalWidth/hi.naturalHeight:1);
-  var h0=H*.4,ih=Math.max(W*9/16,H*.4/c.hz,H*.6/(1-c.hz)),yb=H-$('ctl').offsetHeight-Math.max(8,H*.02),G=yb-h0;
+  var hf=.3,h0=H*hf,ih=Math.max(W*9/16,h0/c.hz,(H-h0)/(1-c.hz)),yb=H-$('ctl').offsetHeight-Math.max(8,H*.02),G=yb-h0;
   S.style.backgroundSize='auto '+Math.ceil(ih)+'px';S.style.backgroundPosition='center '+Math.round(h0-ih*c.hz)+'px';
   var gl=(c.gx||.03)*gw;$('goal').style.left=gl+'px';$('goal').style.bottom=(H-(h0+G*.95))+'px';
-  var xe=gl+gw*c.endAt+hw*c.off,A=Math.min(W*.36,G*1.5),mid=W*.53;
+  var xe=gl+gw*c.endAt+hw*c.off,A=Math.min(W*.4,G*1.9),mid=W*.52,nb=G>260?5:4,rw=Math.min(W,H)*.085,vg=.95-$('goal').offsetHeight/G; /* nb פיתולים; vg = הגובה שבו מתחיל היעד, משם הדרך עוברת לידו ולא מאחוריו */
   RD.h0=h0;RD.G=G;RD.hw=hw;RD.pts=[];
   for(var i=0;i<=NS;i++){
-    var t=i/NS*1.12-.12,z0=c.v0||V0,v=z0*Math.pow(1/z0,t),a=Math.min(1,t/.8),x=mid+A*Math.pow(v,.55)*Math.cos(Math.PI*3*(1-a));
-    x=Math.max(hw*v*.5+8,Math.min(W-hw*v*.5-8,x));
+    var t=i/NS,z0=c.v0||V0,v=z0*Math.pow(1/z0,t),a=Math.min(1,t/.8),x=mid+A*Math.pow(v,.42)*Math.cos(Math.PI*nb*(1-a));
+    var kg=Math.max(0,Math.min(1,(v-vg+.3)/.32)),lo=hw*v*.5+8;kg=kg*kg*(3-2*kg);lo+=(Math.max(lo,Math.min(W*.6,gl+gw+rw*v))-lo)*kg;var hi2=W-hw*v*.5-8;x=mid-A<lo&&x<mid?mid-(mid-x)*Math.max(.12,(mid-lo)/A):x;x=Math.max(hw*v*.5+8,Math.min(hi2,x));
     if(t>.8){var k=(t-.8)/.2;k=k*k*(3-2*k);x=x+(xe-x)*k}
     RD.pts.push({x:x,y:h0+G*v,v:v,t:t});
   }
@@ -265,9 +265,10 @@ function drawFar(p){
   x.clearRect(0,0,RD.W,RD.H);x.lineJoin='round';
   /* קצה מעוגל ליד היעד */
   var e=RD.pts[NS],ew=Math.min(RD.W,RD.H)*.085,cap=function(){x.beginPath();x.ellipse(e.x,e.y,ew*1.05,ew*.42,0,0,7)};
-  cap();x.strokeStyle='#F5A9C3';x.lineWidth=3;x.stroke();
-  ribbon(x,0,NS);x.strokeStyle='#F5A9C3';x.lineWidth=3;x.stroke();x.fillStyle='#FFF6EE';x.fill();cap();x.fill();
-  if(p>0){ribbon(x,RD.i0,Math.max(RD.i0,o.i-1),o.f);var g=x.createLinearGradient(0,RD.h0,0,RD.h0+RD.G);g.addColorStop(0,'#FBC5D6');g.addColorStop(1,'#EF406E');x.fillStyle=g;x.fill();if(p>=1){cap();x.fill()}}
+  var s0=RD.pts[0],cap0=function(){x.beginPath();x.ellipse(s0.x,s0.y,ew*1.05*s0.v,ew*.42*s0.v,0,0,7)}; /* תחילת הדרך: בדיוק מתחת לרגלי הדמות */
+  cap0();x.strokeStyle='#F5A9C3';x.lineWidth=3;x.stroke();cap();x.strokeStyle='#F5A9C3';x.lineWidth=3;x.stroke();
+  ribbon(x,0,NS);x.strokeStyle='#F5A9C3';x.lineWidth=3;x.stroke();x.fillStyle='#FFF6EE';x.fill();cap0();x.fill();cap();x.fill();
+  if(p>0){ribbon(x,RD.i0,Math.max(RD.i0,o.i-1),o.f);var g=x.createLinearGradient(0,RD.h0,0,RD.h0+RD.G);g.addColorStop(0,'#FBC5D6');g.addColorStop(1,'#EF406E');x.fillStyle=g;x.fill();cap0();x.fill();if(p>=1){cap();x.fill()}}
   /* צל על הקרקע מחבר את הדמות לשביל */
   x.beginPath();x.ellipse(o.x,o.y,RD.hw*o.v*.4,RD.hw*o.v*.09,0,0,7);x.fillStyle='rgba(90,40,70,.24)';x.fill();
   var hero=$('hero'),hw=hero.offsetWidth,hh=hero.offsetHeight,y=0,sc='';
