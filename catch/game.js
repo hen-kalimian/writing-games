@@ -213,7 +213,7 @@
   window.__C = function () { return { state: state, got: got.length, x: x, W: W, H: H, openY: ch ? H - hh + ch.open * hh : 0, items: items.map(function (f) { return { x: f.x, y: f.y, ok: f.ok, w: f.d.w } }), ch: ch && ch.img } };
   window.__Cx = function (v) { tx = v };
 
-  fetch('levels.json?v=11').then(function (r) { return r.json() }).then(function (j) {
-    chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; NEED = L.need || NEED; $('ins').textContent = L.ins; window.InsShow && InsShow.apply($('ins')); fit(); newGame();
+  fetch('levels.json?v=12').then(function (r) { return r.json() }).then(function (j) {
+    chars = j.chars; L = j.levels[Q.get('l')] || j.levels.syl2; NEED = L.need || NEED; $('ins').textContent = L.show || L.ins; /* show: בלי אות כתובה בשלב הצלילים (חן, 30.12.26) */ window.InsShow && InsShow.apply($('ins')); fit(); newGame();
   });
 })();
