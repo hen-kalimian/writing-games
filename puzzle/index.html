@@ -51,7 +51,7 @@ function sWin(){[523,659,784,1047].forEach(function(f,i){tone(f,.5,'sine',.055,i
 function muIcon(){$('mu').innerHTML=MUTE?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>'}
 $('mu').onclick=function(){MUTE=!MUTE;try{localStorage.setItem('wg_mute',MUTE?'1':'0')}catch(e){}muIcon();if(!MUTE)tone(660,.1,'triangle',.1)};muIcon();
 $('fs').onclick=function(){var d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}}catch(e){}};
-if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('fs').style.visibility='hidden';
+if(window.self===window.top&&!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))/*30.12.26: בתוך השיעור האתר מגדיל גם באייפון*/$('fs').style.visibility='hidden';
 $('rs').onclick=function(){build(true)};$('again').onclick=function(){build(true)};
 function rnd(a){return Math.floor(Math.random()*a)}
 function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
