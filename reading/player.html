@@ -52,7 +52,7 @@ video{position:absolute;inset:0;width:100%;height:100%;display:block;background:
   <div class="sp" id="sp">מהירות X2</div>
   <div class="ctl" id="ctl"><button id="slow" aria-label="האט קצב">&minus;</button><span class="rt" id="rt">x1</span><button id="fast" aria-label="הגבר קצב">+</button><button id="pp" aria-label="עצור והמשך"><svg viewBox="0 0 24 24" id="ppi"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
   <div class="ov on" id="cover"><div class="card"><div class="kick">קוראים עם חן</div><h1 id="t1"></h1><p class="exp">בפעילות זו הילד צריך לקרוא בקול רם יחד עם חן. זוהי קריאת מקהלה (קריאה בו זמנית) שמשפרת שטף קריאה.</p><p class="exp" id="pyrline">גם קריאת משפטי הפירמידה עוזרת לקריאה השוטפת.</p></div><button class="btn play" id="go" aria-label="לחצו כדי להתחיל"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l15-8.5z"/></svg></button><div class="hint">לחצו כדי להתחיל</div></div>
-  <div class="ov" id="end"><div class="card"><h1>כל הכבוד!</h1><p>רוצים לקרוא שוב?</p></div><button class="btn" id="again">קריאה חוזרת</button><button class="btn soft" id="again2">קריאה במהירות כפולה ×2</button></div>
+  <div class="ov" id="end"><div class="card"><h1>כל הכבוד!</h1><p>רוצים לקרוא שוב?</p></div><button class="btn" id="nextg" style="display:none">המשחק הבא</button><button class="btn" id="again">קריאה חוזרת</button><button class="btn soft" id="again2">קריאה במהירות כפולה ×2</button></div>
 </div></div>
 <script>
 const NAMES={kp:'קמץ פתח - המקל של הרופא',sh:'שווא - הרמזור',dg:'דגש כּ, בּ, פּ - הפיצוץ',ch:'חיריק - ביפ (הצופר)',ho:'חולם - אור',tz:'צירה סגול - עיניים',sk:'שורוק קובוץ - תות'};
@@ -69,7 +69,8 @@ const TITLES={1:'בואו נקרא יחד הברות ומילים',2:'בואו �
 
 function start(rate){$('cover').classList.remove('on');$('end').classList.remove('on');v.playbackRate=rate;v.defaultPlaybackRate=rate;$('sp').style.display=rate>1?'block':'none';v.currentTime=0;v.play().catch(()=>{})}
 $('go').onclick=()=>start(1);$('again').onclick=()=>start(1);$('again2').onclick=()=>start(2);
-v.addEventListener('ended',()=>{$('end').classList.add('on');$('sp').style.display='none'});
+$('nextg').onclick=()=>{$('end').classList.remove('on');window.__wgOvNext&&window.__wgOvNext()};/* 30.12.26: רצף משחקים בתוך השיעור */
+v.addEventListener('ended',()=>{$('nextg').style.display=window.__wgInOverlay&&window.__wgTopIn&&window.__wgOvNext?'':'none';$('end').classList.add('on');$('sp').style.display='none'});
 v.addEventListener('click',()=>{v.paused?v.play():v.pause()});
 
 const RATES=[0.5,0.75,1,1.25,1.5,2];
