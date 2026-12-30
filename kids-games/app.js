@@ -15,6 +15,7 @@
   var qs = new URLSearchParams(location.search), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !qs.has('wgtest');
   var ls = { g: function (k) { try { return localStorage.getItem(k) } catch (e) { return null } }, s: function (k, v) { try { localStorage.setItem(k, v) } catch (e) {} } };
   var ic = { next: '<path d="M15 5l-7 7 7 7"/>', prev: '<path d="M9 5l7 7-7 7"/>', skip: '<path d="M19 5l-7 7 7 7M11 5l-7 7 7 7"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', home: '<path d="M4 11l8-7 8 7v9H4z"/>', ok: '<path d="M5 12l5 5 9-10"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', down: '<path d="M5 9l7 7 7-7"/>', again: '<path d="M4 12a8 8 0 1 0 3-6.2M7 2v4h4"/>', share: '<path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/>' };
+  ic.lock = '<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>';
   var I = function (n, c) { return '<svg viewBox="0 0 24 24" fill="none" stroke="' + (c || 'currentColor') + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[n] + '</svg>' };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] }) };
 
@@ -26,13 +27,20 @@
   /* ?add=1 = הגיעו מכפתור האפליקציה בשיעור: אחרי הכניסה נפתח לבד הסבר ההתקנה. נזכר חצי שעה, כי הכניסה עוברת דרך האתר וחוזרת */
   if (qs.has('add')) { ls.s('gs-add-' + K, String(Date.now())); try { history.replaceState(null, '', location.pathname + location.hash) } catch (e) {} }
   var until = CHECK ? 0 : Math.max(+ls.g(OK) || 0, cookie());
+  /* פתיחה לפי תאריך ההצטרפות (חן, 30.12.26), רק בהכנה לכיתה א': start = 'open' (כל השיעורים פתוחים) או תאריך ההצטרפות, נקבע בכניסה (gate-return.html). t.d = כמה ימים אחרי ההצטרפות הנושא נפתח */
+  var ST = 'gs-start-' + K, DRIP = K === 'prep', start = ls.g(ST) || (document.cookie.match(new RegExp('(?:^|; )' + ST + '=(\\w+)')) || [])[1] || '';
+  if (local) start = qs.has('start') && qs.get('start') !== 'open' ? String(Date.now() - qs.get('start') * DAY) : 'open';
+  var RE = DRIP && !start && until > Date.now(); if (RE) until = 0;
+  var opAt = function (t) { if (!DRIP || !t.d || !(+start > 0)) return 0; var x = new Date(+start); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() + t.d); return +x };
+  var isO = function (t) { return opAt(t) <= Date.now() };
+  var when = function (t) { var x = new Date(opAt(t)), n = new Date(); n.setHours(0, 0, 0, 0); return Math.round((x - n) / DAY) === 1 ? 'ייפתח מחר' : 'ייפתח ב-' + x.getDate() + '.' + (x.getMonth() + 1) };
   if (local || until > Date.now()) {
-    if (until > Date.now()) { ls.s(OK, String(until)); try { document.cookie = OK + '=' + until + ';path=/writing-games/kids-games/;max-age=2592000;samesite=lax;secure' } catch (e) {} }
+    if (until > Date.now()) { ls.s(OK, String(until)); if (DRIP && !local) { ls.s(ST, start); try { document.cookie = ST + '=' + start + ';path=/writing-games/kids-games/;max-age=2592000;samesite=lax;secure' } catch (e) {} } try { document.cookie = OK + '=' + until + ';path=/writing-games/kids-games/;max-age=2592000;samesite=lax;secure' } catch (e) {} }
     try { sessionStorage.setItem('wgok', '1') } catch (e) {}
     fetch('data.json?d=' + Math.floor(Date.now() / 36e5)).then(function (r) { if (!r.ok) throw 0; return r.json() }).then(boot).catch(function () { document.body.innerHTML = '<div class="gate"><div class="box"><h1>אין חיבור לאינטרנט</h1><p>בדקו את החיבור ונסו שוב.</p><button class="btn" onclick="location.reload()">נסו שוב</button></div></div>' });
   } else gate();
-  function gate() {
-    document.body.innerHTML = '<main class="gate"><div class="box"><img src="../art/tablet.png" alt="" width="110"><h1>המשחקים של חן</h1><p>' + esc(window.GS.who) + '<br>היכנסו עם שם המשתמש והסיסמה ' + (K === 'training' ? 'שלכן באתר. המכשיר יזכור אתכן' : 'שלכם באתר. המכשיר יזכור אתכם') + ' בפעם הבאה.</p><button class="btn" id="go" type="button">כניסה למשחקים</button><div class="msg" id="msg" role="status"></div></div></main>';
+  function gate(up) {
+    document.body.innerHTML = '<main class="gate"><div class="box"><img src="../art/tablet.png" alt="" width="110"><h1>המשחקים של חן</h1><p>' + (up ? 'קיבלתם גישה לכל השיעורים? היכנסו שוב, וכל המשחקים ייפתחו.' : RE ? 'עדכנו את האפליקציה, וצריך להיכנס פעם אחת מחדש.' : esc(window.GS.who)) + '<br>היכנסו עם שם המשתמש והסיסמה ' + (K === 'training' ? 'שלכן באתר. המכשיר יזכור אתכן' : 'שלכם באתר. המכשיר יזכור אתכם') + ' בפעם הבאה.</p><button class="btn" id="go" type="button">כניסה למשחקים</button>' + (up ? '<br><button class="btn alt" type="button" onclick="location.reload()" style="margin-top:12px">חזרה למשחקים</button>' : '') + '<div class="msg" id="msg" role="status"></div></div></main>';
     $('#go').onclick = function () {
       var b = this; b.disabled = true; $('#msg').textContent = 'עוברים לדף הכניסה...';
       import('https://esm.sh/@wix/sdk@1.21.16').then(function (m) {
@@ -53,12 +61,14 @@
   /* חמישה תחומים > נושא > תת נושא (חן, 26.12.26). מסכים: ראשי, תחום (הנושאים, וכל נושא פותח את הרמות שלו תחתיו), רשימת משחקים, משחק. בכל מסך חוזרים רמה אחת אחורה. העץ המלא נמצא בתפריט */
   var byId = function (id) { return T.filter(function (t) { return t.id === id })[0] };
   var areaArt = function (g) { return /^[a-z]+$/.test(g.art) ? '<img src="../art/' + g.art + '.png" alt="">' : '<bdi' + (/\d/.test(g.art) ? ' dir="ltr"' : '') + '>' + g.art + '</bdi>' };
+  var lk = function (t) { return isO(t) ? '' : ' lk' };
+  var leaf = function (x, n) { return '<button class="leaf' + lk(x) + '" type="button" data-t="' + x.id + '"><b>' + esc(n) + '</b><i>' + cnt(x) + (isO(x) ? '' : I('lock')) + '</i></button>' };
   function subs(i, menu) { var g = D.groups[i]; return g.subs.map(function (u, j) { var t = byId(u.ids[0]), one = u.ids.length === 1, bd = badge({ b: u.b, t: u.n });
-    if (one) return menu ? mt(t, u.n) : '<div class="sub"><button class="sh" type="button" data-t="' + t.id + '">' + bd + '<span><b>' + esc(u.n) + '</b><i>' + cnt(t) + '</i></span>' + I('next') + '</button></div>';
-    return '<div class="sub"><button class="sh" type="button" aria-expanded="false" data-as="' + i + '.' + j + '">' + bd + '<span><b>' + esc(u.n) + '</b><i>' + cntAll(u.ids) + '</i></span>' + I('down') + '</button><div class="sb" hidden>' + u.ids.map(function (id) { var x = byId(id), n = x.sub || x.t; return menu ? mt(x, n) : '<button class="leaf" type="button" data-t="' + id + '"><b>' + esc(n) + '</b><i>' + cnt(x) + '</i></button>' }).join('') + '</div></div>' }).join('') }
+    if (one) return menu ? mt(t, u.n) : '<div class="sub' + lk(t) + '"><button class="sh" type="button" data-t="' + t.id + '">' + bd + '<span><b>' + esc(u.n) + '</b><i>' + cnt(t) + '</i></span>' + I(isO(t) ? 'next' : 'lock') + '</button></div>';
+    return '<div class="sub' + (u.ids.some(function (id) { return isO(byId(id)) }) ? '' : ' lk') + '"><button class="sh" type="button" aria-expanded="false" data-as="' + i + '.' + j + '">' + bd + '<span><b>' + esc(u.n) + '</b><i>' + cntAll(u.ids) + '</i></span>' + I('down') + '</button><div class="sb" hidden>' + u.ids.map(function (id) { var x = byId(id), n = x.sub || x.t; return menu ? mt(x, n) : leaf(x, n) }).join('') + '</div></div>' }).join('') }
   var ahead = function (g) { return '<span class="aa" aria-hidden="true">' + areaArt(g) + '</span><b>' + esc(g.n) + '<i class="ac">' + cntAll([].concat.apply([], g.subs.map(function (u) { return u.ids }))) + '</i></b>' };
   function tree() { return D.groups.map(function (g, i) { return '<section class="area ' + g.tone + '"><button class="ah" type="button" aria-expanded="false" data-ag="' + i + '">' + ahead(g) + I('down') + '</button><div class="ab" hidden>' + subs(i, 1) + '</div></section>' }).join('') }
-  var mt = function (t, n) { return '<div class="mt" data-m="' + t.id + '"><button type="button" aria-expanded="false"><span>' + esc(n) + '</span>' + I('down') + '</button><div class="ml"></div></div>' };
+  var mt = function (t, n) { return !isO(t) ? leaf(t, n) : '<div class="mt" data-m="' + t.id + '"><button type="button" aria-expanded="false"><span>' + esc(n) + '</span>' + I('down') + '</button><div class="ml"></div></div>' };
   function where(t) { for (var i = 0; i < D.groups.length; i++) for (var j = 0; j < D.groups[i].subs.length; j++) if (D.groups[i].subs[j].ids.indexOf(t.id) >= 0) return [i, D.groups[i].subs[j].ids.length > 1 ? j : -1]; return [-1, -1] }
   function show(root, g, s) {
     [].forEach.call(root.querySelectorAll('[data-ag],[data-as]'), function (b) { var on = b.dataset.ag ? +b.dataset.ag === g : b.dataset.as === g + '.' + s; b.setAttribute('aria-expanded', on); b.nextElementSibling.hidden = !on; b.parentNode.classList.toggle('op', on) });
@@ -74,9 +84,9 @@
   function see(x) { var r = x.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) x.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }) }
   function badge(t) { if (t.b) return '<div class="bd' + (t.b.length > 7 ? ' l' : '') + '" aria-hidden="true"><bdi' + (/^[\d+\-×, ]+$/.test(t.b) ? ' dir="ltr"' : '') + '>' + t.b + '</bdi></div>'; for (var i = 0; i < ART.length; i++) if (ART[i][0].test(t.t)) return '<div class="bd"><img src="../art/' + ART[i][1] + '.png" alt=""></div>'; return '<div class="bd"><img src="../art/tablet.png" alt=""></div>' }
   var nDone = function (t) { return t.g.filter(function (g) { return done[t.id + g.id] }).length };
-  var cnt = function (t) { var d = nDone(t), n = t.g.length; return d ? 'שיחקתם ב-' + d + ' מתוך ' + n : (n === 1 ? 'משחק אחד' : n + ' משחקים') };
+  var cnt = function (t) { if (!isO(t)) return when(t); var d = nDone(t), n = t.g.length; return d ? 'שיחקתם ב-' + d + ' מתוך ' + n : (n === 1 ? 'משחק אחד' : n + ' משחקים') };
   /* כמה משחקים יש בנושא שלם או בתחום שלם (חן, 30.12.26: "למה כתוב כמה משחקים רק בחלק?") */
-  var cntAll = function (ids) { var L = []; ids.forEach(function (id) { var t = byId(id); if (t) t.g.forEach(function (g) { L.push({ id: g.id, k: t.id }) }) }); var d = L.filter(function (x) { return done[x.k + x.id] }).length, n = L.length; return d ? 'שיחקתם ב-' + d + ' מתוך ' + n : (n === 1 ? 'משחק אחד' : n + ' משחקים') };
+  var cntAll = function (ids) { var L = [], N = 0, X = ids.map(byId).filter(Boolean); if (X.length && !X.some(isO)) return when(X.sort(function (a, b) { return a.d - b.d })[0]); X.forEach(function (t) { N += t.g.length }); ids.forEach(function (id) { var t = byId(id); if (t && isO(t)) t.g.forEach(function (g) { L.push({ id: g.id, k: t.id }) }) }); var d = L.filter(function (x) { return done[x.k + x.id] }).length, n = L.length; return d ? 'שיחקתם ב-' + d + ' מתוך ' + n : N > n ? (n === 1 ? 'משחק אחד פתוח' : n + ' משחקים פתוחים') + ' מתוך ' + N : (n === 1 ? 'משחק אחד' : n + ' משחקים') };
   function boot(d) {
     D = d; d.groups.forEach(function (g) { g.topics.forEach(function (t) { t.tone = g.tone; t.gn = g.n; T.push(t) }) });
     try { done = JSON.parse(ls.g('gs-done-' + K) || '{}') || {} } catch (e) {}
@@ -89,7 +99,7 @@
     closeMenu(); var hs = location.hash.slice(1), h = hs.split('/'), t = byId(h[0]), a = /^area-\d$/.test(h[0]) ? D.groups[+h[0].slice(5)] : null;
     if (swap) trail[Math.max(0, trail.length - 1)] = hs; else if (trail.length > 1 && trail[trail.length - 2] === hs) trail.pop(); else if (trail[trail.length - 1] !== hs) trail.push(hs); swap = 0;
     if (t) { var w = where(t); if (w[1] >= 0) openS[w[0]] = w[1] }
-    if (t && h[1]) { var i = t.g.map(function (g) { return g.id }).indexOf(h[1]); if (i >= 0) return play(t, i) }
+    if (t && h[1] && isO(t)) { var i = t.g.map(function (g) { return g.id }).indexOf(h[1]); if (i >= 0) return play(t, i) }
     stop(); scrollTo(0, 0); if (t) topic(t); else if (a) area(D.groups.indexOf(a)); else home();
   }
   function to(hs, rep) { if (location.hash.slice(1) === hs) return closeMenu(); if (rep) { swap = 1; location.replace('#' + hs) } else location.hash = hs }
@@ -99,17 +109,22 @@
   var gcard = function (t, g, w) { return '<button class="game" data-t="' + t.id + '" data-g="' + g.id + '"><img loading="lazy" src="' + thumb(g) + '" alt=""><b>' + esc(g.n) + '</b>' + (w ? '<small>' + esc(t.t + (t.sub ? ', ' + t.sub : '')) + '</small>' : '') + (done[t.id + g.id] ? '<span class="ok" role="img" aria-label="שיחקתם">' + I('ok', '#fff') + '</span>' : '') + '</button>' };
   function find(q) {
     var w = plain(q).split(' ').filter(Boolean), out = []; if (!w.length) return out;
-    T.forEach(function (t) { t.g.forEach(function (g) { var s = ' ' + plain(g.n + ' ' + t.t + ' ' + t.sub + ' ' + t.gn) + ' ', name = ' ' + plain(g.n + ' ' + t.t) + ' ';
+    T.filter(isO).forEach(function (t) { t.g.forEach(function (g) { var s = ' ' + plain(g.n + ' ' + t.t + ' ' + t.sub + ' ' + t.gn) + ' ', name = ' ' + plain(g.n + ' ' + t.t) + ' ';
       if (w.every(function (x) { return x.length === 1 ? s.indexOf(' ' + x + ' ') >= 0 : s.indexOf(x) >= 0 })) out.push([w.every(function (x) { return (' ' + plain(g.n) + ' ').indexOf(x.length === 1 ? ' ' + x + ' ' : x) >= 0 }) ? 0 : w.every(function (x) { return name.indexOf(x) >= 0 }) ? 1 : 2, t, g]) }) });
     return out.sort(function (a, b) { return a[0] - b[0] }).slice(0, 60);
   }
+  /* שכן פתוח: "הבא" ו"הקודם" מדלגים על נושאים שעוד לא נפתחו */
+  var near = function (t, k) { for (var i = T.indexOf(t) + k; T[i]; i += k) if (isO(T[i])) return T[i] };
+  var upBtn = '<button class="btn alt" type="button" data-re>קיבלתי גישה לכל השיעורים</button>';
+  function soon() { var L = T.filter(function (t) { return !isO(t) }).sort(function (a, b) { return a.d - b.d }); if (!L.length) return ''; var d = L[0].d, seen = {}, N = L.filter(function (t) { return t.d === d && !seen[t.t] && (seen[t.t] = 1) }).map(function (t) { return esc(t.t) });
+    return '<div class="soon">' + I('lock') + '<p>המשחקים נפתחים בהדרגה, כמו בתוכנית.<br><b>' + when(L[0]).replace('ייפתח', 'ייפתחו') + ':</b> ' + N.join(', ') + '</p></div>' }
   function home() {
     var L = null; try { L = JSON.parse(ls.g('gs-last-' + K)) } catch (e) {}
-    var lt = L && T.filter(function (t) { return t.id === L[0] })[0], lg = lt && lt.g.filter(function (g) { return g.id === L[1] })[0], sa = standalone();
+    var lt = L && T.filter(function (t) { return t.id === L[0] && isO(t) })[0], lg = lt && lt.g.filter(function (g) { return g.id === L[1] })[0], sa = standalone();
     $('#home').innerHTML = '<div class="wrap"><header class="head"><img src="../art/tablet.png" alt=""><h1>המשחקים של חן</h1><p>בחרו נושא ושחקו</p></header>' +
       (lg ? '<button class="cont" data-t="' + lt.id + '" data-g="' + lg.id + '"><img src="' + thumb(lg) + '" alt=""><span><b>המשיכו מכאן</b>' + esc(lg.n) + '<br>' + esc(lt.t + (lt.sub ? ', ' + lt.sub : '')) + '</span></button>' : '') +
-      '<div class="tree">' + D.groups.map(function (g, i) { return '<button class="area ah ' + g.tone + '" type="button" data-a="' + i + '">' + ahead(g) + I('next') + '</button>' }).join('') + '</div>' +
-      (sa ? '' : '<div class="foot"><button class="btn" id="add" type="button">הורדת האפליקציה</button></div>') + '<p class="copy">© חן קלימיאן, לדבר עם ילדים. הגישה אישית ואין להעביר אותה.</p></div>';
+      soon() + '<div class="tree">' + D.groups.map(function (g, i) { return '<button class="area ah ' + g.tone + '" type="button" data-a="' + i + '">' + ahead(g) + I('next') + '</button>' }).join('') + '</div>' +
+      '<div class="foot">' + (sa ? '' : '<button class="btn" id="add" type="button">הורדת האפליקציה</button>') + (T.every(isO) ? '' : upBtn) + '</div>' + '<p class="copy">© חן קלימיאן, לדבר עם ילדים. הגישה אישית ואין להעביר אותה.</p></div>';
     if ($('#add')) $('#add').onclick = install;
   }
   function area(i) {
@@ -120,20 +135,20 @@
   /* "הרמה הבאה" כשממשיכים באותו נושא, "הנושא הבא" כשעוברים לנושא אחר */
   var nextName = function (t, n) { var a = where(t), b = where(n); return a[0] === b[0] && a[1] >= 0 && a[1] === b[1] ? 'הרמה הבאה' : 'הנושא הבא' };
   function topic(t) {
-    var n = T[T.indexOf(t) + 1], w = where(t);
-    $('#home').innerHTML = '<div class="wrap"><div class="bar"><button class="pill" type="button" data-up="area-' + w[0] + '">' + I('prev') + 'ל' + esc(D.groups[w[0]].n) + '</button>' + (n ? '<button class="pill" type="button" data-t="' + n.id + '" data-r>' + nextName(t, n) + I('next') + '</button>' : '') + '</div><div class="tt">' + (t.b && t.t.indexOf(t.b) >= 0 ? '' : badge(t)) + '<h1>' + esc(t.t) + '</h1><p>' + (t.sub ? esc(t.sub) + '<br>' : '') + 'בחרו משחק</p></div><section class="panel ' + t.tone + '"><div class="grid">' + t.g.map(function (g) { return gcard(t, g) }).join('') + '</div></section></div>';
+    var n = near(t, 1), w = where(t), o = isO(t);
+    $('#home').innerHTML = '<div class="wrap"><div class="bar"><button class="pill" type="button" data-up="area-' + w[0] + '">' + I('prev') + 'ל' + esc(D.groups[w[0]].n) + '</button>' + (n ? '<button class="pill" type="button" data-t="' + n.id + '" data-r>' + nextName(t, n) + I('next') + '</button>' : '') + '</div><div class="tt">' + (t.b && t.t.indexOf(t.b) >= 0 ? '' : badge(t)) + '<h1>' + esc(t.t) + '</h1><p>' + (t.sub ? esc(t.sub) + '<br>' : '') + (o ? 'בחרו משחק' : '') + '</p></div><section class="panel ' + t.tone + '">' + (o ? '<div class="grid">' + t.g.map(function (g) { return gcard(t, g) }).join('') + '</div>' : '<div class="lkp">' + I('lock') + '<h2>' + when(t) + '</h2><p>המשחקים נפתחים בהדרגה, באותו יום שבו השיעור נפתח בתוכנית.</p>' + upBtn + '</div>') + '</section></div>';
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-t],[data-a],[data-up]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('[data-t],[data-a],[data-up],[data-re]'); if (!b) return; if (b.hasAttribute('data-re')) { scrollTo(0, 0); return gate(1) }
     if (b.hasAttribute('data-up')) return up(b.dataset.up); if (b.dataset.a) return to('area-' + b.dataset.a);
     var t = byId(b.dataset.t); if (t) go(t, b.dataset.g && t.g.filter(function (g) { return g.id === b.dataset.g })[0], b.hasAttribute('data-r') || (cur && b.closest('#menu')));
   });
 
   /* ---------- משחק ---------- */
   function play(t, i) {
-    var g = t.g[i], ti = T.indexOf(t), nt = T[ti + 1], last = i === t.g.length - 1; cur = { t: t, i: i, g: g };
+    var g = t.g[i], pt = near(t, -1), nt = near(t, 1), last = i === t.g.length - 1; cur = { t: t, i: i, g: g };
     ls.s('gs-last-' + K, JSON.stringify([t.id, g.id])); $('#home').hidden = true; var p = $('#play'); p.hidden = false;
-    var pv = i ? [t, t.g[i - 1]] : ti ? [T[ti - 1], T[ti - 1].g.slice(-1)[0]] : null, nx = !last ? [t, t.g[i + 1]] : nt ? [nt, nt.g[0]] : null; cur.nx = nx; cur.last = last; cur.nt = nt;
+    var pv = i ? [t, t.g[i - 1]] : pt ? [pt, pt.g.slice(-1)[0]] : null, nx = !last ? [t, t.g[i + 1]] : nt ? [nt, nt.g[0]] : null; cur.nx = nx; cur.last = last; cur.nt = nt;
     var nn = nt ? nextName(t, nt) : 'הנושא הבא'; cur.nn = nn;
     p.innerHTML = '<header class="tb"><button data-up="' + t.id + '" type="button">' + I('prev') + '<span class="bl">רשימת<br>המשחקים</span></button><div><b>' + esc(t.t) + '</b><span>' + esc(t.sub ? t.sub.replace(/:.*/, '') + ', ' : '') + 'משחק ' + (i + 1) + ' מתוך ' + t.g.length + '</span></div><button id="bm" type="button">' + I('menu') + 'תפריט</button></header>' +
       '<div class="fr' + (/^(games|abgd)$/.test(g.t) ? ' wide' : '') + '"><div class="ld" role="status">המשחק נטען...</div></div>' +

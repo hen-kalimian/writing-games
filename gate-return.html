@@ -14,12 +14,18 @@ const APP = (back.match(/\/kids-games\/(training|prep)\//) || [])[1];
 const PLAN = { training: ['3c761d8b-07b7-4210-b6fb-afc39bbe0086'], prep: ['58426a05-4bf0-403c-92a2-593a4e5da094', '5c090071-c9db-46f7-86ae-21c9775c3998', '338294ac-2f03-4d90-824c-edc41aed331c', '2bbf8516-baf6-4104-8418-6571fa8aad56'] }[APP]; // הכנה: כל גרסאות "הכנה לכיתה א' + בונוסים" ו"כל השיעורים פתוחים" (חן, 29.12.26)
 const OWNER = ['57b05478-fcbc-4008-843b-abb910c9dd55']; // חן, כדי שתוכל להיכנס ולבדוק
 let CHECK = false; try { CHECK = localStorage.getItem('gs-check') === '1'; localStorage.removeItem('gs-check') } catch (e) {} // מצב בדיקה: גם חן נבדקת כמו כל משתתפת
+/* הכנה (חן, 30.12.26): "כל השיעורים פתוחים" = הכול פתוח. בתוכנית הרגילה נשמר תאריך ההצטרפות, והאפליקציה פותחת כל נושא ביום שבו הוא נפתח בתוכנית */
+const ALLOPEN = '2bbf8516-baf6-4104-8418-6571fa8aad56'; let START = 'open';
+function startOf(list) {
+  if (APP !== 'prep' || list.some(o => o.planId === ALLOPEN)) return 'open';
+  const d = list.map(o => Date.parse(o.startDate || o.createdDate)); return d.length && d.every(x => x > 0) ? String(Math.min(...d)) : 'open';
+}
 async function hasPlan(tok) {
   const H = { Authorization: tok.accessToken.value, 'content-type': 'application/json' };
   try { const r = await fetch('https://www.wixapis.com/members/v1/members/my', { headers: H }); window.__my = r.status; if (r.ok) { const j = await r.json(); if (!CHECK && OWNER.includes(j.member && j.member.id)) return true } } catch (e) {}
   const r = await fetch('https://www.wixapis.com/pricing-plans/v2/member/orders?limit=50', { headers: H }); window.__ord = r.status;
   if (!r.ok) { window.__ordErr = (await r.text()).slice(0, 300); throw new Error('orders ' + r.status) }
-  const j = await r.json(); return (j.orders || []).some(o => o.status === 'ACTIVE' && PLAN.includes(o.planId));
+  const j = await r.json(), mine = (j.orders || []).filter(o => o.status === 'ACTIVE' && PLAN.includes(o.planId)); START = startOf(mine); return mine.length > 0;
 }
 async function hasAccess(tok) {
   const H = { Authorization: tok.accessToken.value, 'content-type': 'application/json' };
@@ -37,7 +43,7 @@ try {
   window.__tokens = true;
   if (APP) {
     if (await hasPlan(tk)) {
-      const u = Date.now() + 30 * 864e5; localStorage.setItem('gs-ok-' + APP, String(u)); localStorage.setItem('wg-member-until', String(Date.now() + 864e5));
+      const u = Date.now() + 30 * 864e5; localStorage.setItem('gs-ok-' + APP, String(u)); localStorage.setItem('gs-start-' + APP, START); localStorage.setItem('wg-member-until', String(Date.now() + 864e5));
       window.__result = 'ok'; location.replace(back);
     } else {
       window.__result = 'noaccess';

@@ -7,6 +7,16 @@ import crypto from 'crypto';
 import { fileURLToPath } from 'url';
 const DIR = path.dirname(fileURLToPath(import.meta.url)), WG = path.join(DIR, '..'), BASE = 'https://hen-kalimian.github.io/writing-games/';
 const raw = JSON.parse(fs.readFileSync(path.join(WG, '../ww/all_games_raw.json'), 'utf8'));
+/* ימי הפתיחה של כל פרק בתוכנית ההכנה הרגילה (חן, 30.12.26): d = כמה ימים אחרי ההצטרפות הנושא נפתח באפליקציה. אם אין חיבור, נשארים הימים מהבנייה הקודמת */
+const DL = {}, OLD = {};
+try { JSON.parse(fs.readFileSync(path.join(DIR, 'prep/data.json'), 'utf8')).groups.forEach(g => g.topics.forEach(t => { if (t.d) OLD[t.id] = t.d })) } catch (e) { }
+const dripOk = await (async () => { try {
+  const key = fs.readFileSync('C:/Users/USER/.config/agents-hub/wix-programs-key.txt', 'utf8').trim();
+  for (const p of ['5f4cea94', '251a0f21', '24c1bd44']) { const pid = raw.find(x => x.pid.startsWith(p)).pid;
+    const r = await fetch('https://www.wixapis.com/online-programs/v3/sections/query', { method: 'POST', headers: { Authorization: key, 'wix-site-id': 'bb8527bf-769e-45a0-8b73-bd207b68dc55', 'content-type': 'application/json' }, body: JSON.stringify({ query: { filter: { programId: pid }, cursorPaging: { limit: 100 } } }) });
+    const j = await r.json(); if (!r.ok || !(j.sections || []).length) throw new Error(p + ' ' + r.status); j.sections.forEach(x => DL[pid + '|' + (x.description.title || '').trim()] = x.delayInDays || 0) }
+  return true } catch (e) { console.log('ימי הפתיחה לא נקראו, נשארים הקודמים:', e.message); return false } })();
+const dayOf = (s, id) => (dripOk ? DL[s.pid + '|' + s.section.trim()] : OLD[id]) || 0;
 const steps = p => raw.filter(x => x.pid.startsWith(p)).sort((a, b) => a.sectionOrder - b.sectionOrder || a.order - b.order);
 const MODE = { 3: 'drag', 46: 'find', 71: 'balloon', 45: 'mole', 48: 'plane', 49: 'maze', 82: 'fly', 30: 'box', 35: 'tf', 5: 'quiz', 69: 'tv', 25: 'memory', 2: 'sort', 81: 'speed', 8: 'wheel', 70: 'deck', 22: 'labels', 38: 'anagram', 72: 'order', 36: 'cloze', 54: 'order', 99: 'connect', 86: 'pinsort' };
 const NAME = { drag: 'גררו והתאימו', find: 'מצאו את הנכון', balloon: 'בלונים', mole: 'חפרפרת', plane: 'טיסה במטוס', maze: 'מבוך', fly: 'פרפרים', box: 'פתחו את הקופסאות', tf: 'נכון או לא נכון', quiz: 'חידון', tv: 'חידון בטלוויזיה', memory: 'משחק זיכרון', sort: 'מיון לקבוצות', speed: 'רכבת', train: 'רכבת', wheel: 'גלגל', deck: 'קלפים', labels: 'התאמת אותיות', anagram: 'סדרו את האותיות', order: 'בנו משפט', cloze: 'השלימו את החסר', connect: 'מתיחת קו', pinsort: 'נעצו וחברו', fish: 'דגים', match: 'התאימו זוגות', ldeck: 'לוטו', lotto: 'לוטו', reread: 'קראו שוב', pick: 'מצאו את הנכון' };
@@ -53,7 +63,7 @@ function topicOf(s, over = {}) {
 const hasVid = x => /"(?:video|yt)": ?"[^"]/.test(fs.readFileSync(path.join(WG, x.u.split('?')[0].replace(/\/$/, '/index.html')), 'utf8'));
 function tinyFirst(g, t) { const T = g.filter(x => x.t === 'games' || x.t === 'abgd'); if (!T.length) return g; const f = T.find(hasVid) || T[0]; if (g[0] !== f) console.log('TinyTap הועבר לראש:', t.t, t.sub, f.n); return [f, ...g.filter(x => x !== f)] }
 function group(name, tone, list) {
-  return { n: name, tone, topics: list.map(s => { const t = topicOf(s); let g = s.urls.map(u => one(u, t)).filter(Boolean); if (/^צעד 4/.test(s.step)) g.sort((a, b) => SOC.findIndex(x => a.u.includes(x)) - SOC.findIndex(x => b.u.includes(x))); const seen = new Set(); g = g.filter(x => !seen.has(x.id) && seen.add(x.id)); g = tinyFirst(g, t); const c = {}, tot = {}; g.forEach(x => tot[x.n] = (tot[x.n] || 0) + 1); g.forEach(x => { if (tot[x.n] > 1) { c[x.n] = (c[x.n] || 0) + 1; x.n += ' ' + c[x.n] } }); return { id: t.id, t: t.t, sub: t.sub, b: t.b, g } }).filter(t => t.g.length) };
+  return { n: name, tone, topics: list.map(s => { const t = topicOf(s); let g = s.urls.map(u => one(u, t)).filter(Boolean); if (/^צעד 4/.test(s.step)) g.sort((a, b) => SOC.findIndex(x => a.u.includes(x)) - SOC.findIndex(x => b.u.includes(x))); const seen = new Set(); g = g.filter(x => !seen.has(x.id) && seen.add(x.id)); g = tinyFirst(g, t); const c = {}, tot = {}; g.forEach(x => tot[x.n] = (tot[x.n] || 0) + 1); g.forEach(x => { if (tot[x.n] > 1) { c[x.n] = (c[x.n] || 0) + 1; x.n += ' ' + c[x.n] } }); const d = dayOf(s, t.id); return { id: t.id, t: t.t, sub: t.sub, b: t.b, ...(d ? { d } : {}), g } }).filter(t => t.g.length) };
 }
 /* חמישה תחומים, ובכל תחום שלוש רמות: תחום > נושא > תת נושא (חן, 26.12.26). הנושאים הם הפרקים של חן בתוכניות.
    נושא עם תת נושא אחד נפתח ישר למשחקים. שלב חדש שלא מופיע כאן מקבל נושא משלו. */
