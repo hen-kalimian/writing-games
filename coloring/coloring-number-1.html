@@ -68,10 +68,10 @@ function pick(i){__csnd(520+i*40,.12,.08);color=COLORS[i][0];[].forEach.call(pot
 function fontStr(sz){return '900 '+sz+'px Rubik, "Arial Hebrew", Arial, sans-serif'}
 function layout(){
   var r=board.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
-  var s=Math.max(200,Math.round(r.width*dpr)); if(s===S) return; S=s;
+  var s=Math.max(200,Math.round(r.width*dpr)); if(s===S) return; /* 30.12.26: הציור של הילד נשמר בכל שינוי גודל (הגדלה, סיבוב המסך) */ var w0=cPaint.width,keep=document.createElement('canvas'); keep.width=keep.height=w0; keep.getContext('2d').drawImage(cPaint,0,0); S=s;
   [cBase,cPaint,cLine,mask].forEach(function(c){c.width=S;c.height=S});
   brush=S*0.0195;
-  drawMask(); drawBase(); px.clearRect(0,0,S,S); done=false; drawOutline();
+  drawMask(); drawBase(); px.globalCompositeOperation='source-over'; px.drawImage(keep,0,0,S,S); px.globalCompositeOperation='destination-in'; px.drawImage(mask,0,0); px.globalCompositeOperation='source-over'; if(last){last={x:last.x*S/w0,y:last.y*S/w0}} drawOutline();
 }
 function glyphBox(){
   if(PATHS.length){
