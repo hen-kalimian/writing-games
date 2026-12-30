@@ -47,8 +47,8 @@
   var areaArt = function (g) { return /^[a-z]+$/.test(g.art) ? '<img src="../art/' + g.art + '.png" alt="">' : '<bdi' + (/\d/.test(g.art) ? ' dir="ltr"' : '') + '>' + g.art + '</bdi>' };
   function subs(i, menu) { var g = D.groups[i]; return g.subs.map(function (u, j) { var t = byId(u.ids[0]), one = u.ids.length === 1, bd = badge({ b: u.b, t: u.n });
     if (one) return menu ? mt(t, u.n) : '<div class="sub"><button class="sh" type="button" data-t="' + t.id + '">' + bd + '<span><b>' + esc(u.n) + '</b><i>' + cnt(t) + '</i></span>' + I('next') + '</button></div>';
-    return '<div class="sub"><button class="sh" type="button" aria-expanded="false" data-as="' + i + '.' + j + '">' + bd + '<span><b>' + esc(u.n) + '</b></span>' + I('down') + '</button><div class="sb" hidden>' + u.ids.map(function (id) { var x = byId(id), n = x.sub || x.t; return menu ? mt(x, n) : '<button class="leaf" type="button" data-t="' + id + '"><b>' + esc(n) + '</b><i>' + cnt(x) + '</i></button>' }).join('') + '</div></div>' }).join('') }
-  var ahead = function (g) { return '<span class="aa" aria-hidden="true">' + areaArt(g) + '</span><b>' + esc(g.n) + '</b>' };
+    return '<div class="sub"><button class="sh" type="button" aria-expanded="false" data-as="' + i + '.' + j + '">' + bd + '<span><b>' + esc(u.n) + '</b><i>' + cntAll(u.ids) + '</i></span>' + I('down') + '</button><div class="sb" hidden>' + u.ids.map(function (id) { var x = byId(id), n = x.sub || x.t; return menu ? mt(x, n) : '<button class="leaf" type="button" data-t="' + id + '"><b>' + esc(n) + '</b><i>' + cnt(x) + '</i></button>' }).join('') + '</div></div>' }).join('') }
+  var ahead = function (g) { return '<span class="aa" aria-hidden="true">' + areaArt(g) + '</span><b>' + esc(g.n) + '<i class="ac">' + cntAll([].concat.apply([], g.subs.map(function (u) { return u.ids }))) + '</i></b>' };
   function tree() { return D.groups.map(function (g, i) { return '<section class="area ' + g.tone + '"><button class="ah" type="button" aria-expanded="false" data-ag="' + i + '">' + ahead(g) + I('down') + '</button><div class="ab" hidden>' + subs(i, 1) + '</div></section>' }).join('') }
   var mt = function (t, n) { return '<div class="mt" data-m="' + t.id + '"><button type="button" aria-expanded="false"><span>' + esc(n) + '</span>' + I('down') + '</button><div class="ml"></div></div>' };
   function where(t) { for (var i = 0; i < D.groups.length; i++) for (var j = 0; j < D.groups[i].subs.length; j++) if (D.groups[i].subs[j].ids.indexOf(t.id) >= 0) return [i, D.groups[i].subs[j].ids.length > 1 ? j : -1]; return [-1, -1] }
@@ -67,6 +67,8 @@
   function badge(t) { if (t.b) return '<div class="bd' + (t.b.length > 7 ? ' l' : '') + '" aria-hidden="true"><bdi' + (/^[\d+\-×, ]+$/.test(t.b) ? ' dir="ltr"' : '') + '>' + t.b + '</bdi></div>'; for (var i = 0; i < ART.length; i++) if (ART[i][0].test(t.t)) return '<div class="bd"><img src="../art/' + ART[i][1] + '.png" alt=""></div>'; return '<div class="bd"><img src="../art/tablet.png" alt=""></div>' }
   var nDone = function (t) { return t.g.filter(function (g) { return done[t.id + g.id] }).length };
   var cnt = function (t) { var d = nDone(t), n = t.g.length; return d ? 'שיחקתם ב-' + d + ' מתוך ' + n : (n === 1 ? 'משחק אחד' : n + ' משחקים') };
+  /* כמה משחקים יש בנושא שלם או בתחום שלם (חן, 30.12.26: "למה כתוב כמה משחקים רק בחלק?") */
+  var cntAll = function (ids) { var L = []; ids.forEach(function (id) { var t = byId(id); if (t) t.g.forEach(function (g) { L.push({ id: g.id, k: t.id }) }) }); var d = L.filter(function (x) { return done[x.k + x.id] }).length, n = L.length; return d ? 'שיחקתם ב-' + d + ' מתוך ' + n : (n === 1 ? 'משחק אחד' : n + ' משחקים') };
   function boot(d) {
     D = d; d.groups.forEach(function (g) { g.topics.forEach(function (t) { t.tone = g.tone; t.gn = g.n; T.push(t) }) });
     try { done = JSON.parse(ls.g('gs-done-' + K) || '{}') || {} } catch (e) {}

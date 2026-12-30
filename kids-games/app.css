@@ -117,3 +117,5 @@ h1.ah b{font-size:clamp(23px,5vw,30px);color:#B8236B}.area.page{max-width:720px;
 .msg{min-height:24px;color:#B8236B;font-size:16px;margin-top:12px}
 #inst{position:fixed;inset:0;z-index:30;background:rgba(74,34,48,.45);display:grid;place-items:center;padding:14px;overflow:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.ah b .ac{display:block;font:500 .62em/1.3 'Open Sans',Rubik,sans-serif;font-style:normal;opacity:.85;margin-top:2px}

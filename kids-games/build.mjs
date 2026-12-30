@@ -49,8 +49,11 @@ function topicOf(s, over = {}) {
   t = t.replace(/^מנייה והתאמת כמות למספר/, 'מנייה וכמויות').replace(/^משחק ההיכרות|^משחק היכרות/, 'משחק היכרות').replace(/ - המקל| - הרמזור| ?הפיצוץ/, '').trim();
   return { id: s.stepId.slice(0, 8), t, sub, b, num: /ספר|מספר|מנייה|חיבור|חיסור|כפל|חשבון|רצף/.test(t), short: t, ...over };
 }
+/* כלל קבוע (חן, 30.12.26): משחק TinyTap עם הסרטון תמיד ראשון בכל נושא. אם אין בנושא TinyTap עם סרטון, ה-TinyTap הראשון */
+const hasVid = x => /"(?:video|yt)": ?"[^"]/.test(fs.readFileSync(path.join(WG, x.u.split('?')[0].replace(/\/$/, '/index.html')), 'utf8'));
+function tinyFirst(g, t) { const T = g.filter(x => x.t === 'games' || x.t === 'abgd'); if (!T.length) return g; const f = T.find(hasVid) || T[0]; if (g[0] !== f) console.log('TinyTap הועבר לראש:', t.t, t.sub, f.n); return [f, ...g.filter(x => x !== f)] }
 function group(name, tone, list) {
-  return { n: name, tone, topics: list.map(s => { const t = topicOf(s); let g = s.urls.map(u => one(u, t)).filter(Boolean); if (/^צעד 4/.test(s.step)) g.sort((a, b) => SOC.findIndex(x => a.u.includes(x)) - SOC.findIndex(x => b.u.includes(x))); const seen = new Set(); g = g.filter(x => !seen.has(x.id) && seen.add(x.id)); const c = {}, tot = {}; g.forEach(x => tot[x.n] = (tot[x.n] || 0) + 1); g.forEach(x => { if (tot[x.n] > 1) { c[x.n] = (c[x.n] || 0) + 1; x.n += ' ' + c[x.n] } }); return { id: t.id, t: t.t, sub: t.sub, b: t.b, g } }).filter(t => t.g.length) };
+  return { n: name, tone, topics: list.map(s => { const t = topicOf(s); let g = s.urls.map(u => one(u, t)).filter(Boolean); if (/^צעד 4/.test(s.step)) g.sort((a, b) => SOC.findIndex(x => a.u.includes(x)) - SOC.findIndex(x => b.u.includes(x))); const seen = new Set(); g = g.filter(x => !seen.has(x.id) && seen.add(x.id)); g = tinyFirst(g, t); const c = {}, tot = {}; g.forEach(x => tot[x.n] = (tot[x.n] || 0) + 1); g.forEach(x => { if (tot[x.n] > 1) { c[x.n] = (c[x.n] || 0) + 1; x.n += ' ' + c[x.n] } }); return { id: t.id, t: t.t, sub: t.sub, b: t.b, g } }).filter(t => t.g.length) };
 }
 /* חמישה תחומים, ובכל תחום שלוש רמות: תחום > נושא > תת נושא (חן, 26.12.26). הנושאים הם הפרקים של חן בתוכניות.
    נושא עם תת נושא אחד נפתח ישר למשחקים. שלב חדש שלא מופיע כאן מקבל נושא משלו. */
