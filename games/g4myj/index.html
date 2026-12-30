@@ -445,9 +445,8 @@ function renderP(s, t){ main.classList.add('gest');
     let drag = null;
     g.addEventListener('pointerdown', e => {
       if (st.lock || st.busy || t !== token) return; e.preventDefault();
-      g.setPointerCapture(e.pointerId);
       const p = toStage(e); drag = { dx: p.x - st.tx, dy: p.y - st.ty };
-      ov.appendChild(g); pickSnd(); // להעלות לחזית
+      ov.appendChild(g); try{ g.setPointerCapture(e.pointerId); }catch(x){} /*__CAPAFTER*/ pickSnd(); // להעלות לחזית
     });
     g.addEventListener('pointermove', e => { if (!drag) return; fingerSnd(e); const p = toStage(e); st.tx = p.x - drag.dx; st.ty = p.y - drag.dy; place(); });
     const drop = () => {
