@@ -183,7 +183,7 @@ var CH=[
   hh:.32,v0:.3,lift:.05,gh:.38,gx:-.12,endAt:.5,off:0,anim:'fly',goalTxt:'החד קרן הגיע אל הקשת ומצא אוצר',verb:'מעופף'},
  {id:'guy',name:'גיא הולך לבית הספר',sub:'מהאותיות הסודיות',hero:'art/guy_walk.png',steps:'art/guy_step',goal:'art/school.png',prize:'art/prize_guy.png',bg:'art/bg_street.jpg',far:'art/far_street.jpg',hz:.5,color:'#d6ecf8',
   hh:.44,lift:0,gh:.5,gx:-.185,endAt:.56,off:0,anim:'walk',goalTxt:'גיא הגיע לבית הספר וקיבל כוכב',verb:'הולך'},
- {id:'soccer',name:'הכדורגלן והגביע',sub:'רץ עם הכדור עד הגביע',hero:'art/soccer.png',goal:'art/soccer_goal.png',prize:'art/trophy.png',bg:'art/bg_pitch.jpg',far:'art/far_pitch.jpg',hz:.5,color:'#c9e7f6',
+ {id:'soccer',name:'הכדורגלן והגביע',sub:'רץ עם הכדור עד הגביע',hero:'art/soccer.png',steps:'art/soccer_step',goal:'art/soccer_goal.png',prize:'art/trophy.png',bg:'art/bg_pitch.jpg',far:'art/far_pitch.jpg',hz:.5,color:'#c9e7f6',
   hh:.42,lift:0,gh:.32,gx:-.08,endAt:.8,off:.3,anim:'run',word:'גול!',goalTxt:'הכדורגלן הבקיע גול וזכה בגביע',verb:'רץ'}
 ];
 var TM=[1,2,5,10];
@@ -277,7 +277,7 @@ function drawFar(p){
   if(c.anim==='crawl')sc='scale('+(1+Math.sin(t*3)*.03*on)+','+(1-Math.sin(t*3)*.04*on)+')';
   else if(c.anim==='fly'){y=-hh*.16-Math.sin(t*1.3)*hh*.07*on;sc='rotate('+Math.sin(t*1.3)*2.5+'deg)'}
   else if(c.anim==='walk'){y=-Math.abs(Math.sin(t*5))*hh*.022*on;sc='rotate('+Math.sin(t*5)*.8*on+'deg)';stepAt(on===1?t*5/Math.PI:.5)}
-  else{y=-Math.abs(Math.sin(t*7))*hh*.045*on;sc='rotate('+Math.sin(t*7)*2*on+'deg)'}
+  else{stepAt(on===1?t*7/Math.PI:0);y=0;sc='rotate('+Math.sin(t*7)*.8*on+'deg)'}
   /* הדמות מסתובבת לכיוון ההליכה בכל פיתול */
   var want=o.dx<0?-1:1;if(RD.face===undefined||!on||p===0)RD.face=want;RD.face+=(want-RD.face)*.16;var fc=Math.abs(RD.face)<.12?(want*.12):RD.face;
   hero.style.transform='translate('+(o.x-hw/2)+'px,'+(o.y-hh+hh*.02*o.v+y*o.v)+'px) scale('+o.v+')';
@@ -341,7 +341,7 @@ function draw(p){
   if(c.anim==='crawl'){sc='scale('+(1+Math.sin(t*3)*.03*u)+','+(1-Math.sin(t*3)*.04*u)+')'}
   else if(c.anim==='fly'){y=-Math.sin(t*1.3)*Hh*.025*u-Math.sin(p*Math.PI*2)*Hh*.03;sc='rotate('+(Math.sin(t*1.3)*2.5)+'deg)'}
   else if(c.anim==='walk'){stepAt(u===1?t*5/Math.PI:.5);y=-Math.abs(Math.sin(t*5))*Hh*.012*u;sc='rotate('+(Math.sin(t*5)*1.6*u)+'deg)'}
-  else {y=-Math.abs(Math.sin(t*7))*Hh*.02*u;sc='rotate('+(Math.sin(t*7)*2*u)+'deg)'}
+  else {stepAt(u===1?t*7/Math.PI:0);y=0;sc='rotate('+(Math.sin(t*7)*2*u)+'deg)'}
   hero.style.transform='translate('+x+'px,'+y+'px)';
   hero.firstElementChild.style.transform='scaleX(-1) '+sc;
   $('knob').style.right=(L.R-cx)+'px';
