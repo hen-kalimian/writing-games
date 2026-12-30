@@ -31,6 +31,19 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
 .times{display:grid;grid-template-columns:repeat(2,1fr);gap:clamp(10px,2vw,20px);width:min(560px,100%)}
 @media (min-width:760px){.times{grid-template-columns:repeat(4,1fr);width:min(880px,100%)}}
 .tbtn{border:0;border-radius:28px;background:var(--pink);color:var(--txt);font:inherit;font-weight:800;cursor:pointer;padding:clamp(14px,3vh,30px) 8px;box-shadow:0 6px 0 var(--pink2);display:flex;flex-direction:column;align-items:center;line-height:1}
+.tbtn.oth{grid-column:1/-1;flex-direction:row;justify-content:center;gap:12px;background:#fff;border:3px solid var(--pink2);padding:12px 14px;font-size:clamp(20px,4vw,28px)}
+.tbtn.oth small{margin:0;font-size:clamp(14px,2.4vw,20px)}
+.cust{display:none;flex-direction:column;align-items:center;gap:clamp(8px,2vh,16px);width:min(560px,100%)}
+#s2.c .cust{display:flex}#s2.c .times{display:none}
+.cf{display:flex;gap:clamp(10px,3vw,24px);justify-content:center;width:100%}
+.cf>div{flex:1;max-width:240px;background:var(--pink);border-radius:28px;box-shadow:0 6px 0 var(--pink2);padding:10px 8px 12px;text-align:center;color:var(--txt)}
+.cf label{display:block;font-weight:800;font-size:clamp(18px,3vw,24px);margin-bottom:6px}
+.cf .r{display:flex;align-items:center;justify-content:center;gap:6px}
+.cf input{width:2.1em;min-width:0;border:3px solid var(--pink2);border-radius:18px;background:#fff;color:var(--txt);font:inherit;font-weight:800;font-size:clamp(34px,8vw,56px);line-height:1.1;text-align:center;padding:2px 0;direction:ltr}
+.cf input:focus{outline:3px solid var(--fux);outline-offset:1px}
+.cf button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#fff;color:var(--fux);font:inherit;font-weight:800;font-size:28px;line-height:1;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 var(--pink2)}
+#cmsg{min-height:1.4em}
+@media (max-width:400px){.cf{gap:8px}.cf>div{padding:10px 4px 12px}.cf .r{gap:4px}.cf button{width:40px}.cf input{font-size:32px}}
 .tbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pink2)}
 .tbtn span{font-size:clamp(44px,9vw,84px)}
 .tbtn small{font-size:clamp(14px,2.4vw,22px);font-weight:600;margin-top:6px}
@@ -87,7 +100,9 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
 #topbtns{position:absolute;top:10px;right:10px;z-index:4;display:flex;gap:8px}
 #topbtns .cb{padding:8px 12px;min-height:44px;font-size:15px}
 @media (max-width:480px){#ctl{flex-wrap:nowrap;gap:6px;padding-left:6px;padding-right:6px}.cb.ic{padding:6px 8px 5px}.cb.main.ic{padding:8px 14px 6px}.cb.done{padding:10px 12px;font-size:16px;gap:5px}.cb small{font-size:11px}.cb svg{width:22px;height:22px}.cb.main svg{width:30px;height:30px}}
+@media (max-width:480px){#s3.lg #hud{justify-content:flex-end;padding-left:12px}#s3.lg #clock{font-size:34px;padding:2px 14px 0}}
 @media (max-width:360px){#ctl{gap:3px;padding-left:3px;padding-right:3px}.cb.ic{padding:5px 5px 4px}.cb.main.ic{padding:7px 10px 5px}.cb.done{padding:9px 9px;font-size:14px;gap:4px}.cb small{font-size:10px}.cb svg{width:20px;height:20px}.cb.main svg{width:26px;height:26px}#topbtns .cb{padding:6px 9px;font-size:13px;min-height:38px}#clock{transform:scale(.8);transform-origin:top center}}
+@media (max-height:430px) and (orientation:landscape){#fin{left:auto;right:8px;top:62px;transform:none;width:44%;gap:6px;padding:8px 10px 10px;border-radius:22px}#fin h2{font-size:24px}#fin p{font-size:15px}}
 @media (max-height:420px){.card .pic{aspect-ratio:2}.scr{gap:8px;padding:8px}h1{font-size:22px}}
 @media (prefers-reduced-motion:reduce){#hero{transition:none}}
 </style>
@@ -107,6 +122,15 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
   <h1 id="s2t"></h1>
   <p class="sub">ההורה בוחר כמה זמן יימשך המסע</p>
   <div class="times" id="times"></div>
+  <!-- זמן אחר (חן, 30.12.26): כותבים דקות או שניות, עד שעה -->
+  <div class="cust" id="cust">
+    <div class="cf">
+      <div><label for="cm">דקות</label><div class="r"><button type="button" data-f="cm" data-d="1" aria-label="עוד דקה">+</button><input id="cm" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off"><button type="button" data-f="cm" data-d="-1" aria-label="פחות דקה">−</button></div></div>
+      <div><label for="cs">שניות</label><div class="r"><button type="button" data-f="cs" data-d="5" aria-label="עוד 5 שניות">+</button><input id="cs" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"><button type="button" data-f="cs" data-d="-5" aria-label="פחות 5 שניות">−</button></div></div>
+    </div>
+    <p class="sub" id="cmsg" role="status"></p>
+    <button class="cb main" id="cgo" type="button">למסע</button>
+  </div>
   <button class="link" id="back1">חזרה לבחירת הדמות</button>
 </section>
 
@@ -204,8 +228,21 @@ TM.forEach(function(m){
   b.innerHTML='<span>'+m+'</span><small>'+(m===1?'דקה':'דקות')+'</small>';
   b.onclick=function(){st.m=m;prepare()};$('times').appendChild(b);
 });
-function pick(id){st.c=CH.filter(function(c){return c.id===id})[0];$('s2t').textContent=st.c.name;show('s2');hash()}
-$('back1').onclick=function(){show('s1');history.replaceState(null,'','#')};
+/* זמן אחר: עד שעה. מותר לכתוב רק דקות, רק שניות (גם 90) או את שתיהן */
+function tl(s){var m=Math.floor(s/60),r=s%60,a=m===60?'שעה':m===1?'דקה':m===2?'2 דקות':m?m+' דקות':'',b=r===1?'שנייה':r?r+' שניות':'';return a&&b?a+' ו-'+(r===1?'שנייה אחת':b):a||b}
+(function(){
+  var b=document.createElement('button'),cm=$('cm'),cs=$('cs');b.className='tbtn oth';b.id='oth';b.type='button';b.innerHTML='זמן אחר<small>כותבים כמה שרוצים, עד שעה</small>';$('times').appendChild(b);
+  function sec(){return(+cm.value||0)*60+(+cs.value||0)}
+  function upd(){var s=sec();$('cmsg').textContent=s>3600?'אפשר לבחור עד שעה':s<5?'בחרו לפחות 5 שניות':'המסע יימשך '+tl(s);$('cgo').disabled=s>3600||s<5;$('cgo').style.opacity=$('cgo').disabled?.45:1}
+  function set(s){s=Math.max(0,Math.min(3600,s));cm.value=Math.floor(s/60);cs.value=s%60;upd()}
+  [cm,cs].forEach(function(i){i.oninput=function(){i.value=i.value.replace(/[^0-9]/g,'');upd()};i.onfocus=function(){setTimeout(function(){i.select()},0)};i.onblur=function(){if(sec()<=3600)set(sec())};i.onkeydown=function(e){if(e.key==='Enter'){i.blur();if(!$('cgo').disabled)$('cgo').click()}}});
+  $('cust').addEventListener('click',function(e){var t=e.target.closest('[data-f]');if(t)set(sec()+(+t.dataset.d)*(t.dataset.f==='cm'?60:1))});
+  b.onclick=function(){var s=3*60;try{s=+localStorage.getItem('twk-timer-sec')||s}catch(e){}set(s);$('s2').classList.add('c');$('back1').textContent='חזרה לבחירת הזמן'};
+  $('cgo').onclick=function(){var s=sec();if(s<5||s>3600)return;try{localStorage.setItem('twk-timer-sec',s)}catch(e){}st.m=s/60;prepare()};
+})();
+function noCust(){$('s2').classList.remove('c');$('back1').textContent='חזרה לבחירת הדמות'}
+function pick(id){noCust();st.c=CH.filter(function(c){return c.id===id})[0];$('s2t').textContent=st.c.name;show('s2');hash()}
+$('back1').onclick=function(){if($('s2').classList.contains('c')){noCust();return}show('s1');history.replaceState(null,'','#')};
 
 /* הכנה למסע */
 function prepare(){
@@ -218,11 +255,11 @@ function prepare(){
   $('fin').classList.remove('on');$('goal').style.transform='';
   $('go').classList.remove('hide');st.rush=null;
   $('pause').classList.add('hide');$('ready').classList.remove('hide');
-  $('readyTxt').textContent='הכול מוכן: '+st.m+(st.m===1?' דקה':' דקות')+', והמסע מתחיל כשההורה לוחץ';
-  $('clock').textContent=fmt(st.m*60);
+  $('readyTxt').textContent='הכול מוכן: '+tl(Math.round(st.m*60))+', והמסע מתחיל כשההורה לוחץ';
+  $('clock').textContent=fmt(st.m*60);$('s3').classList.toggle('lg',st.m>10);
   show('s3');layout();draw(0);hash();wake(false);
 }
-function hash(){try{history.replaceState(null,'','#'+(st.c?st.c.id:'')+(st.m&&$('s3').classList.contains('on')?'-'+st.m:''))}catch(e){}}
+function hash(){try{history.replaceState(null,'','#'+(st.c?st.c.id:'')+(st.m&&$('s3').classList.contains('on')?'-'+(TM.indexOf(st.m)>=0?st.m:Math.round(st.m*60)+'s'):''))}catch(e){}}
 
 /* תנועה */
 function draw(p){
@@ -368,6 +405,7 @@ function spawnPops(){
     var im=document.createElement('img');im.src=imgs[i%3];el.appendChild(im);
     el.style.left=(W*.04+Math.random()*(W*.92-h*1.3))+'px';
     el.style.top=(H*.4+Math.random()*(H*.22))+'px';
+    if(H<430&&W>H){el.style.left=(W*.22+Math.random()*(W*.3-h))+'px';el.style.top=(H*.12+Math.random()*(H*.45))+'px'}
     el.addEventListener('pointerdown',function(ev){
       ev.preventDefault();var t=ev.currentTarget,r=t.getBoundingClientRect(),sr=S.getBoundingClientRect();
       burst(r.left-sr.left+r.width/2,r.top-sr.top+r.height/2);playPop();counted();
@@ -430,8 +468,8 @@ try{st.mute=!!localStorage.getItem('twk-timer-mute')}catch(e){}
 setMute(st.mute);
 addEventListener('resize',function(){layout();if(st.c&&$('s3').classList.contains('on'))draw(Math.min(1,st.el/(st.m*60)))});
 /* קישור ישיר: #snail-5 */
-var m=location.hash.match(/^#(snail|unicorn|guy|soccer)(?:-(\d+))?/);
-if(m){var c=CH.filter(function(x){return x.id===m[1]})[0];st.c=c;if(m[2]&&TM.indexOf(+m[2])>=0){st.m=+m[2];prepare()}else pick(c.id)}
+var m=location.hash.match(/^#(snail|unicorn|guy|soccer)(?:-(\d+)(s)?)?/);
+if(m){var c=CH.filter(function(x){return x.id===m[1]})[0];st.c=c;if(m[2]&&(m[3]?+m[2]>=5&&+m[2]<=3600:TM.indexOf(+m[2])>=0)){st.m=m[3]?+m[2]/60:+m[2];prepare()}else pick(c.id)}
 tick();
 window.__timer=st;window.__snd=SND;window.__snd_get=snd;window.__L=L; window.__timerStart=start;
 })();

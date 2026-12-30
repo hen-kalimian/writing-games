@@ -24,7 +24,8 @@
   function split(t) {
     var raw = t.nodeValue, f = find(raw); if (!f.length) return;
     var w = d.createElement('span'), p = 0; w.className = 'isw';
-    f.forEach(function (x) { if (x[0] > p) w.appendChild(d.createTextNode(raw.slice(p, x[0]))); var b = d.createElement('span'); b.className = 'isl'; b.setAttribute('data-l', x[2]); b.textContent = raw.slice(x[0], x[1]); w.appendChild(b); p = x[1] });
+    f.forEach(function (x) { if (x[0] > p) w.appendChild(d.createTextNode(raw.slice(p, x[0]))); var b = d.createElement('span'); b.className = 'isl'; b.setAttribute('data-l', x[2]); b.textContent = raw.slice(x[0], x[1]); p = x[1];
+      /* סימן שאלה או פסיק צמוד לסימן, לא יורד לבד לשורה חדשה (30.12.26) */ var q = /^\s*[?!.,:]+/.exec(raw.slice(p)); if (q) { var k = d.createElement('span'); k.style.whiteSpace = 'nowrap'; k.appendChild(b); k.appendChild(d.createTextNode(q[0])); w.appendChild(k); p += q[0].length } else w.appendChild(b) });
     if (p < raw.length) w.appendChild(d.createTextNode(raw.slice(p)));
     t.parentNode.replaceChild(w, t) }
   var SKIP = 'script,style,textarea,select,option,svg,title,.isw,.hl,[data-noins]';
