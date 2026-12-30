@@ -100,7 +100,7 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
 #topbtns{position:absolute;top:10px;right:10px;z-index:4;display:flex;gap:8px}
 #topbtns .cb{padding:8px 12px;min-height:44px;font-size:15px}
 @media (max-width:480px){#ctl{flex-wrap:nowrap;gap:6px;padding-left:6px;padding-right:6px}.cb.ic{padding:6px 8px 5px}.cb.main.ic{padding:8px 14px 6px}.cb.done{padding:10px 12px;font-size:16px;gap:5px}.cb small{font-size:11px}.cb svg{width:22px;height:22px}.cb.main svg{width:30px;height:30px}}
-@media (max-width:480px){#s3.lg #hud{justify-content:flex-end;padding-left:12px}#s3.lg #clock{font-size:34px;padding:2px 14px 0}}
+@media (max-width:480px){#s3 #hud{justify-content:flex-end;padding-left:12px}#s3.lg #clock{font-size:34px;padding:2px 14px 0}}
 @media (max-width:360px){#ctl{gap:3px;padding-left:3px;padding-right:3px}.cb.ic{padding:5px 5px 4px}.cb.main.ic{padding:7px 10px 5px}.cb.done{padding:9px 9px;font-size:14px;gap:4px}.cb small{font-size:10px}.cb svg{width:20px;height:20px}.cb.main svg{width:26px;height:26px}#topbtns .cb{padding:6px 9px;font-size:13px;min-height:38px}#clock{transform:scale(.8);transform-origin:top center}}
 @media (max-height:430px) and (orientation:landscape){#fin{left:auto;right:8px;top:62px;transform:none;width:44%;gap:6px;padding:8px 10px 10px;border-radius:22px}#fin h2{font-size:24px}#fin p{font-size:15px}}
 @media (max-height:420px){.card .pic{aspect-ratio:2}.scr{gap:8px;padding:8px}h1{font-size:22px}}
@@ -174,11 +174,11 @@ var CH=[
  {id:'snail',name:'החילזון והחסה',sub:'זוחל לאט עד החסה',hero:'art/snail.png',goal:'art/lettuce.png',prize:'art/prize_snail.png',bg:'art/bg_garden.jpg',color:'#cfeaf7',
   hh:.26,lift:0,gh:.3,endAt:1,off:.35,anim:'crawl',goalTxt:'החילזון הגיע לחסה וקיבל מדליה',verb:'זוחל'},
  {id:'unicorn',name:'החד קרן והקשת',sub:'מעופף לאט עד הקשת',hero:'art/unicorn.png',goal:'art/rainbow.png',prize:'art/prize_unicorn.png',bg:'art/bg_sky.jpg',color:'#dff0fb',
-  hh:.3,lift:.05,gh:.4,endAt:.5,off:0,anim:'fly',goalTxt:'החד קרן הגיע אל הקשת ומצא אוצר',verb:'מעופף'},
+  hh:.3,lift:.05,gh:.38,gx:-.12,endAt:.5,off:0,anim:'fly',goalTxt:'החד קרן הגיע אל הקשת ומצא אוצר',verb:'מעופף'},
  {id:'guy',name:'גיא הולך לבית הספר',sub:'מהאותיות הסודיות',hero:'art/guy_walk.png',goal:'art/school.png',prize:'art/prize_guy.png',bg:'art/bg_street.jpg',color:'#d6ecf8',
-  hh:.44,lift:0,gh:.58,endAt:.62,off:0,anim:'walk',goalTxt:'גיא הגיע לבית הספר וקיבל כוכב',verb:'הולך'},
+  hh:.44,lift:0,gh:.5,gx:-.185,endAt:.56,off:0,anim:'walk',goalTxt:'גיא הגיע לבית הספר וקיבל כוכב',verb:'הולך'},
  {id:'soccer',name:'הכדורגלן והגביע',sub:'רץ עם הכדור עד הגביע',hero:'art/soccer.png',goal:'art/soccer_goal.png',prize:'art/trophy.png',bg:'art/bg_pitch.jpg',color:'#c9e7f6',
-  hh:.42,lift:0,gh:.36,endAt:.8,off:.3,anim:'run',word:'גול!',goalTxt:'הכדורגלן הבקיע גול וזכה בגביע',verb:'רץ'}
+  hh:.42,lift:0,gh:.32,gx:-.08,endAt:.8,off:.3,anim:'run',word:'גול!',goalTxt:'הכדורגלן הבקיע גול וזכה בגביע',verb:'רץ'}
 ];
 var TM=[1,2,5,10];
 var $=function(i){return document.getElementById(i)};
@@ -208,10 +208,11 @@ function layout(){
   var hi=$('heroimg'),hr=hi.naturalWidth?hi.naturalWidth/hi.naturalHeight:1;
   var gw=c.gh*u*ratio,hw=c.hh*u*hr;
   var ground=Hh-bar.offsetTop-2;
+  var gl=c.gx?c.gx*gw:W*.03;$('goal').style.left=gl+'px'; /* gx: היעד יוצא מעט משמאל, כדי שהדרך תהיה ארוכה יותר (חן, 30.12.26) */
   $('goal').style.bottom=ground+'px';$('hero').style.bottom=(ground+(c.lift||0)*u)+'px';
   var R=bar.offsetLeft+bar.offsetWidth;
   L.R=R;L.kS=R-14;
-  L.kE=Math.min(W*.03+gw*c.endAt+hw*c.off,L.kS-W*.22);
+  L.kE=Math.min(gl+gw*c.endAt+hw*c.off,L.kS-W*.22);
   bar.style.left=Math.max(6,L.kE-20)+'px';
 }
 function stageBg(){var c=st.c,s=$('stage');s.style.backgroundColor=c.color;s.style.backgroundImage='url('+c.bg+')'}
