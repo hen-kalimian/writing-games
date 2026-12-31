@@ -117,7 +117,7 @@
   var near = function (t, k) { for (var i = T.indexOf(t) + k; T[i]; i += k) if (isO(T[i])) return T[i] };
   var upBtn = '<button class="btn alt" type="button" data-re>קיבלתי גישה לכל השיעורים</button>';
   function soon() { var L = T.filter(function (t) { return !isO(t) }).sort(function (a, b) { return a.d - b.d }); if (!L.length) return ''; var d = L[0].d, seen = {}, N = L.filter(function (t) { return t.d === d && !seen[t.t] && (seen[t.t] = 1) }).map(function (t) { return esc(t.t) });
-    return '<div class="soon">' + I('lock') + '<p>המשחקים נפתחים בהדרגה, כמו בתוכנית.<br><b>' + when(L[0]).replace('ייפתח', 'ייפתחו') + ':</b> ' + N.join(', ') + '</p></div>' }
+    return '<div class="soon">' + I('lock') + '<p>המשחקים נפתחים בהדרגה, לפי הקצב של התוכנית.<br><b>' + when(L[0]).replace('ייפתח', 'ייפתחו') + ':</b> ' + N.join(', ') + '</p></div>' }
   function home() {
     var L = null; try { L = JSON.parse(ls.g('gs-last-' + K)) } catch (e) {}
     var lt = L && T.filter(function (t) { return t.id === L[0] && isO(t) })[0], lg = lt && lt.g.filter(function (g) { return g.id === L[1] })[0], sa = standalone();
@@ -136,7 +136,7 @@
   var nextName = function (t, n) { var a = where(t), b = where(n); return a[0] === b[0] && a[1] >= 0 && a[1] === b[1] ? 'הרמה הבאה' : 'הנושא הבא' };
   function topic(t) {
     var n = near(t, 1), w = where(t), o = isO(t);
-    $('#home').innerHTML = '<div class="wrap"><div class="bar"><button class="pill" type="button" data-up="area-' + w[0] + '">' + I('prev') + 'ל' + esc(D.groups[w[0]].n) + '</button>' + (n ? '<button class="pill" type="button" data-t="' + n.id + '" data-r>' + nextName(t, n) + I('next') + '</button>' : '') + '</div><div class="tt">' + (t.b && t.t.indexOf(t.b) >= 0 ? '' : badge(t)) + '<h1>' + esc(t.t) + '</h1><p>' + (t.sub ? esc(t.sub) + '<br>' : '') + (o ? 'בחרו משחק' : '') + '</p></div><section class="panel ' + t.tone + '">' + (o ? '<div class="grid">' + t.g.map(function (g) { return gcard(t, g) }).join('') + '</div>' : '<div class="lkp">' + I('lock') + '<h2>' + when(t) + '</h2><p>המשחקים נפתחים בהדרגה, באותו יום שבו השיעור נפתח בתוכנית.</p>' + upBtn + '</div>') + '</section></div>';
+    $('#home').innerHTML = '<div class="wrap"><div class="bar"><button class="pill" type="button" data-up="area-' + w[0] + '">' + I('prev') + 'ל' + esc(D.groups[w[0]].n) + '</button>' + (n ? '<button class="pill" type="button" data-t="' + n.id + '" data-r>' + nextName(t, n) + I('next') + '</button>' : '') + '</div><div class="tt">' + (t.b && t.t.indexOf(t.b) >= 0 ? '' : badge(t)) + '<h1>' + esc(t.t) + '</h1><p>' + (t.sub ? esc(t.sub) + '<br>' : '') + (o ? 'בחרו משחק' : '') + '</p></div><section class="panel ' + t.tone + '">' + (o ? '<div class="grid">' + t.g.map(function (g) { return gcard(t, g) }).join('') + '</div>' : '<div class="lkp">' + I('lock') + '<h2>' + when(t) + '</h2><p>המשחקים נפתחים בהדרגה, לפי הקצב של התוכנית.</p>' + upBtn + '</div>') + '</section></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-t],[data-a],[data-up],[data-re]'); if (!b) return; if (b.hasAttribute('data-re')) { scrollTo(0, 0); return gate(1) }

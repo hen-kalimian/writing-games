@@ -87,6 +87,9 @@ const out = {};
   out.training = { name: 'המשחקים של חן', plan: 'training', groups: five(sec('מספרים'), sec('אותיות'), sec('מודעות'), sec('שפה'), sec('קוראים')) } }
 { const a = steps('5f4cea94'), soc = x => /^צעד 4/.test(x.step), rest = a.filter(x => !isLang(x) && !soc(x));
   out.prep = { name: 'המשחקים של חן', plan: 'prep', groups: five(steps('251a0f21'), rest.filter(isLet), rest.filter(x => !isLet(x)), [...a.filter(isLang), ...a.filter(soc)], steps('24c1bd44')) } }
+/* לוח הפתיחה באפליקציית ההכנה (חן, 31.12.26): כל המספרים פתוחים מההתחלה, א ב ג ד כבר בשבוע הראשון ובכל שבוע עוד קבוצת אותיות (שבוע לפני השיעור בתוכנית), וקוראים בקלות מתחיל בשבוע 7.
+   רק כשהימים נקראו עכשיו מהתוכנית: OLD כבר כולל את ההזזה. ההכשרה תמיד פתוחה כולה */
+if (dripOk) { const SHIFT = [d => 0, d => Math.max(0, d - 7), d => d, d => d, d => d + 42]; out.prep.groups.forEach((g, i) => g.topics.forEach(t => { const d = SHIFT[i](t.d || 0); if (d) t.d = d; else delete t.d })) }
 for (const [k, d] of Object.entries(out)) for (const g of d.groups) if (!g.topics.length) bad.push('תחום ריק ' + k + ' ' + g.n);
 const all = {};
 for (const [k, d] of Object.entries(out)) { d.count = d.groups.reduce((s, g) => s + g.topics.reduce((q, t) => q + t.g.length, 0), 0); fs.writeFileSync(path.join(DIR, k, 'data.json'), JSON.stringify(d)); d.groups.forEach(g => g.topics.forEach(t => t.g.forEach(x => all[x.id] = x.u))); console.log(k, d.count, 'משחקים,', d.groups.map(g => g.n + ' ' + g.topics.length).join(', ')) }
