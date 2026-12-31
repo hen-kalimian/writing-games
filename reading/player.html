@@ -69,8 +69,9 @@ const TITLES={1:'בואו נקרא יחד הברות ומילים',2:'בואו �
 
 function start(rate){$('cover').classList.remove('on');$('end').classList.remove('on');v.playbackRate=rate;v.defaultPlaybackRate=rate;$('sp').style.display=rate>1?'block':'none';v.currentTime=0;v.play().catch(()=>{})}
 $('go').onclick=()=>start(1);$('again').onclick=()=>start(1);$('again2').onclick=()=>start(2);
-$('nextg').onclick=()=>{$('end').classList.remove('on');window.__wgOvNext&&window.__wgOvNext()};/* 30.12.26: רצף משחקים בתוך השיעור */
-v.addEventListener('ended',()=>{$('nextg').style.display=window.__wgInOverlay&&window.__wgTopIn&&window.__wgOvNext?'':'none';$('end').classList.add('on');$('sp').style.display='none'});
+const APP=/[?&]wgwake=1/.test(location.search)&&window.self!==window.top;/* 31.12.26: בתוך אפליקציית המשחקים */
+$('nextg').onclick=()=>{$('end').classList.remove('on');if(APP){parent.postMessage({wgNext:1},'*');return}window.__wgOvNext&&window.__wgOvNext()};/* 30.12.26: רצף משחקים בתוך השיעור */
+v.addEventListener('ended',()=>{if(APP)parent.postMessage({wgSeen:1},'*');$('nextg').style.display=APP||window.__wgInOverlay&&window.__wgTopIn&&window.__wgOvNext?'':'none';$('end').classList.add('on');$('sp').style.display='none'});
 v.addEventListener('click',()=>{v.paused?v.play():v.pause()});
 
 const RATES=[0.5,0.75,1,1.25,1.5,2];

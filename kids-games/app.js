@@ -170,7 +170,7 @@
   }
   function mark(me) { done[me.t.id + me.g.id] = 1; ls.s('gs-done-' + K, JSON.stringify(done)) }
   function onMsg(e) { if (!cur || !e.data || typeof e.data !== 'object') return; var f = $('#play iframe'); if (!f || e.source !== f.contentWindow) return;
-    if (e.data.wgFsExit) up(cur.t.id); else if (e.data.wgDone) { mark(cur); if (!cur.shown) { var me = cur; setTimeout(function () { if (cur === me && !me.shown) finish(me, function () { me.shown = 0; f.contentWindow.location.reload() }) }, 3500) } } }
+    if (e.data.wgFsExit) up(cur.t.id); else if (e.data.wgSeen) mark(cur); /* סרטון קריאה: מסך הסיום שלו נשאר, עם קריאה חוזרת */ else if (e.data.wgNext) { if (cur.nx) go(cur.nx[0], cur.nx[1], 1); else up(cur.t.id) } else if (e.data.wgDone) { mark(cur); if (!cur.shown) { var me = cur; setTimeout(function () { if (cur === me && !me.shown) finish(me, function () { me.shown = 0; f.contentWindow.location.reload() }) }, 3500) } } }
   function finish(me, again) {
     me.shown = 1; mark(me); var o = document.createElement('div'); o.className = 'done'; o.innerHTML = '<div><img src="../art/tablet.png" alt=""><h2>כל הכבוד!</h2><div class="bt">' + (me.nx ? '<button class="btn" id="dn" type="button">' + (me.last ? me.nn + (me.nn === 'הנושא הבא' ? ': ' + esc(me.nt.t) : '') : 'המשחק הבא') + I('next') + '</button>' : '') + '<button class="btn alt" id="da" type="button">' + I('again') + 'שחקו שוב</button><button class="btn alt" type="button" data-up="' + me.t.id + '">לרשימת המשחקים</button></div></div>';
     $('.fr').appendChild(o); if ($('#dn')) $('#dn').onclick = function () { go(me.nx[0], me.nx[1], 1) }; $('#da').onclick = function () { o.remove(); again() };

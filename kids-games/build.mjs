@@ -1,5 +1,5 @@
 /* בונה את רשימת המשחקים של "המשחקים של חן" (25.12.26) מתוך התוכניות אונליין עצמן.
-   מקור: yy/ww/all_games_raw.json (נאסף ב-collect_all.mjs). רק משחקים, בלי סרטונים ובלי הדרכות. הסדר הוא הסדר של חן בתוכנית.
+   מקור: yy/ww/all_games_raw.json (נאסף ב-collect_all.mjs). משחקים וסרטוני הקריאה של חן, בלי הדרכות. הסדר הוא הסדר של חן בתוכנית.
    הרצה: node build.mjs   פלט: training/data.json, prep/data.json */
 import fs from 'fs';
 import path from 'path';
@@ -29,7 +29,7 @@ const bad = [];
 function one(url, topic) {
   const u = url.replace(/&amp;/g, '&'); if (!u.startsWith(BASE)) { bad.push(u); return null }
   const U = new URL(u), p = decodeURIComponent(U.pathname.replace('/writing-games/', '')), k = p.split('/')[0], q = U.searchParams;
-  if (k === 'letter-videos' || k === 'reading') return null;
+  if (k === 'letter-videos') return null;
   if (!fs.existsSync(path.join(WG, p))) { bad.push(u); return null }
   let n = KIND[k], t = k;
   if (k === 'games') { const g = p.split('/')[1]; t = 'games'; n = TT[g] || (/האותיות|הספרות/.test(title(p)) ? title(p).replace(/,/g, '').replace(/הספרות (.*)/, (m, a) => 'הספרות \u2066' + a.split(' ').join(', ') + '\u2069') : 'משימות: ' + topic.short) }
@@ -38,6 +38,8 @@ function one(url, topic) {
   else if (k === 'letters' || k === 'numbers' || k === 'coloring') { const s = title(p), num = (s.match(/\d+/) || [])[0], l = (s.match(/(?:אות|צביעה:?)\s+([א-ת])(?![א-ת])/) || [])[1]; const c = num || l || ''; if (!c) bad.push('בלי אות: ' + s + ' ' + p); n = (k === 'coloring' ? 'צבעו את ' : 'כתבו את ') + (num ? (num.length > 1 ? 'המספר ' : 'הספרה ') : 'האות ') + c; t = k + ':' + c }
   else if (k === 'story') { const sid = (q.get('s') || '').toLowerCase(); const m = fs.readFileSync(path.join(WG, 'story/data.js'), 'utf8').match(new RegExp('\\b' + sid + ": \\{\\s*title: '([^']+)'")); n = m ? m[1] : (bad.push('סיפור לא ידוע ' + u), 'סיפור') }
   else if (k === 'abgd') n = 'האותיות א ב ג ד'; else if (k === 'mult') n = 'כפולות של ' + q.get('n'); else if (k === 'drive') n = topic.num ? 'הובילו את המספר' : 'הובילו את האות';
+  /* סרטוני הקריאה שחן הקליטה (חן, 31.12.26: "שהסרטונים של קריאת פירמידה ייכנסו לאפליקציית המשחקים"): p=1 הברות ומילים בתחילת הנושא, p=2 משפטי פירמידה בסופו, כמו בשיעור */
+  if (k === 'reading') { t = 'reading'; n = q.get('p') === '1' ? 'סרטון קריאה: הברות ומילים' : 'סרטון קריאה: משפטי פירמידה' }
   if (k === 'spell') { t = 'spell-' + (q.get('m') || 'wood'); n = { copy: 'העתיקו את המילה', wood: 'פאזל עץ: כתבו מילים', keys: 'הקלידו את המילה', read: 'קראו את המילה' }[q.get('m') || 'wood'] }
   if (k === 'match' && topic.num) n = 'התאמת מספרים';
   if (!n) { bad.push('בלי שם ' + u); n = 'משחק' }

@@ -44,6 +44,8 @@ h1{margin:0;font-weight:800;font-size:clamp(22px,4.6vw,40px);color:var(--txt);te
 .cf button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:#fff;color:var(--fux);font:inherit;font-weight:800;font-size:28px;line-height:1;cursor:pointer;touch-action:manipulation;box-shadow:0 3px 0 var(--pink2)}
 #cmsg{min-height:1.4em}
 @media (max-width:400px){.cf{gap:8px}.cf>div{padding:10px 4px 12px}.cf .r{gap:4px}.cf button{width:40px}.cf input{font-size:32px}}
+/* 31.12.26: בתוך שיעור באייפון המסגרת צרה מ-390, והדקות והשניות זו ליד זו נחתכו משני הצדדים. לכן זו מתחת לזו, לחצנים גדולים */
+@media (max-width:420px){.cf{flex-direction:column;align-items:center;gap:12px}.cf>div{flex:none;width:100%;max-width:236px;padding:6px 8px 10px}.cf label{margin-bottom:2px}.cf .r{gap:10px}.cf button{width:46px;height:46px}.cf input{font-size:32px}.cust,.cf{min-width:0;max-width:100%}}
 .tbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--pink2)}
 .tbtn span{font-size:clamp(44px,9vw,84px)}
 .tbtn small{font-size:clamp(14px,2.4vw,22px);font-weight:600;margin-top:6px}
