@@ -134,9 +134,11 @@
   }
   /* "הרמה הבאה" כשממשיכים באותו נושא, "הנושא הבא" כשעוברים לנושא אחר */
   var nextName = function (t, n) { var a = where(t), b = where(n); return a[0] === b[0] && a[1] >= 0 && a[1] === b[1] ? 'הרמה הבאה' : 'הנושא הבא' };
+  /* ההסבר של חן למה פותחים בהדרגה (1.1.27). אותו נוסח גם בקורסים באתר: program-locked.js */
+  var WHY = '<div class="why"><p>התוכנית נפתחת בהדרגה, ובכל שבוע תראו 3 עד 4 אותיות חדשות. לצד כל קבוצת אותיות תוכלו להמשיך ולתרגל חשבון ומודעות פונולוגית.</p><p>כדי לא להתקדם מהר מדי ולא להקשות על הילדים לזכור, מומלץ לעצור גם כשאנחנו או הילדים מבקשים "עוד". עדיף לחזור שוב על אותם שלבים, או לתרגל גם בעזרת הערכה, בכל שבוע את מה שרלוונטי.</p><p>למעבר לתוכנית הפתוחה "מספרים בקלות" <a href="#area-0">לחצו כאן</a></p></div>';
   function topic(t) {
     var n = near(t, 1), w = where(t), o = isO(t);
-    $('#home').innerHTML = '<div class="wrap"><div class="bar"><button class="pill" type="button" data-up="area-' + w[0] + '">' + I('prev') + 'ל' + esc(D.groups[w[0]].n) + '</button>' + (n ? '<button class="pill" type="button" data-t="' + n.id + '" data-r>' + nextName(t, n) + I('next') + '</button>' : '') + '</div><div class="tt">' + (t.b && t.t.indexOf(t.b) >= 0 ? '' : badge(t)) + '<h1>' + esc(t.t) + '</h1><p>' + (t.sub ? esc(t.sub) + '<br>' : '') + (o ? 'בחרו משחק' : '') + '</p></div><section class="panel ' + t.tone + '">' + (o ? '<div class="grid">' + t.g.map(function (g) { return gcard(t, g) }).join('') + '</div>' : '<div class="lkp">' + I('lock') + '<h2>' + when(t) + '</h2><p>המשחקים נפתחים בהדרגה, לפי הקצב של התוכנית.</p>' + upBtn + '</div>') + '</section></div>';
+    $('#home').innerHTML = '<div class="wrap"><div class="bar"><button class="pill" type="button" data-up="area-' + w[0] + '">' + I('prev') + 'ל' + esc(D.groups[w[0]].n) + '</button>' + (n ? '<button class="pill" type="button" data-t="' + n.id + '" data-r>' + nextName(t, n) + I('next') + '</button>' : '') + '</div><div class="tt">' + (t.b && t.t.indexOf(t.b) >= 0 ? '' : badge(t)) + '<h1>' + esc(t.t) + '</h1><p>' + (t.sub ? esc(t.sub) + '<br>' : '') + (o ? 'בחרו משחק' : '') + '</p></div><section class="panel ' + t.tone + '">' + (o ? '<div class="grid">' + t.g.map(function (g) { return gcard(t, g) }).join('') + '</div>' : '<div class="lkp">' + I('lock') + '<h2>' + when(t) + '</h2>' + WHY + upBtn + '</div>') + '</section></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-t],[data-a],[data-up],[data-re]'); if (!b) return; if (b.hasAttribute('data-re')) { scrollTo(0, 0); return gate(1) }
