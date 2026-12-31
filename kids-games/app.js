@@ -3,7 +3,7 @@
     if (window.top !== window.self) return;
     var m = /[?&]hub=(0|1|mom)(?=&|$)/.exec(location.search); if (m) sessionStorage.setItem('twk-hub', m[1]);
     if (!sessionStorage.getItem('twk-hub')) return;
-    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-back.js?v=1'; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = 'https://hen-kalimian.github.io/talkwithkids-programs-shortcut/hub-back.js?v=3'; document.head.appendChild(s);
   } catch (e) { }
 })();
 /* "המשחקים של חן" (חן, 25.12.26): מסך משחקים לילדים בקיצור נפרד. רק משחקים, בלי סרטונים והדרכות.
