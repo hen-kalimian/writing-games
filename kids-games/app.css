@@ -70,13 +70,13 @@ h1,h2,h3,p{margin:0}
 #menu .sb{grid-template-columns:1fr}#menu .aa{width:66px;height:50px;font-size:19px}#menu .aa img{height:42px}#menu .ah{min-height:62px;padding:4px 10px}#menu .ah b{font-size:18px}#menu .mt{background:#fff;margin:0}#menu .sb .mt{background:#FDF0F4}#menu .game{flex-basis:calc(50% - 5px)}#menu #res{margin-top:14px}
 h1.ah b{font-size:clamp(23px,5vw,30px);color:#B8236B}.area.page{max-width:720px;margin:0 auto;padding:8px}.tree>.area.ah{padding:8px 14px;min-height:88px}
 .pill{white-space:normal;line-height:1.15;text-align:start}.bl{display:inline!important;font-size:14px!important;line-height:1.1;color:inherit!important;text-align:start}
-.nav button:not(.go){font-size:15px}
+
 .bar:has(+.area.page){max-width:720px;margin-inline:auto}
 /* מסך המשחק */
 #play{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;background:#FDE1EA;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .tb{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px}
 .tb button{display:flex;flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:4px 14px;border-radius:99px;background:#fff;color:#B8236B;font-weight:800;font-size:16px}
-.tb div{flex:1;min-width:0;text-align:center}
+.tb div{flex:1;min-width:0;text-align:start;padding-inline-start:8px}
 .tb b{display:block;font-weight:800;font-size:17px;color:#B8236B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb span{display:block;font-size:14px;color:#5D3A44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fr{position:relative;background:#fff;min-height:0;margin:0 6px;border-radius:18px;overflow:hidden}
@@ -84,14 +84,14 @@ h1.ah b{font-size:clamp(23px,5vw,30px);color:#B8236B}.area.page{max-width:720px;
 .fr.wide{background:#FEF3F3}.fr.wide iframe{height:min(100%,calc(100vw*.86 + 70px));inset:0;margin:auto 0}
 .ld{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:19px;color:#B8236B;background:#FFFAF9}
 .nav{display:flex;gap:8px;justify-content:center;padding:8px}
-.nav button{flex:1 1 0;max-width:230px;min-height:52px;border-radius:18px;background:#fff;color:#B8236B;font-weight:800;font-size:16px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px}
+.nav button{flex:1 1 0;max-width:280px;min-height:52px;border-radius:18px;background:#fff;color:#B8236B;font-weight:800;font-size:16px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px}
 .nav button.go{background:#EF406E;color:#fff;box-shadow:0 3px 0 #D14175}
 .nav button:disabled{opacity:.45;cursor:default}
 @media(max-height:480px) and (orientation:landscape){
  #play{grid-template-rows:1fr;grid-template-columns:104px 1fr 104px}
  .tb,.nav{flex-direction:column;padding:6px;justify-content:center}.nav{order:-1}.tb{order:2}
  .tb button,.nav button{flex:0 0 auto;width:92px;max-width:none;font-size:14px;padding:4px;justify-content:center;border-radius:16px}
- .tb button .bl{font-size:13px!important;overflow:visible;white-space:nowrap}.tb button svg{width:16px;height:16px} .tb div{flex:0 0 auto;width:92px}.tb b,.tb span{white-space:normal;font-size:13px;line-height:1.2}.nav button{min-height:58px}.fr{margin:6px 0}}
+ .tb button .bl{font-size:13px!important;overflow:visible;white-space:nowrap}.tb button svg{width:16px;height:16px} .tb div{flex:0 0 auto;width:92px;text-align:center;padding:0}.tb b,.tb span{white-space:normal;font-size:13px;line-height:1.2}.nav button{min-height:58px}.fr{margin:6px 0}}
 .done{position:absolute;inset:0;z-index:5;background:rgba(253,225,234,.9);display:grid;place-items:center;text-align:center;padding:14px;overflow:auto}
 .done img{width:120px}.done h2{font-weight:800;color:#B8236B;font-size:30px;margin:4px 0 14px}
 .done .bt{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}

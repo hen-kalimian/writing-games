@@ -148,14 +148,14 @@
 
   /* ---------- משחק ---------- */
   function play(t, i) {
-    var g = t.g[i], pt = near(t, -1), nt = near(t, 1), last = i === t.g.length - 1; cur = { t: t, i: i, g: g };
+    var g = t.g[i], nt = near(t, 1), last = i === t.g.length - 1; cur = { t: t, i: i, g: g };
     ls.s('gs-last-' + K, JSON.stringify([t.id, g.id])); $('#home').hidden = true; var p = $('#play'); p.hidden = false;
-    var pv = i ? [t, t.g[i - 1]] : pt ? [pt, pt.g.slice(-1)[0]] : null, nx = !last ? [t, t.g[i + 1]] : nt ? [nt, nt.g[0]] : null; cur.nx = nx; cur.last = last; cur.nt = nt;
-    var nn = nt ? nextName(t, nt) : 'הנושא הבא'; cur.nn = nn;
-    p.innerHTML = '<header class="tb"><button data-up="' + t.id + '" type="button">' + I('prev') + '<span class="bl">רשימת<br>המשחקים</span></button><div><b>' + esc(t.t) + '</b><span>' + esc(t.sub ? t.sub.replace(/:.*/, '') + ', ' : '') + 'משחק ' + (i + 1) + ' מתוך ' + t.g.length + '</span></div><button id="bm" type="button">' + I('menu') + 'תפריט</button></header>' +
+    /* חן, 2.1.27: "הרמה הבאה" לצד "המשחק הבא" לא היה ברור. למטה רק שניים: חזרה לרשימת המשחקים של השלב, והמשחק הבא */
+    var nx = !last ? [t, t.g[i + 1]] : nt ? [nt, nt.g[0]] : null; cur.nx = nx;
+    p.innerHTML = '<header class="tb"><div><b>' + esc(t.t) + '</b><span>' + esc(t.sub ? t.sub.replace(/:.*/, '') + ', ' : '') + 'משחק ' + (i + 1) + ' מתוך ' + t.g.length + '</span></div><button id="bm" type="button">' + I('menu') + 'תפריט</button></header>' +
       '<div class="fr' + (/^(games|abgd)$/.test(g.t) ? ' wide' : '') + '"><div class="ld" role="status">המשחק נטען...</div></div>' +
-      '<nav class="nav" aria-label="מעבר בין משחקים"><button id="pv" type="button"' + (pv ? '' : ' disabled') + '>' + I('prev') + 'המשחק הקודם</button><button id="nt" type="button"' + (nt ? '' : ' disabled') + '>' + nn + '</button><button id="nx" class="go" type="button"' + (nx ? '' : ' disabled') + '>המשחק הבא' + I('next') + '</button></nav>';
-    $('#bm').onclick = openMenu; $('#pv').onclick = function () { pv && go(pv[0], pv[1], 1) }; $('#nx').onclick = function () { nx && go(nx[0], nx[1], 1) }; $('#nt').onclick = function () { nt && go(nt, nt.g[0], 1) };
+      '<nav class="nav" aria-label="מעבר בין משחקים"><button id="bk" type="button" data-up="' + t.id + '">' + I('prev') + 'חזרה לרשימת המשחקים</button><button id="nx" class="go" type="button"' + (nx ? '' : ' disabled') + '>המשחק הבא' + I('next') + '</button></nav>';
+    $('#bm').onclick = openMenu; $('#nx').onclick = function () { nx && go(nx[0], nx[1], 1) };
     var f = document.createElement('iframe'), me = cur; f.title = g.n + ', ' + t.t; f.allow = 'autoplay; fullscreen'; f.onload = function () { if (cur !== me) return; var l = $('.ld'); if (l) l.remove(); tame(f, me) };
     f.src = ROOT + g.u + (g.u.indexOf('?') < 0 ? '?' : '&') + 'wgov=1&wgwake=1'; $('.fr').prepend(f);
   }
@@ -174,7 +174,7 @@
   function onMsg(e) { if (!cur || !e.data || typeof e.data !== 'object') return; var f = $('#play iframe'); if (!f || e.source !== f.contentWindow) return;
     if (e.data.wgFsExit) up(cur.t.id); else if (e.data.wgSeen) mark(cur); /* סרטון קריאה: מסך הסיום שלו נשאר, עם קריאה חוזרת */ else if (e.data.wgNext) { if (cur.nx) go(cur.nx[0], cur.nx[1], 1); else up(cur.t.id) } else if (e.data.wgDone) { mark(cur); if (!cur.shown) { var me = cur; setTimeout(function () { if (cur === me && !me.shown) finish(me, function () { me.shown = 0; f.contentWindow.location.reload() }) }, 3500) } } }
   function finish(me, again) {
-    me.shown = 1; mark(me); var o = document.createElement('div'); o.className = 'done'; o.innerHTML = '<div><img src="../art/tablet.png" alt=""><h2>כל הכבוד!</h2><div class="bt">' + (me.nx ? '<button class="btn" id="dn" type="button">' + (me.last ? me.nn + (me.nn === 'הנושא הבא' ? ': ' + esc(me.nt.t) : '') : 'המשחק הבא') + I('next') + '</button>' : '') + '<button class="btn alt" id="da" type="button">' + I('again') + 'שחקו שוב</button><button class="btn alt" type="button" data-up="' + me.t.id + '">לרשימת המשחקים</button></div></div>';
+    me.shown = 1; mark(me); var o = document.createElement('div'); o.className = 'done'; o.innerHTML = '<div><img src="../art/tablet.png" alt=""><h2>כל הכבוד!</h2><div class="bt">' + (me.nx ? '<button class="btn" id="dn" type="button">' + 'המשחק הבא' + I('next') + '</button>' : '') + '<button class="btn alt" id="da" type="button">' + I('again') + 'שחקו שוב</button><button class="btn alt" type="button" data-up="' + me.t.id + '">חזרה לרשימת המשחקים</button></div></div>';
     $('.fr').appendChild(o); if ($('#dn')) $('#dn').onclick = function () { go(me.nx[0], me.nx[1], 1) }; $('#da').onclick = function () { o.remove(); again() };
   }
 
