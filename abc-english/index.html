@@ -268,29 +268,80 @@ function strokeChime(){ note(784, .28, .08); note(1047, .34, .07, .11); }
 function fanfare(big){ [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => note(f, .45, .09, i * .09, 'triangle')); if (big) [1047, 1319, 1568, 2093].forEach((f, i) => note(f, .5, .06, .6 + i * .07)); }
 
 /* ---------- ציור ---------- */
+/* __BELOW (חן, 2.1.27, אחרי ניסיון עם ילד): הילד מוריד את האצבע אל מתחת לנקודה ומוביל אותה משם, במגע אחד ממושך.
+   off = המרחק בין האצבע לנקודה. הנקודה זזה לפי תנועת האצבע, ורק כשהכיוון נכון. כשהקו נגמר והאצבע עדיין על המסך, אפשר להמשיך לקו הבא בלי להרים. */
+let off = { x: 0, y: 0 }, held = null;
+const BELOW = 140;
+function under(p, c){ const dx = Math.abs(p.x - c.x), dy = p.y - c.y; return dy > 0 && dy < BELOW && dx < Math.min(60, 30 + dy * .5); }
+function startAt(p){   /* מאיפה מתחילים: -1 לא קרוב, אחרת המקום על הקו */
+  const c = S[cur].cps;
+  if (idx > 0 && dist(p, c[idx]) < START_TOL) return idx;
+  if (dist(p, c[0]) < START_TOL) return 0;
+  return under(p, c[idx]) ? idx : -1;
+}
+function anchor(p){ const c = S[cur].cps[idx]; off = { x: c.x - p.x, y: c.y - p.y }; }
+svg.addEventListener('pointerup', () => { held = null; });
+svg.addEventListener('pointercancel', () => { held = null; });
+let lastP = null;
+function near(p){
+  const s = S[cur], W = Math.max(2, Math.ceil(26 / (s.L / (N - 1)))), T = 32;
+  let best = idx, bd = dist(p, s.cps[idx]);
+  for (let k = idx + 1; k <= Math.min(idx + W, N - 1); k++){ const d = dist(p, s.cps[k]); if (d <= bd){ bd = d; best = k; } }
+  if (bd < T) idx = best;
+  return bd < T;
+}
+function follow(p){
+  const lead = off.x || off.y, from = idx;
+  if (near({ x: p.x + off.x, y: p.y + off.y })){
+    if (lead && idx > from){ const c = S[cur].cps[idx]; off.x += (c.x - p.x - off.x) * .3; off.y += (c.y - p.y - off.y) * .3; }   /* מיישרים לאט את ההפרש, כדי לא להיתקע בפינה */
+    return true;
+  }
+  if (under(p, S[cur].cps[idx])){ anchor(p); return true; }
+  if (lead && near(p)){ off = { x: 0, y: 0 }; return true; }
+  return false;
+}
 svg.addEventListener('pointerdown', e => {
   if (cur >= S.length || finished) return;
-  if (busy) stopDemo();
-  e.preventDefault(); clearIdle();
-  const p = toBoard(e), s = S[cur];
-  const resume = idx > 0 && dist(p, s.cps[idx]) < START_TOL;   /*__RESUME (19.12.26)*/
-  if (resume || dist(p, s.cps[0]) < START_TOL){
-    drawing = true; if (!resume) idx = 0; lastN = -1;
-    svg.setPointerCapture(e.pointerId);
-    s.mk.classList.add('drag');
-    setProg(s, idx, false); s.prog.style.strokeOpacity = 1;
-    sayLetter(LETTERS[stage].letterNames[s.letter]);   /* שם האות, בכל נגיעה חדשה */
-  } else {
-    const m = s.mk; m.classList.remove('shake'); void m.getBoundingClientRect(); m.classList.add('shake'); armIdle();
+  if (busy) stopDemo();                      /* נוגעים באמצע ההדגמה: ההדגמה נעצרת והכתיבה מתחילה */
+  e.preventDefault(); clearIdle(); held = S[0];
+  const p = toBoard(e), at = startAt(p);
+  if (at >= 0) begin(e, p, at);
+  else {
+    const m = S[cur].mk;
+    m.classList.remove('shake'); void m.getBoundingClientRect(); m.classList.add('shake');
+    armIdle();
   }
 });
+function begin(e, p, at){   /*__RESUME (19.12.26): הרמת אצבע לא מוחקת, ממשיכים מהעיגול*/
+  const s = S[cur];
+  drawing = true; lastP = p; idx = at; off = { x: 0, y: 0 };
+  if (dist(p, s.cps[idx]) >= START_TOL) anchor(p);
+  try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  s.mk.classList.add('drag');
+  setProg(s, idx, false); s.prog.style.strokeOpacity = 1;
+  lastN = -1; sayLetter(LETTERS[stage].letterNames[s.letter]);   /* שם האות, בכל נגיעה חדשה */
+}
+
 svg.addEventListener('pointermove', e => {
-  if (!drawing) return;
-  const p = toBoard(e), s = S[cur];
-  let best = idx;
-  for (let k = idx + 1; k <= Math.min(idx + 10, N - 1); k++) if (dist(p, s.cps[k]) < TOL) best = k;
-  if (best !== idx){ idx = best; setProg(s, idx, false); moved(); if (idx >= N - 1) finishStroke(); }
+  if (!drawing){   /* האצבע לא הורמה: הגיעה לנקודה, ומתחילים */
+    if (!held || held !== S[0] || cur >= S.length || busy || finished) return;
+    const q = toBoard(e); if (dist(q, S[cur].cps[idx]) > START_TOL * .6) return;
+    clearIdle(); begin(e, q, idx);
+  }
+  const p = toBoard(e), s = S[cur], a = lastP || p, was = idx;
+  /* כמעט סיים, והאצבע כבר הגיעה לתחילת הקו הבא בלי להרים: משלימים ועוברים */
+  if (cur + 1 < S.length && s.L * (1 - idx / (N - 1)) <= Math.min(44, s.L * .25) && dist(p, s.cps[idx]) > START_TOL && dist(p, S[cur + 1].cps[0]) < START_TOL * .6){ finishStroke(); return; }
+  lastP = p;
+  const lead = off.x || off.y;   /* כבר מובילים מלמטה: ממשיכים כך גם כשהאצבע חולפת על המשך הקו */
+  if (!lead) for (let k = was + 1; k <= Math.min(was + 10, N - 1); k++) if (dist(p, s.cps[k]) < TOL) idx = k;
+  if (lead || (idx === was && dist(p, s.cps[idx]) >= TOL)){
+    const n = Math.max(1, Math.ceil(dist(a, p) / 5));
+    for (let i = 1; i <= n; i++) follow({ x: a.x + (p.x - a.x) * i / n, y: a.y + (p.y - a.y) * i / n });
+    if (idx >= N - 2 && dist({ x: p.x + off.x, y: p.y + off.y }, s.cps[N - 1]) < 32) idx = N - 1;
+  }
+  if (idx !== was){ setProg(s, idx, false); moved(); if (idx >= N - 1) finishStroke(); }
 });
+
 function release(){
   if (!drawing) return;
   drawing = false;
