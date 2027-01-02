@@ -180,9 +180,9 @@ const CFG = {series:"אותיות בקלות - חן קלימיאן",titleHtml:tt
 
 const COLORS = ['#4FB38C', '#5F8DB5', '#D9A441', '#8E7CC3'];
 const UNI = '#4FB38C';   /* בסיום כל האות בצבע אחיד */
-let TOL = 42, START_TOL = 58; const N = 64, H = 300;
+let TOL = 25, START_TOL = 40; const N = 64, H = 300;
 /*__TOL*/ /* לוח קטן (טלפון, בתוך משחק אחר): האצבע לא מדויקת, אז המרחק המותר מהקו נקבע לפי גודל הלוח על המסך: לפחות 24 פיקסלים מהקו ו-32 מנקודת ההתחלה */
-function __tol(){ try { const u = svg.getBoundingClientRect().height / H; if (u > 0){ TOL = Math.min(110, Math.max(42, 34 / u)); START_TOL = Math.min(130, Math.max(58, 44 / u)); } } catch (e) {} }
+function __tol(){ try { const u = svg.getBoundingClientRect().height / H; if (u > 0){ TOL = Math.min(38, Math.max(25, 21 / u)); START_TOL = Math.min(60, Math.max(40, 32 / u)); } } catch (e) {} }
 const NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('board');
 const layers = document.getElementById('layers');
@@ -334,7 +334,7 @@ svg.addEventListener('pointerdown', e => {
   const p = toBoard(e), s = S[cur];
   const resume = idx > 0 && dist(p, s.cps[idx]) < START_TOL;   /*__RESUME (19.12.26): הרמת אצבע לא מוחקת, ממשיכים מהעיגול*/
   if (resume || dist(p, s.cps[0]) < START_TOL){
-    drawing = true; if (!resume) idx = 0;
+    drawing = true; lastP = p; if (!resume) idx = 0;
     svg.setPointerCapture(e.pointerId);
     s.mk.classList.add('drag');
     setProg(s, idx, false); s.prog.style.strokeOpacity = 1;
@@ -346,16 +346,27 @@ svg.addEventListener('pointerdown', e => {
   }
 });
 
+/* __ONLINE (חן, 2.1.27: "לא באמת נדרשת הנעה על הקו, זה גמיש מדי"): העיגול מתקדם רק כשהאצבע עוברת על הקו עצמו.
+   בין שתי דגימות של האצבע בודקים את כל הדרך, ולכן גם תנועה מהירה נקלטת, אבל אי אפשר לקצר דרך או לדלג. אצבע שיצאה מהקו: העיגול עוצר ומחכה לה. */
+let lastP = null;
+function follow(p){
+  const s = S[cur], W = Math.max(2, Math.ceil(26 / (s.L / (N - 1))));
+  let best = idx, bd = dist(p, s.cps[idx]);
+  for (let k = idx + 1; k <= Math.min(idx + W, N - 1); k++){ const d = dist(p, s.cps[k]); if (d <= bd){ bd = d; best = k; } }
+  if (bd < TOL) idx = best;
+  return bd < TOL;
+}
 svg.addEventListener('pointermove', e => {
-  if (!drawing) return; fingerSnd(e);
-  const p = toBoard(e), s = S[cur];
-  let best = idx;
-  for (let k = idx + 1; k <= Math.min(idx + 10, N - 1); k++){
-    if (dist(p, s.cps[k]) < TOL) best = k;
-  }
-  if (best !== idx){
-    idx = best; setProg(s, idx, false); moved();
-    if (idx >= N - 1) finishStroke();
+  if (!drawing) return;
+  const p = toBoard(e), s = S[cur], a = lastP || p, n = Math.max(1, Math.ceil(dist(a, p) / 5)), was = idx;
+  let on = false;
+  for (let i = 1; i <= n; i++) on = follow({ x: a.x + (p.x - a.x) * i / n, y: a.y + (p.y - a.y) * i / n });
+  lastP = p;
+  s.mk.classList.toggle('drag', on);   /* יצאו מהקו: העיגול פועם שוב ומראה לאן לחזור */
+  if (on) fingerSnd(e);
+  if (idx !== was){
+    setProg(s, idx, false); moved();
+    if (idx >= N - 2 && dist(p, s.cps[N - 1]) < TOL) finishStroke();
   }
 });
 
@@ -363,7 +374,7 @@ function release(){
   if (!drawing) return;
   drawing = false;
   const s = S[cur];
-  if (idx >= N - 6) { idx = N - 1; finishStroke(true); return; }
+  if (idx >= N - 4) { idx = N - 1; finishStroke(true); return; }
   s.mk.classList.remove('drag');
   armIdle();
 }
