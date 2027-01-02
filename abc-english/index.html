@@ -74,7 +74,7 @@ svg.board{display:block;width:100%;height:auto;background:var(--pink-bg);border-
 .arrow.off{opacity:0}
 .marker .dot{stroke:#fff;stroke-width:3}
 .marker.future .dot{fill:var(--blue)}
-.later{opacity:.25;transition:opacity .3s}.marker.future{opacity:.45}/*__LATER (19.12.26)*/
+.later .dash,.later .arrow:not(.off){opacity:.4}.marker.future{opacity:.45}/*__LATER (19.12.26)*/
 .marker.now .dot{fill:var(--pink)}
 .marker.done{opacity:0;transition:opacity .3s}
 .marker .ring{fill:none;stroke:var(--pink);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
@@ -212,6 +212,7 @@ function build(){
     el('circle', { class: 'dot', r: 11, cx: cps[0].x, cy: cps[0].y }, mk);
     S.push({ L, cps, prog, mk, arrows, color, g, bed, d: st.d, letter: st.letter });
   });
+  S.slice().reverse().forEach(s => layers.insertBefore(s.bed, layers.firstChild));   /* __BEDS (2.1.27): צורת האות מתחת לכל הקווים, כדי שלא תכסה את מה שהילד כותב */
   cur = 0; idx = 0; drawing = false; finished = false;
   document.getElementById('btn-again').classList.add('hidden');
   document.getElementById('btn-demo').classList.remove('hidden');

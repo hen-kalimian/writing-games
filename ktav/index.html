@@ -87,7 +87,7 @@ svg.board{
 .marker .dot{stroke:#fff;stroke-width:3}
 .marker text{font-family:'Rubik',sans-serif;font-weight:700;font-size:17px;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .marker.future .dot{fill:var(--blue)}
-.later{opacity:.25;transition:opacity .3s}.marker.future{opacity:.45}/*__LATER (19.12.26): קו שעוד לא הגיע תורו חלש, כדי שלא ימשכו אותו במקום הקו הנוכחי*/
+.later .dash,.later .arrow:not(.off){opacity:.4}.marker.future{opacity:.45}/*__LATER2 (2.1.27): צורת האות תמיד שלמה ובולטת (חן: נראה כמו אות אחרת), רק הנקודות והחצים של הקו הבא חלשים*/
 .marker.now .dot{fill:var(--pink)}
 .marker.done{opacity:0;transition:opacity .3s}
 .marker .ring{fill:none;stroke:var(--pink);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center}
@@ -260,6 +260,7 @@ function build(){
     t.textContent = '';
     S.push({ L, cps, prog, mk, arrows, color, g, bed, num: st.num });
   });
+  S.slice().reverse().forEach(s => layers.insertBefore(s.bed, layers.firstChild));   /* __BEDS (2.1.27): צורת האות מתחת לכל הקווים, כדי שלא תכסה את מה שהילד כותב */
   cur = 0; idx = 0; drawing = false;
   refresh();
 }
